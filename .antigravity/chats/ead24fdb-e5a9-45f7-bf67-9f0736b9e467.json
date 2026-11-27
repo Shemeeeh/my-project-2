@@ -1,0 +1,21 @@
+{
+  "sessionId": "ead24fdb-e5a9-45f7-bf67-9f0736b9e467",
+  "name": "Robie z claudem swoje uniwersum do",
+  "createdAt": "2026-11-27T20:40:13.697Z",
+  "filename": "ead24fdb-e5a9-45f7-bf67-9f0736b9e467.json",
+  "geminiStarted": false,
+  "messages": [
+    {
+      "id": "bed39567-8e13-4d56-a764-c1f737a2d338",
+      "role": "user",
+      "content": "Robie z claudem swoje uniwersum do ksiazki, moze gry moze filmu w minecraft weim smieszne ale no, biblie swiata i mam zarys poczatku tu masz wszystko kazdy pomysl jest moj claude jest tylko od poprawiania bledow logicznych, oceniania pomyslow oraz pisania wszystkiego ladnie w obsidian vault od tego rowniez jestes ty nie od pisania ale od ciebie oczekuje zebys w 100 procentach ocenil co udalo mi sie do teraz zrobic i co zrobic nastepne caly obsidian vault masz w mybible repository calosc jest pisana po angielsku mimo ze ze mna i pomysly masz mi dawac po polsku",
+      "status": "pending",
+      "model": "gemini-4-neon-high",
+      "client_type": "gemini-bridge",
+      "parent_message_id": null,
+      "created_at": "2026-11-27T20:40:13.981Z",
+      "sender": "ios",
+      "is_cancelled": false
+    }
+  ]
+}

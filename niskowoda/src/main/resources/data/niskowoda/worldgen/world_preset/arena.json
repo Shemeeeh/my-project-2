@@ -1,0 +1,19 @@
+{
+ "dimensions": {
+  "minecraft:overworld": {
+   "type": "niskowoda:arena",
+   "generator": {
+    "type": "niskowoda:arena",
+    "biome_source": {
+     "type": "niskowoda:arena",
+     "biomes": [
+      "niskowoda:port",
+      "niskowoda:kanal",
+      "niskowoda:krypta",
+      "niskowoda:morze"
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "attributes": {
+  "minecraft:visual/fog_color": "#d9b9a0"
+ },
+ "carvers": [],
+ "downfall": 0.4,
+ "effects": {
+  "water_color": "#2f9a93",
+  "grass_color": "#6fa368",
+  "foliage_color": "#6fa368"
+ },
+ "features": [],
+ "has_precipitation": false,
+ "temperature": 0.7,
+ "spawners": {},
+ "spawn_costs": {}
+}

@@ -51,7 +51,7 @@ public final class Combat {
 		float taken = Math.min(dst.hp, left);
 		dst.hp -= left;
 		d.dealt = before - left + taken;
-		dst.lastHurtTick = m.tick;
+		dst.lastHurtTick = m.tick; dst.status.remove(Status.Type.SLEEP);
 		if (src != null && src != dst) { dst.lastAttacker = src; src.lastDealtTick = m.tick; }
 		dst.afterHurt(d);
 		if (src != null) src.afterDeal(d);
@@ -106,7 +106,7 @@ public final class Combat {
 			Vec3 to = u.center().subtract(from); double len = to.length();
 			if (len > range + u.width / 2) return false;
 			if (len > 1.2 && to.scale(1 / len).dot(d) < cos) return false;
-			return sees(from, u.center());
+			return open(from, u.center());
 		});
 	}
 
@@ -114,7 +114,7 @@ public final class Combat {
 	public List<Unit> blast(Unit src, Vec3 c, double r, float dmg, float edge, String tag, Consumer<Unit> also) {
 		List<Unit> l = enemiesIn(src, c, r);
 		for (Unit u : l) {
-			if (!sees(c.add(0, 0.3, 0), u.center()) && !sees(c.add(0, 0.3, 0), u.eye())) continue;
+			if (!open(c.add(0, 0.3, 0), u.center()) && !open(c.add(0, 0.3, 0), u.eye())) continue;
 			double k = Math.min(1, u.center().distanceTo(c) / Math.max(0.01, r));
 			deal(src, u, (float) (dmg * (1 - (1 - edge) * k)), Dmg.Type.ABILITY, tag, u.center(), false);
 			if (also != null && u.alive()) also.accept(u);
@@ -136,8 +136,14 @@ public final class Combat {
 		return r.getType() == HitResult.Type.MISS ? null : r;
 	}
 
+	/** Free line between two points: no solid block. */
+	public boolean open(Vec3 a, Vec3 b) { return clip(a, b) == null; }
+
 	/** Free line between two points: no solid block and no smoke wall. */
-	public boolean sees(Vec3 a, Vec3 b) { return clip(a, b) == null; }
+	public boolean sees(Vec3 a, Vec3 b) {
+		for (Zone z : m.zones()) if (z.opaque && !z.dead && Zone.inside(a, b, z.pos, z.radius) > Zone.SMOKE_DEPTH) return false;
+		return open(a, b);
+	}
 
 	/**
 	 * Shoots a ray from the hero's camera and then from its muzzle, with lag compensation for human shooters.
@@ -148,34 +154,70 @@ public final class Combat {
 		Vec3 from = src.muzzle();
 		Vec3 d = aim.subtract(from);
 		Vec3 dir = d.lengthSqr() < 0.25 ? src.look() : d.normalize();
-		return ray(src, from, dir, range, radius, pierce, src.rewind(), filter);
+		RayResult r = ray(src, from, dir, range, radius, pierce, src.rewind(), filter);
+		for (Hit x : r.hits) x.unit.touched(x.at);
+		return r;
 	}
 
-	public RayResult ray(Unit src, Vec3 from, Vec3 dir, double range, double radius, int pierce, int rewind, Predicate<Unit> filter) {
+	public RayResult ray(Unit src, Vec3 from, Vec3 dir, double range, double radius, int pierce, int rewind, Predicate<Unit> filter) { return trace(src, from, dir, range, radius, pierce, rewind, filter, true); }
+
+	/** The same ray for aiming only: sees through {@link Zone#barrier} walls and leaves friendly glass whole. */
+	public RayResult sight(Unit src, Vec3 from, Vec3 dir, double range, double radius, int pierce, int rewind, Predicate<Unit> filter) { return trace(src, from, dir, range, radius, pierce, rewind, filter, false); }
+
+	private RayResult trace(Unit src, Vec3 from, Vec3 dir, double range, double radius, int pierce, int rewind, Predicate<Unit> filter, boolean shot) {
 		Vec3 end = from.add(dir.scale(range));
 		BlockHitResult b = clip(from, end);
 		if (b != null) end = b.getLocation();
+		Wall glass = shot ? wall(from, end) : null;
+		if (glass != null) { end = glass.at; b = null; }
 		double max = end.distanceTo(from);
 		List<Hit> hits = new ArrayList<>();
 		for (Unit u : m.units()) {
 			if (u == src || !u.alive() || !u.targetable() || filter != null && !filter.test(u)) continue;
 			Vec3 p = u.posAt(rewind); float yaw = u.yawAt(rewind);
-			if (p.distanceToSqr(from) > (range + 6) * (range + 6)) continue;
-			Hit h = test(u, p, yaw, from, dir, max, radius);
+			if (p.distanceToSqr(from) > (range + 10) * (range + 10)) continue;
+			Hit h = test(u, u.shapesAt(rewind), p, yaw, from, dir, max, radius);
 			if (h != null) hits.add(h);
 		}
 		hits.sort(Comparator.comparingDouble(Hit::dist));
 		if (hits.size() > pierce + 1) hits = new ArrayList<>(hits.subList(0, pierce + 1));
+		if (shot) breakFriendly(src, from, dir, hits.size() == pierce + 1 ? hits.get(pierce).dist : max, radius);
+		if (glass != null && hits.size() <= pierce) {
+			Unit w = glass.zone.barrier; if (src != null && src.team.enemyOf(w.team)) hits.add(new Hit(w, end, max, false));
+			return new RayResult(from, end, hits, true, end.subtract(glass.zone.pos).normalize());
+		}
 		boolean block = b != null;
 		if (b != null && hits.size() <= pierce) { Unit w = m.blocks.unitAt(b.getBlockPos()); if (w != null && w != src && (filter == null || filter.test(w))) { hits.add(new Hit(w, end, max, false)); if (hits.size() == pierce + 1) return new RayResult(from, end, hits, true, new Vec3(b.getDirection().getStepX(), b.getDirection().getStepY(), b.getDirection().getStepZ())); } }
 		if (hits.size() == pierce + 1) { end = hits.get(hits.size() - 1).at; block = false; }
 		return new RayResult(from, end, hits, block, b == null ? Vec3.ZERO : new Vec3(b.getDirection().getStepX(), b.getDirection().getStepY(), b.getDirection().getStepZ()));
 	}
 
+	public record Wall(Zone zone, Vec3 at, double dist) {}
+
+	/** Nearest ball-shaped wall ({@link Zone#barrier}) whose surface lies between two points, or null. */
+	public Wall wall(Vec3 a, Vec3 b) {
+		Wall best = null; Vec3 d = b.subtract(a); double len = d.length(); if (len < 1e-6) return null; d = d.scale(1 / len);
+		for (Zone z : m.zones()) {
+			if (z.barrier == null || z.dead || !z.barrier.alive()) continue;
+			Vec3 o = a.subtract(z.pos); double half = o.dot(d), c = o.dot(o) - (double) z.radius * z.radius, q = half * half - c; if (q <= 0) continue;
+			double root = Math.sqrt(q), t = -half - root; if (t < 0.02) t = -half + root;
+			if (t >= 0.02 && t <= len && (best == null || t < best.dist)) best = new Wall(z, a.add(d.scale(t)), t);
+		}
+		return best;
+	}
+
+	/** Shots of heroes fly through glass of their own team ({@link Deployable#onFriendlyShot}) and break it. */
+	void breakFriendly(Unit src, Vec3 from, Vec3 dir, double max, double radius) {
+		if (!(src instanceof Hero)) return;
+		for (Unit u : m.units()) if (u instanceof Deployable d && d.breaksForFriends() && d.team == src.team && d.alive() && test(d, d.pos, d.yaw, from, dir, max, radius + 0.3) != null) d.friendlyShot(src);
+	}
+
 	/** Ray against the unit's capsules. A weak point wins when the ray passes through it. */
-	public static Hit test(Unit u, Vec3 p, float yaw, Vec3 from, Vec3 dir, double max, double radius) {
+	public static Hit test(Unit u, Vec3 p, float yaw, Vec3 from, Vec3 dir, double max, double radius) { return test(u, u.shapes, p, yaw, from, dir, max, radius); }
+
+	private static Hit test(Unit u, List<HitShape> shapes, Vec3 p, float yaw, Vec3 from, Vec3 dir, double max, double radius) {
 		Hit best = null; boolean weak = false;
-		for (HitShape s : u.shapes) {
+		for (HitShape s : shapes) {
 			double t = rayCapsule(from, dir, max, s.a(p, yaw), s.b(p, yaw), s.r() + radius);
 			if (t < 0) continue;
 			if (s.weak()) weak = true;

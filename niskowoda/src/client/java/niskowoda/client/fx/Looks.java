@@ -15,11 +15,13 @@ import niskowoda.client.world.ZoneView;
 public final class Looks {
 	private Looks() {}
 
-	private static final Map<String, Consumer<FxEvent>> FX = new HashMap<>(); private static final Map<String, ProjectileLook> PROJECTILES = new HashMap<>(); private static final Map<String, ZoneLook> ZONES = new HashMap<>(); private static final Map<String, Consumer<World.Event>> EVENTS = new HashMap<>(); private static final Set<String> TOLD = new HashSet<>();
+	private static final Map<String, Consumer<FxEvent>> FX = new HashMap<>(); private static final Map<String, ProjectileLook> PROJECTILES = new HashMap<>(); private static final Map<String, ZoneLook> ZONES = new HashMap<>(); private static final Map<String, UnitLook> UNITS = new HashMap<>(); private static final Map<String, Consumer<World.Event>> EVENTS = new HashMap<>(); private static final Set<String> TOLD = new HashSet<>();
 
 	public static void onFx(String kind, Consumer<FxEvent> c) { FX.merge(kind, c, (a, b) -> e -> { a.accept(e); b.accept(e); }); }
 	public static void onProjectile(String kind, ProjectileLook l) { PROJECTILES.put(kind, l); }
 	public static void onZone(String kind, ZoneLook l) { ZONES.put(kind, l); }
+	/** Units with this model name are drawn by code. */
+	public static void onUnit(String model, UnitLook l) { UNITS.put(model, l); }
 	public static void onEvent(String id, Consumer<World.Event> c) { EVENTS.merge(id, c, (a, b) -> e -> { a.accept(e); b.accept(e); }); }
 
 	private static void missing(String what) { if (TOLD.add(what)) Niskowoda.LOG.warn("[nk-script] no look for {}", what); }
@@ -29,6 +31,9 @@ public final class Looks {
 	public static void event(World.Event e) { Consumer<World.Event> c = EVENTS.get(e.id()); if (c != null) c.accept(e); }
 	public static ProjectileLook projectile(String k) { ProjectileLook l = PROJECTILES.get(k); if (l == null) { missing("projectile " + k); return PLAIN; } return l; }
 	public static ZoneLook zone(String k) { ZoneLook l = ZONES.get(k); if (l == null) { missing("zone " + k); return CIRCLE; } return l; }
+
+	/** Null for units with an ordinary model. */
+	public static UnitLook unit(String model) { return UNITS.get(model); }
 
 	private static final ProjectileLook PLAIN = new ProjectileLook() {
 		@Override public void draw(ProjectileView p, Draw d, float pt) { d.sprite(Mat.GLOW, "dot", p.at(pt), 0.35f * p.size, 0, 0xFFFFE8B0); d.beam(Mat.GLOW, "streak", p.at(pt).subtract(p.vel), p.at(pt), 0.18f * p.size, 1, 0, 0x90FFD890); }

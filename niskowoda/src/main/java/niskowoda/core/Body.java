@@ -34,6 +34,17 @@ public final class Body {
 	}
 
 	/**
+	 * One tick of gliding, the same on the server (bots) and on the player's own client. The look steers with some inertia;
+	 * diving speeds up, climbing slows down, hovering is impossible. Returns the new velocity in blocks per tick.
+	 * @param cruise level speed in blocks per tick
+	 */
+	public static Vec3 glide(Vec3 v, float yaw, float pitch, double cruise) {
+		Vec3 look = Unit.dir(yaw, Math.clamp(pitch, -58, 72)); double sp = v.length(), want = cruise * (1 - look.y * (look.y > 0 ? 0.6 : 0.95));
+		sp = Math.clamp(sp + (want - sp) * (want > sp ? 0.09 : 0.045), cruise * 0.45, cruise * 2.4);
+		Vec3 d = v.lengthSqr() < 1e-4 ? look : v.normalize().scale(0.8).add(look.scale(0.2)); return (d.lengthSqr() < 1e-3 ? look : d.normalize()).scale(sp);
+	}
+
+	/**
 	 * One tick of vanilla-like walking.
 	 * @param wish wanted horizontal direction, length 0..1
 	 * @param speed blocks per second at full input

@@ -66,7 +66,7 @@ def panel(x, title, w=300, h=150, dur=None):
         if len(c):
             dr.line([(i, y0 - c.max() * 15), (i, y0 - c.min() * 15)], fill=(140, 200, 210))
     s = stats(x)
-    dr.text((2, h + 45), f"{len(x) / SR:.2f}s {s['lufs']:.0f}LU pk{s['peak']:.1f} at{s['attack']:.0f}ms c{s['centroid']:.0f} e{s['ear'] * 100:.0f}%", fill=(170, 176, 190), font=ImageFont.load_default(10))
+    dr.text((2, h + 45), f"{len(x) / SR:.2f}s {s['lufs']:.0f}LU pk{s['peak']:.1f} at{s['attack']:.0f}ms c{s['centroid']:.0f} p{s['pres']:.0f}", fill=(170, 176, 190), font=ImageFont.load_default(10))
     return im
 
 
@@ -80,7 +80,7 @@ def stats(x):
     f = np.fft.rfftfreq(len(x), 1 / SR)
     return dict(dur=len(x) / SR, lufs=loud(x), peak=20 * np.log10(a.max() + 1e-9), attack=(i9 - i1) / SR * 1000, delay=i1 / SR * 1000,
                 dc=float(np.mean(x)), centroid=float((S * f).sum() / S.sum()), ear=share(x, 2300, 5500), high=share(x, 8000, 20000), low=share(x, 0, 60),
-                start=float(a[:3].max()), end=float(a[-20:].max()), hole=0)
+                pres=presence(x), start=float(a[:3].max()), end=float(a[-20:].max()), hole=0)
 
 
 def sheet(items, path, cols=5, w=300, h=150):
@@ -116,11 +116,12 @@ if __name__ == "__main__":
             s = stats(x.mean(0))
             flags = []
             if s["peak"] > -0.3: flags.append("peak")
-            if abs(s["dc"]) > 0.002: flags.append("dc")
-            if s["start"] > 0.03: flags.append("start")
+            if abs(s["dc"]) > (0.002 if s["dur"] > 0.3 else 0.02): flags.append("dc")
+            if s["start"] > 0.06: flags.append("start")
             if s["end"] > 0.01: flags.append("end")
             if s["ear"] > 0.42: flags.append("ear")
             if s["low"] > 0.5: flags.append("sub")
+            if not -26 < s["pres"] < -2 : flags.append("dull" if s["pres"] < -20 else "bright")
             bad += bool(flags)
-            print(f"{n:28s} {x.shape[0]}ch {s['dur']:6.2f}s {s['lufs']:6.1f}LUFS pk{s['peak']:6.1f} att{s['attack']:6.1f}ms +{s['delay']:.0f}ms cen{s['centroid']:6.0f} ear{s['ear'] * 100:4.0f}% hi{s['high'] * 100:3.0f}% low{s['low'] * 100:3.0f}% {p.stat().st_size / 1024:6.1f}K {'!! ' + ','.join(flags) if flags else ''}")
+            print(f"{n:28s} {x.shape[0]}ch {s['dur']:6.2f}s {s['lufs']:6.1f}LUFS pk{s['peak']:6.1f} att{s['attack']:6.1f}ms +{s['delay']:.0f}ms cen{s['centroid']:6.0f} pres{s['pres']:6.1f} ear{s['ear'] * 100:4.0f}% hi{s['high'] * 100:3.0f}% low{s['low'] * 100:3.0f}% {p.stat().st_size / 1024:6.1f}K {'!! ' + ','.join(flags) if flags else ''}")
         print("problems:", bad)

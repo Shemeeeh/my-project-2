@@ -10,7 +10,9 @@ import java.util.Map;
 public final class Status {
 	public enum Type {
 		SLOW, HASTE, ROOT, STUN, SILENCE, GROUNDED, BURN, RESIST, VULNERABLE, WEAKEN, EMPOWER, REVEAL, UNSEEN, SMOKED, MUFFLED,
-		INVULNERABLE, UNSTOPPABLE, SLOW_IMMUNE, FLOAT, REGEN, FROZEN, TRAPPED
+		INVULNERABLE, UNSTOPPABLE, SLOW_IMMUNE, FLOAT, REGEN, FROZEN, TRAPPED,
+		/** Stunned until the time is up or somebody hurts the sleeper. */
+		SLEEP
 	}
 
 	public static final class Effect {
@@ -28,10 +30,10 @@ public final class Status {
 
 	/** Adds or refreshes an effect. Strength: 0.3 = 30 % for slow/haste/resist..., damage or healing per second for burn/regen. */
 	public void add(Type type, String tag, float strength, int ticks, Unit src) {
-		boolean hard = type == Type.STUN || type == Type.ROOT || type == Type.SLOW || type == Type.SILENCE || type == Type.GROUNDED || type == Type.FROZEN;
+		boolean hard = type == Type.STUN || type == Type.ROOT || type == Type.SLOW || type == Type.SILENCE || type == Type.GROUNDED || type == Type.FROZEN || type == Type.SLEEP;
 		if (hard && (has(Type.UNSTOPPABLE) || has(Type.INVULNERABLE)) && src != null && src.team.enemyOf(owner.team)) return;
 		if (type == Type.SLOW && has(Type.SLOW_IMMUNE)) return;
-		if (type == Type.STUN || type == Type.ROOT || type == Type.FROZEN) {
+		if (type == Type.STUN || type == Type.ROOT || type == Type.FROZEN || type == Type.SLEEP) {
 			ticks = Math.min(ticks, 30); // 1.5 s is the longest hard control in the game
 			if (owner.kind == UnitKind.STRUCTURE || owner.isBoss()) return;
 		}
@@ -41,7 +43,7 @@ public final class Status {
 		e.strength = Math.max(strength, e.until > owner.match.tick ? e.strength : 0);
 		e.until = Math.max(e.until, owner.match.tick + ticks);
 		e.src = src;
-		if (type == Type.STUN || type == Type.FROZEN) owner.onStunned();
+		if (type == Type.STUN || type == Type.FROZEN || type == Type.SLEEP) owner.onStunned();
 	}
 
 	public void add(Type type, String tag, float strength, int ticks) { add(type, tag, strength, ticks, null); }
@@ -63,7 +65,7 @@ public final class Status {
 
 	/** Removes one harmful effect, the hardest first. */
 	public boolean cleanse() {
-		for (Type t : new Type[]{Type.STUN, Type.FROZEN, Type.ROOT, Type.SILENCE, Type.SLOW, Type.BURN, Type.VULNERABLE, Type.WEAKEN, Type.GROUNDED, Type.MUFFLED})
+		for (Type t : new Type[]{Type.STUN, Type.FROZEN, Type.SLEEP, Type.ROOT, Type.SILENCE, Type.SLOW, Type.BURN, Type.VULNERABLE, Type.WEAKEN, Type.GROUNDED, Type.MUFFLED})
 			if (has(t)) { remove(t); return true; }
 		return false;
 	}
@@ -83,7 +85,7 @@ public final class Status {
 
 	public void clearMark(String tag) { marks.remove(tag); }
 
-	public boolean stunned() { return has(Type.STUN) || has(Type.FROZEN) || has(Type.TRAPPED); }
+	public boolean stunned() { return has(Type.STUN) || has(Type.FROZEN) || has(Type.TRAPPED) || has(Type.SLEEP); }
 
 	void tick() {
 		for (Iterator<Effect> it = list.iterator(); it.hasNext(); ) {

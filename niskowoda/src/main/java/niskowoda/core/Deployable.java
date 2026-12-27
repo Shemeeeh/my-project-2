@@ -10,7 +10,9 @@ import niskowoda.match.Match;
 public class Deployable extends Unit {
 	public final Hero owner;
 	public int life; private boolean gravity, solidTarget = true;
-	private Consumer<Deployable> onTick, onEnd; private Consumer<Dmg> onKilled, onHurt;
+	/** Bots of the other team go and break it. */
+	public boolean bait;
+	private Consumer<Deployable> onTick, onEnd; private Consumer<Dmg> onKilled, onHurt; private Consumer<Unit> onFriendlyShot;
 
 	/** @param life ticks, 0 = until removed */
 	public Deployable(Hero owner, String model, Vec3 pos, float hp, int life) {
@@ -22,6 +24,7 @@ public class Deployable extends Unit {
 	public Deployable shapes(HitShape... s) { shapes = List.of(s); return this; }
 	/** Falls and keeps its speed. */
 	public Deployable gravity() { gravity = true; return this; }
+	public Deployable bait() { bait = true; return this; }
 	/** Cannot be shot. */
 	public Deployable ghost() { solidTarget = false; return this; }
 	public Deployable onTick(Consumer<Deployable> c) { onTick = c; return this; }
@@ -30,6 +33,10 @@ public class Deployable extends Unit {
 	/** Destroyed by damage. */
 	public Deployable onKilled(Consumer<Dmg> c) { onKilled = c; return this; }
 	public Deployable onHurt(Consumer<Dmg> c) { onHurt = c; return this; }
+	/** Glass: shots and projectiles of heroes of its own team fly through it and call this. */
+	public Deployable onFriendlyShot(Consumer<Unit> c) { onFriendlyShot = c; return this; }
+	boolean breaksForFriends() { return onFriendlyShot != null; }
+	void friendlyShot(Unit by) { onFriendlyShot.accept(by); }
 	public Deployable spawn() { match.add(this); return this; }
 
 	@Override public void tick() {

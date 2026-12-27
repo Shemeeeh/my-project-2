@@ -13,6 +13,11 @@ public final class Zone {
 	public int ticks, age; public boolean dead;
 	/** Gravity for heroes inside, 1 = normal. */
 	public float gravity = 1;
+	/** Smoke: nobody sees further than {@link #SMOKE_DEPTH} blocks through it. */
+	public boolean opaque;
+	public static final double SMOKE_DEPTH = 3;
+	/** When set, the zone is a ball-shaped wall: no shot crosses its surface in either direction, and shots of enemies hurt this unit. */
+	public Unit barrier;
 	private Consumer<Zone> onTick, onEnd;
 
 	public Zone(Match match, Unit src, String kind, Vec3 pos, float radius, int ticks) {
@@ -23,6 +28,8 @@ public final class Zone {
 	/** Free numbers for the visual, for example length and width of a strip. */
 	public Zone data(float a, float b) { this.a = a; this.b = b; return this; }
 	public Zone gravity(float g) { gravity = g; return this; }
+	public Zone opaque() { opaque = true; return this; }
+	public Zone barrier(Unit health) { barrier = health; return this; }
 	public Zone onTick(Consumer<Zone> c) { onTick = c; return this; }
 	public Zone onEnd(Consumer<Zone> c) { onEnd = c; return this; }
 	public Zone spawn() { match.addZone(this); return this; }
@@ -40,6 +47,13 @@ public final class Zone {
 	public void cancel() { if (dead) return; dead = true; match.endZone(this); }
 
 	public void moveTo(Vec3 p) { pos = p; match.sendZone(this); }
+
+	/** Length of the part of a line that runs through a ball. */
+	public static double inside(Vec3 a, Vec3 b, Vec3 c, double r) {
+		Vec3 d = b.subtract(a), f = a.subtract(c); double len = d.length(); if (len < 1e-6) return 0;
+		double p = f.dot(d) / len, q = p * p - f.lengthSqr() + r * r; if (q <= 0) return 0;
+		q = Math.sqrt(q); return Math.max(0, Math.min(len, -p + q) - Math.max(0, -p - q));
+	}
 
 	/** Point inside a strip that starts at pos and runs along yaw; a = length, b = width. */
 	public boolean inStrip(Vec3 p, double height) {

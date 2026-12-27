@@ -10,10 +10,10 @@ import net.minecraft.world.phys.Vec3;
 import niskowoda.core.Team;
 
 /** Reads markers.json into an {@link Arena}. */
-final class ArenaLoader {
+public final class ArenaLoader {
 	private ArenaLoader() {}
 
-	static Arena load(JsonObject o) {
+	public static Arena load(JsonObject o) {
 		Arena a = new Arena(); JsonObject sp = o.getAsJsonObject("spawns"), f = o.getAsJsonObject("fountain");
 		for (int t = 0; t < 2; t++) { String k = t == 0 ? "a" : "b"; a.spawns[t].addAll(line(sp.get(k))); a.fountain[t] = vec(f.get(k)); }
 		if (f.has("radius")) a.fountainRadius = f.get("radius").getAsDouble();
@@ -29,6 +29,13 @@ final class ArenaLoader {
 		if (o.has("lobby")) { JsonObject s = o.getAsJsonObject("lobby"); a.lobbyCamera = vec(s.get("camera")); a.lobbyLook = vec(s.get("look")); }
 		for (int t = 0; t < 2; t++) { Vec3 c = a.fountain[t]; a.protect(new AABB(c.x - 14, c.y - 6, c.z - 14, c.x + 14, c.y + 10, c.z + 14)); }
 		return a;
+	}
+
+	/** Adds geysers, slides and the depth that nobody survives. */
+	public static Arena extra(Arena a, JsonObject o) {
+		for (JsonElement e : arr(o, "geysers")) { JsonObject s = e.getAsJsonObject(); a.geysers.add(new Arena.Geyser(vec(s.get("pos")), vec(s.get("land")), num(s, "radius", 1.8f))); }
+		for (JsonElement e : arr(o, "slides")) { JsonObject s = e.getAsJsonObject(); a.slides.add(new Arena.Slide(new Arena.Track("slide", line(s.get("points"))), num(s, "width", 4))); }
+		a.killY = num(o, "kill_y", 40); return a;
 	}
 
 	private static JsonArray arr(JsonObject o, String k) { return o.has(k) ? o.getAsJsonArray(k) : new JsonArray(); }

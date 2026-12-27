@@ -41,7 +41,7 @@ public final class CameraRig {
 	public static void update(float pt) {
 		Minecraft mc = Minecraft.getInstance(); LocalPlayer p = mc.player; long now = System.nanoTime(); float dt = last == 0 ? 0.016f : Math.min(0.1f, (now - last) / 1e9f); last = now;
 		if (fixedPos != null) { pos = fixedPos; yaw = fixedYaw; pitch = fixedPitch; return; }
-		if (World.lobby) { double t = now / 1e9; Vec3 d = World.lobbyLook.subtract(World.lobbyCamera); pos = World.lobbyCamera.add(Math.sin(t * 0.23) * 0.12, Math.sin(t * 0.31) * 0.06, 0); yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z)) + (float) Math.sin(t * 0.17) * 0.6f; pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))); return; }
+		if (World.lobby) { double t = now / 1e9; Vec3 d = World.lobbyLook.add(0, 1.15, 0).subtract(World.lobbyCamera); pos = World.lobbyCamera.add(Math.sin(t * 0.23) * 0.12, Math.sin(t * 0.31) * 0.06, 0); yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z)) + (float) Math.sin(t * 0.17) * 0.6f; pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))); return; }
 		UnitView self = World.self(); yaw = p.getViewYRot(pt); pitch = p.getViewXRot(pt); sideNow += (side - sideNow) * (1 - (float) Math.exp(-dt * 12));
 		if (self != null && self.dead()) { UnitView t = self; if (World.tick - self.deadTick > 50) for (UnitView u : World.all()) if (u.hero() && u.ally() && !u.dead() && u != self) { t = u; break; } Vec3 c = t.at(pt).add(0, 1.6, 0); pos = clip(mc.level, p, c, c.subtract(Vec3.directionFromRotation(Math.max(5, pitch), yaw).scale(6)), 0.3); return; }
 		Vec3 feet = new Vec3(Mth.lerp(pt, p.xo, p.getX()), Mth.lerp(pt, p.yo, p.getY()), Mth.lerp(pt, p.zo, p.getZ()));

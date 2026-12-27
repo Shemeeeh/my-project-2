@@ -44,8 +44,14 @@ class DB:
         self.vanilla = d['blocks']
         self.custom = {}
         self.warned = set()
-        if os.path.exists(BLOCKS_JSON):
-            data = json.load(open(BLOCKS_JSON))
+        for path in (BLOCKS_JSON.replace('blocks.json', 'props.json'), BLOCKS_JSON):     # both are being written by the block artists
+            if not os.path.exists(path):
+                continue
+            try:
+                data = json.load(open(path))
+            except ValueError as e:
+                print(f'  ! {path} cannot be read right now: {e}')
+                continue
             if isinstance(data, dict):
                 data = data.get('blocks', list(data.values()))
             for b in data:

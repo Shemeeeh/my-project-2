@@ -1,1 +1,1 @@
-{"required":true,"package":"niskowoda.client.mixin","compatibilityLevel":"JAVA_25","client":["CameraMixin","EntityRenderDispatcherMixin","FogMixin","HandsMixin","KeyboardInputMixin","MinecraftMixin","PlayerMixin","TitleScreenMixin"],"injectors":{"defaultRequire":1}}
+{"required":true,"package":"niskowoda.client.mixin","compatibilityLevel":"JAVA_25","client":["CameraMixin","EntityRenderDispatcherMixin","FogMixin","HandsMixin","KeyboardInputMixin","MinecraftMixin","PlayerMixin","ToastMixin","TitleScreenMixin"],"injectors":{"defaultRequire":1}}

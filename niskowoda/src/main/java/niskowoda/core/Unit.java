@@ -58,6 +58,9 @@ public abstract class Unit {
 	private static final int HIST = 20;
 	private final Vec3[] histPos = new Vec3[HIST];
 	private final float[] histYaw = new float[HIST];
+	@SuppressWarnings("unchecked") private final List<HitShape>[] histShapes = new List[HIST];
+	/** Exact point and tick of the last shot that touched this unit, for bodies that are not equally soft everywhere. */
+	public Vec3 touchAt = Vec3.ZERO; public int touchTick = -1;
 
 	protected Unit(Match match, UnitKind kind, Team team, String model, Vec3 pos) {
 		this.match = match; this.kind = kind; this.team = team; this.model = model; this.pos = pos; this.prevPos = pos;
@@ -83,8 +86,13 @@ public abstract class Unit {
 
 	public final void recordHistory() {
 		int i = Math.floorMod(match.tick, HIST);
-		histPos[i] = pos; histYaw[i] = yaw;
+		histPos[i] = pos; histYaw[i] = yaw; histShapes[i] = shapes;
 	}
+
+	/** Hit shapes some ticks ago; they may change every tick (replace the list, never edit it). */
+	public List<HitShape> shapesAt(int ticksAgo) { List<HitShape> s = ticksAgo <= 0 ? null : histShapes[Math.floorMod(match.tick - Math.min(ticksAgo, HIST - 1), HIST)]; return s == null ? shapes : s; }
+
+	public void touched(Vec3 at) { touchAt = at; touchTick = match.tick; }
 
 	public Vec3 posAt(int ticksAgo) {
 		if (ticksAgo <= 0) return pos;

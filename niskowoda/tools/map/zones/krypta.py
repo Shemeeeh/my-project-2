@@ -51,7 +51,6 @@ def build(w, rng):
     def wall_lamps(pts):
         for x, yy, z in pts:
             w.fill(x, yy, z, x, yy, z, lamp, where='solid')
-    wall_lamps([(x0 - 1, y + 3, z) for z in (-21, -15, -10, -2, 2, 7, 12)] + [(x, y + 3, z0 - 1) for x in (-18, -10, -5)] + [(x, y + 3, z1 + 1) for x in (-19, -4)])
 
     # -- west corridor and chamber ---------------------------------------------------------------------------------------
     w.vault(-62, -1, x0 - 1, 4, y, 4, 'x', wall.block, 'round', 2.5, thick=2, floor=floor.block)
@@ -93,6 +92,7 @@ def build(w, rng):
     w.fill(p, SHELF - 1, -53, q, SHELF - 1, -46, floor.block)
     w.clear(-26, y, -25, -22, y + 4, -21)
     w.fill(-26, y - 1, -25, -22, y - 1, -23, floor.block)
-    wall_lamps([(-26, 58 - i, z) for i, z in ((0, -44), (2, -40), (4, -36), (6, -32), (7, -28), (7, -25))] + [(-21, 58 - i, z) for i, z in ((1, -42), (3, -38), (5, -34), (7, -30))] + [(x, yy, -45) for x, yy in ((-44, 70), (-36, 66), (-29, 62))])
+    wall_lamps([(-26, 58 - i, z) for i, z in ((0, -44), (2, -40), (4, -36), (6, -32), (7, -28), (7, -25))] + [(-21, 58 - i, z) for i, z in ((1, -42), (3, -38), (5, -34), (7, -30))] + [(x, yy, -45) for x, yy in ((-44, 70), (-36, 66), (-29, 62))] + [(x, yy, -52) for x, yy in ((-41, 69), (-33, 65), (-26, 60))])
     for lx, ly in ((-44, 71), (-36, 67), (-28, 63)):
         w.prop(lx, ly, -48, 'soul_lantern', hanging='true')
+    wall_lamps([(x0 - 1, y + 3, z) for z in (-20, -18, -14, -10, -2, 5, 9, 13)] + [(x, y + 3, z0 - 1) for x in (-20, -15, -10, -5)] + [(x, y + 3, z1 + 1) for x in (-19, -4)])

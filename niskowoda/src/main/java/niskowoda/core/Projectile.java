@@ -90,22 +90,29 @@ public final class Projectile {
 			if (len < 1e-6) break;
 			Vec3 dir = step.scale(1 / len);
 			BlockHitResult b = match.combat.clip(pos, next);
-			double max = b == null ? len : b.getLocation().distanceTo(pos);
+			Combat.Wall glass = match.combat.wall(pos, b == null ? next : b.getLocation());
+			double max = glass != null ? glass.dist() : b == null ? len : b.getLocation().distanceTo(pos);
+			match.combat.breakFriendly(src, pos, dir, max, radius);
 			// Units first, nearest first. No rewind: projectiles are meant to be dodged.
 			while (!dead) {
 				Combat.Hit best = null;
 				for (Unit u : match.units()) {
 					if (!u.alive() || !u.targetable() || hit.contains(u.id) || !filter.test(u)) continue;
-					if (u.pos.distanceToSqr(pos) > (len + 6) * (len + 6)) continue;
+					if (u.pos.distanceToSqr(pos) > (len + 10) * (len + 10)) continue;
 					Combat.Hit h = Combat.test(u, u.pos, u.yaw, pos, dir, max, radius);
 					if (h != null && (best == null || h.dist() < best.dist())) best = h;
 				}
 				if (best == null) break;
-				hit.add(best.unit().id);
+				hit.add(best.unit().id); best.unit().touched(best.at());
 				if (onUnit != null) onUnit.accept(this, best);
 				if (!dead && pierce-- <= 0) end(best.at(), 1);
 			}
 			if (dead) return;
+			if (glass != null) {
+				pos = glass.at(); Unit w = glass.zone().barrier;
+				if (onUnit != null && src != null && src.team.enemyOf(w.team)) onUnit.accept(this, new Combat.Hit(w, pos, max, false));
+				end(pos, 2); return;
+			}
 			if (b != null) {
 				if (bounces > 0) {
 					bounces--;

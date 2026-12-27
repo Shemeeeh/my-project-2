@@ -124,7 +124,19 @@ public final class Director {
 	/** Lane where the given team has lost more. */
 	private int weakLane(Team t) { float[] hp = new float[2]; for (Structure s : structures) if (s.team == t && s.lane >= 0 && s.lane < 2 && !s.dead) hp[s.lane] += s.hp; return hp[0] <= hp[1] ? 0 : 1; }
 
+	/** Geysers, slides and the bottom of the world. */
+	private void ways() {
+		for (Hero h : m.heroes) {
+			if (h.dead) continue;
+			if (h.pos.y < m.arena.killY) { h.teleport(m.ground(m.arena.lanes[h.lane].at(m.arena.lanes[h.lane].length() * (h.team == Team.A ? 0.25 : 0.75)).add(0, 1, 0))); continue; }
+			if (h.forced() || h.rooted()) continue;
+			for (Arena.Geyser g : m.arena.geysers) if (Math.hypot(h.pos.x - g.pos().x, h.pos.z - g.pos().z) < g.radius() && Math.abs(h.pos.y - g.pos().y) < 1.5) { m.fx("way.geyser", h, g.pos()); m.sound("common.geyser", g.pos(), 1.2f, 1); h.leap(g.land().add((m.random.nextDouble() - 0.5) * 2, 0, (m.random.nextDouble() - 0.5) * 2), 26, 6, null); break; }
+			if (h.onGround) for (Arena.Slide s : m.arena.slides) { java.util.List<Vec3> p = s.track().points(); Vec3 a = p.get(0), b = p.get(p.size() - 1); if (h.pos.y > b.y - 0.5 && h.pos.y < a.y + 0.5 && Math.abs(h.pos.x - a.x) < s.width() / 2 && (h.pos.z - a.z) * (h.pos.z - b.z) < 0 && h.vel.dot(b.subtract(a)) > 0.02) { h.status.add(Status.Type.HASTE, "slide", 0.7f, 8); break; } }
+		}
+	}
+
 	private void weather() {
+		ways();
 		if (time >= nextWind) { nextWind = time + 800; windDir = m.random.nextBoolean() ? 1 : -1; m.event("podmuch", Team.NEUTRAL, windDir > 0 ? "s" : "n"); windUntil = time + 100; }
 		if (time < windUntil && time > windUntil - 80) for (Hero h : m.heroes) if (!h.dead && m.arena.inZone("falochron", h.pos) && h.pos.y > 72 && !h.def.id.equals("kafel") && !h.forced() && !h.status.has(Status.Type.UNSTOPPABLE)) h.push(new Vec3(0, h.onGround ? 0 : 0.012, windDir * (h.onGround ? 0.022 : 0.034)));
 		if (time >= nextTide) { nextTide = time + 1200; m.event("cofka", Team.NEUTRAL, ""); Arena.Track t = m.arena.lanes[1]; double len = t.length(); Vec3 a = t.at(len * 0.24), b = t.at(len * 0.76); tide = m.zone(null, "cofka", a.add(0, 0, 0), (float) a.distanceTo(b) / 2, 300).data((float) a.distanceTo(b), 5).yaw(-90).spawn(); }

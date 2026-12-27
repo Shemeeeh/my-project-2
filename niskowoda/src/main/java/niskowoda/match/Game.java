@@ -36,7 +36,7 @@ public final class Game {
 	private static final String[] BOTS = {"Szyper", "Meduzka", "Kotwica", "Wodorost", "Bosman", "Mewa", "Flądra", "Latarnik", "Muszla", "Nurek", "Szprotka", "Rufa"};
 
 	private Game(MinecraftServer s, ServerLevel l) {
-		server = s; level = l; arena = ArenaLoader.load(ArenaFile.markers()); long t = System.nanoTime(); nav = new Nav(ArenaFile.get(), arena); Niskowoda.LOG.info("Navigation: {} floors in {} ms", nav.count(), (System.nanoTime() - t) / 1000000);
+		server = s; level = l; arena = ArenaLoader.extra(ArenaLoader.load(ArenaFile.markers()), ArenaFile.extra()); long t = System.nanoTime(); nav = new Nav(ArenaFile.get(), arena); Niskowoda.LOG.info("Navigation: {} floors in {} ms", nav.count(), (System.nanoTime() - t) / 1000000);
 		for (int i = 0; i < 8; i++) seats.add(new Seat(i < 4 ? Team.A : Team.B));
 	}
 

@@ -127,10 +127,11 @@ def smooth_noise(d, rate, r, lo=0.0, hi=1.0):
     """Slow random curve, about `rate` turns a second, values within lo..hi."""
     n = ns(d)
     k = max(4, int(d * rate) + 4)
-    c = np.interp(np.arange(n) / n * (k - 3) + 1, np.arange(k), r.random(k))
-    c = ndimage.gaussian_filter1d(c, SR / max(rate, 0.01) * 0.22, mode="nearest")
+    g = max(64, int(d * rate * 12))  # drawn coarse, then stretched
+    c = np.interp(np.arange(g) / g * (k - 3) + 1, np.arange(k), r.random(k))
+    c = ndimage.gaussian_filter1d(c, max(g / (d * max(rate, 0.01)) * 0.22, 0.6), mode="nearest")
     m, M = c.min(), c.max()
-    return lo + (hi - lo) * (c - m) / max(M - m, 1e-9)
+    return np.interp(np.arange(n) / n * (g - 1), np.arange(g), lo + (hi - lo) * (c - m) / max(M - m, 1e-9))
 
 
 # ---------------------------------------------------------------- filters
@@ -305,7 +306,7 @@ def modal(d, f, t60, a, r=None, bend=0.0, bend_t=0.03, split=0.0):
 def contact(ms, r=None, noise=0.0):
     """Shape of a hit: short pulse, softer = longer; optional gritty part."""
     n = max(3, ns(ms / 1000))
-    p = np.sin(np.pi * np.arange(n) / n) ** 2
+    p = np.sin(np.pi * (np.arange(n) + 0.5) / n) ** 1.3
     if noise and r is not None:
         m = ns(max(ms, 1.5) * 2.5 / 1000)
         q = np.zeros(max(n, m))
@@ -320,7 +321,7 @@ def strike(d, f, t60, a, ms, r, noise=0.15, bend=0.0, split=0.0, bend_t=0.03):
 
 
 BELL = np.array([0.5, 1.0, 1.19, 1.5, 2.0, 2.52, 2.66, 3.01, 3.35, 4.16, 5.43, 6.79, 8.21, 9.7])
-BELL_A = np.array([0.55, 0.75, 0.62, 0.22, 1.0, 0.18, 0.2, 0.5, 0.12, 0.34, 0.2, 0.11, 0.06, 0.03])
+BELL_A = np.array([0.34, 0.55, 0.6, 0.22, 1.0, 0.22, 0.26, 0.72, 0.18, 0.56, 0.40, 0.27, 0.17, 0.1])
 BELL_T = np.array([1.0, 0.6, 0.55, 0.34, 0.34, 0.2, 0.2, 0.2, 0.15, 0.13, 0.09, 0.065, 0.05, 0.04])
 
 
@@ -342,8 +343,8 @@ PAIL = np.array([1, 1.41, 2.13, 2.72, 3.58, 4.21, 4.95, 6.4, 7.9])
 def wood(f, d, r, t60=0.09, ms=0.8, body=1.0, noise=0.3, bend=0.02):
     """Knocked wood: bar modes that die faster the higher they are, and a hollow body under them."""
     k = BAR * (1 + r.normal(0, 0.02, 5))
-    a = np.array([1, 0.55, 0.28, 0.12, 0.05])
-    x = strike(d, f * k, t60 / np.sqrt(k), a, ms, r, noise, bend)
+    a = np.array([1, 0.7, 0.5, 0.32, 0.2])
+    x = strike(d, f * k, t60 / np.sqrt(k), a, ms * 0.7, r, noise * 1.3, bend)
     cav = strike(d, np.array([0.53, 0.81]) * f, [t60 * 1.2, t60 * 0.8], [0.5, 0.35], ms * 3, r, 0.05)
     return norm(x + body * 0.8 * cav)
 
@@ -376,9 +377,10 @@ def stone(f, d, r, t60=0.035, ms=0.7, noise=0.8):
 
 def thump(f, d, r, t60=0.22, drop=1.2, click=0.2, soft=6.0):
     """Low soft body: pitch falls quickly to f."""
-    x = strike(d, np.array([1, 1.52, 2.1]) * f, [t60, t60 * 0.6, t60 * 0.4], [1, 0.4, 0.2], soft, r, 0.05, bend=drop, bend_t=0.022)
-    n = lp(white(d, r), 900, 2) * dec(d, 0.03, 0.001)
-    return norm(norm(x) + click * norm(n))
+    x = strike(d, np.array([1, 1.52, 2.1, 3.3]) * f, [t60, t60 * 0.7, t60 * 0.5, t60 * 0.3], [1, 0.5, 0.35, 0.25], soft * 0.6, r, 0.1, bend=drop, bend_t=0.022)
+    x = np.tanh(1.9 * norm(x) + 0.12) - np.tanh(0.12)  # overtones let small speakers hear it
+    n = lp(white(d, r), 1800, 1) * dec(d, 0.035, 0.0008)
+    return norm(fade(norm(x) + click * norm(n), 0.0003, 0.01))
 
 
 # ---------------------------------------------------------------- strings
@@ -619,17 +621,37 @@ def trim(x, floor_db=-52, head_db=-46):
     return x[a:min(len(x), on[-1] + ns(0.01))]
 
 
-def finish(x, lufs=-18, space_=None, wet=0.0, low=45, high=15000, soft=0.0015, tail=0.05, keep_head=False, most=0.30, drive=0.5, longest=None):
+def presence(x):
+    """Level of the 1.5-7 kHz band against everything, dB. Around -20..-6 a sound is clear without biting."""
+    return 10 * np.log10(share(x, 1500, 7000) + 1e-9)
+
+
+def clarify(x, least=-17.0, most_db=9.0):
+    """Lift a muffled sound with a wide shelf until the band that carries detail is present."""
+    for _ in range(3):
+        p = presence(x)
+        if p >= least - 0.5:
+            break
+        g = min(least - p, most_db)
+        x = shelf(x, 1300, g)
+        most_db -= g
+        if most_db < 0.5:
+            break
+    return x
+
+
+def finish(x, lufs=-18, space_=None, wet=0.0, low=45, high=15000, soft=0.0015, tail=0.05, keep_head=False, most=0.30, drive=0.5, longest=None, clear=-17.0):
     """Common last step of every effect."""
     x = np.asarray(x, float)
     if space_:
         x = space(norm(x), space_, wet)
     x = hp(x, low, 2)
     x = lp(x, high, 2)
+    if clear is not None:
+        x = clarify(x, clear)
     x = tame(x, most)
     if drive:
         x = warm(x, drive)
-    x = x - np.mean(x[-min(len(x), 2000):]) * 0
     if longest and len(x) > ns(longest):
         x = fade(x[:ns(longest)], 0, longest * 0.3)
     if not keep_head:

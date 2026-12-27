@@ -4,6 +4,8 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import niskowoda.core.Zone;
 
 /**
  * Shortens how far this player can see (smoke, darkness, thick water). Call {@link #limit} every client tick or frame while it lasts;
@@ -20,6 +22,9 @@ public final class Vision {
 
 	/** Distance beyond which names, health bars and markers must be hidden. */
 	public static double range() { double r = 1e9; for (Veil v : VEILS.values()) if (v.in > 0.5f) r = Math.min(r, v.blocks); return r; }
+
+	/** Is there smoke between two points? */
+	public static boolean smoky(Vec3 a, Vec3 b) { for (ZoneView z : World.zones.values()) if (z.look != null && z.look.opaque() && Zone.inside(a, b, z.pos, z.radius) > Zone.SMOKE_DEPTH) return true; return false; }
 
 	public static void clear() { VEILS.clear(); }
 

@@ -8,4 +8,6 @@ public interface ZoneLook {
 	default void tick(ZoneView z) {}
 	default void draw(ZoneView z, Draw d, float pt) {}
 	default void end(ZoneView z) {}
+	/** Smoke: hides the health bars of enemies behind it, like Zone.opaque on the server. */
+	default boolean opaque() { return false; }
 }

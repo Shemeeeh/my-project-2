@@ -19,7 +19,7 @@ python3 tools/map/validate.py --quick --arena /tmp/nk/map/rynek.bin.gz --out /tm
 * Edit only your `zones/<zone>.py`. Shared parts go into `nkmap/parts.py`; do not import one zone from another.
 * With `--mine` your own errors stop the build; a zone somebody else broke is replaced by its last version that worked.
 * The shipped files are written by plain `python3 tools/map/build.py` followed by `validate.py` (all checks). Leave that
-  to whoever integrates. Tested in the real game: the previews match it, apart from sky colour and clouds.
+  to whoever integrates. Compared with the real game: the previews match it, apart from sky colour and clouds.
 * `render.py sheet` = contact sheet of all cameras in 5 s; `top 62` = map cut at y 62; `section -50` = cut at x -50,
   `section z=44` = along the canal. Add cameras in `nkmap/cameras.py`. Look at your zone at player height first.
 
@@ -115,8 +115,9 @@ Families: `Fam(block, slab, stairs, wall, fence, sub=)` or `Fam('stone_bricks')`
 
 `noise.fbm(x,y,z,scale,octaves,seed)`, `noise.ridge`, `noise.value`, `noise.white`, `noise.cells` return 0..1 arrays.
 
-Custom blocks: as soon as an id is in `data/niskowoda/blocks.json`, `'niskowoda:<id>[props]'` works everywhere, with its
+Custom blocks and props: as soon as an id is in `data/niskowoda/blocks.json` or `props.json`, `'niskowoda:<id>[props]'` works everywhere, with its
 shape, light, model and texture in the previews. Until then it is drawn as a plain cube and the build names it.
+List them: `python3 -c "import sys; sys.path.insert(0, 'tools/map'); from nkmap.states import db; print(sorted(db.custom))"`.
 To swap a material in all zones, change `nkmap/palette.py`. Biomes are per column: `niskowoda:port` (default), `:kanal`,
 `:morze`; `:krypta` cannot be used by columns, because the market lies above the crypt.
 

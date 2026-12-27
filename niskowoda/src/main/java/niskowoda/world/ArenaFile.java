@@ -21,7 +21,7 @@ public final class ArenaFile {
 	public final int x0, y0, z0, sx, sy, sz;
 	public final BlockState[] palette; public final String[] biomes;
 	public final byte[] biome; private final short[] cells;
-	private static ArenaFile instance; private static JsonObject markers;
+	private static ArenaFile instance; private static JsonObject markers, extra;
 
 	private ArenaFile(DataInputStream in) throws IOException {
 		byte[] magic = in.readNBytes(4); if (!new String(magic, StandardCharsets.US_ASCII).equals("NKA1")) throw new IOException("Not an arena file");
@@ -49,6 +49,12 @@ public final class ArenaFile {
 	public static synchronized JsonObject markers() {
 		if (markers == null) try (InputStreamReader r = new InputStreamReader(open("markers.json"), StandardCharsets.UTF_8)) { markers = JsonParser.parseReader(r).getAsJsonObject(); } catch (IOException e) { throw new IllegalStateException("Cannot read arena markers", e); }
 		return markers;
+	}
+
+	/** Geysers, slides, tracks and other things that are not needed to start a match. */
+	public static synchronized JsonObject extra() {
+		if (extra == null) try (InputStreamReader r = new InputStreamReader(open("layout_extra.json"), StandardCharsets.UTF_8)) { extra = JsonParser.parseReader(r).getAsJsonObject(); } catch (IOException e) { Niskowoda.LOG.warn("No extra map data"); extra = new JsonObject(); }
+		return extra;
 	}
 
 	private static InputStream open(String name) throws IOException { InputStream i = ArenaFile.class.getResourceAsStream("/data/niskowoda/arena/" + name); if (i == null) throw new IOException("Missing " + name); return i; }

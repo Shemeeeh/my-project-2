@@ -66,7 +66,7 @@ public final class Boss extends Unit {
 		} else { // throws three rocks
 			play("attack_3"); next = match.tick + 64; hold = match.tick + 24; Unit t = target;
 			for (int i = 0; i < 3; i++) { Vec3 at = match.ground(t.pos.add(t.vel.scale(8 + i * 8)).add((match.random.nextDouble() - .5) * 4 * i, 1, (match.random.nextDouble() - .5) * 4 * i)); int wait = 20 + i * 7;
-				match.zone(this, "warn.circle", at, 2.4f, wait).onEnd(z -> { if (dead) return; hit(match.combat.enemiesIn(this, at.add(0, 0.6, 0), 2.4), 75 * k, 1, 0.2); match.fx("boss.rock", this, at, Vec3.ZERO, 2.4f, 0); match.sound("pustelnik.kamien", at, 1.2f, 1); }).spawn(); }
+				match.zone(this, "boss.rock", at, 2.4f, wait).onEnd(z -> { if (dead) return; hit(match.combat.enemiesIn(this, at.add(0, 0.6, 0), 2.4), 75 * k, 1, 0.2); match.fx("boss.rock", this, at, Vec3.ZERO, 2.4f, 0); match.sound("pustelnik.kamien", at, 1.2f, 1); }).spawn(); }
 			match.fx("boss.throw", this, pos.add(0, 5, 0));
 		}
 	}

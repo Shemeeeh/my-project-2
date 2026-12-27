@@ -32,6 +32,10 @@ public final class Arena {
 	}
 	/** Movement shortcut for bots: walk to a, end up at b. */
 	public record Link(String type, Vec3 a, Vec3 b) {}
+	/** Water that shoots everybody who steps in up to another floor. */
+	public record Geyser(Vec3 pos, Vec3 land, double radius) {}
+	/** Slippery ramp: fast downwards. */
+	public record Slide(Track track, double width) {}
 	public record Area(String id, String zone, AABB box) {}
 
 	public int minY = 32;
@@ -49,6 +53,9 @@ public final class Arena {
 	/** Manta flights, index team * 2 + lane, from base to lane. */
 	public final Track[] mantas = new Track[4];
 	public final List<Link> links = new ArrayList<>();
+	public final List<Geyser> geysers = new ArrayList<>();
+	public final List<Slide> slides = new ArrayList<>();
+	public double killY = 40;
 	public final List<Area> areas = new ArrayList<>();
 	public Vec3 lobbyCamera = new Vec3(0, 95, 40), lobbyLook = new Vec3(0, 66, 0);
 	private final List<AABB> protectedBoxes = new ArrayList<>();

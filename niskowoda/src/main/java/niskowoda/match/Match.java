@@ -109,7 +109,7 @@ public final class Match {
 
 	private void vision() {
 		for (Hero h : heroes) {
-			if (h.dead) continue;
+			if (h.dead || h.status.has(niskowoda.core.Status.Type.UNSEEN) && !h.status.has(niskowoda.core.Status.Type.REVEAL)) continue;
 			int t = h.team.opposite().ordinal(); boolean seen = false;
 			for (Unit o : view) {
 				if (o.team != h.team.opposite() || !o.alive() || o.kind == UnitKind.DEPLOYABLE) continue;

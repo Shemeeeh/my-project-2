@@ -1,0 +1,46 @@
+lobby
+wait 60
+shot w0_lobby
+cmd sandbox hopsa
+joined
+wait 45
+cmd god
+units structure
+cmd tp -60 77 -44
+wait 20
+look -90 4
+wait 20
+shot w1_lane
+cmd tp 20 77 -44
+wait 20
+look -90 0
+wait 40
+shot w2_lamp
+wait 12
+shot w3_lamp_mark
+wait 12
+shot w4_lamp_burst
+cmd tp -20 59 44
+wait 30
+look -90 0
+wait 40
+shot w5_canal
+cmd tp -4 47 0
+wait 30
+shot w6_crypt
+cmd tp -30 65 10
+wait 30
+look -60 0
+wait 20
+shot w7_market
+cmd spawn tarczak 6
+cmd spawn procarz 8
+cmd spawn taran 10
+cmd spawn dzwoniak 12
+cmd spawn meduza 9
+wait 25
+hud off
+cam around me 9 2 200
+wait 5
+shot w8_creatures
+fps 3

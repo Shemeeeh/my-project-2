@@ -35,6 +35,8 @@ public abstract class Unit {
 	/** Free bits for the model, for example "table is open". */
 	public int flags;
 	public float scale = 1;
+	/** Free small number for looks, for example which texture variant. Fixed after spawning. */
+	public int variant;
 	public List<HitShape> shapes = List.of(HitShape.body(0, 1.8, 0.4));
 	public Unit lastAttacker;
 	public int lastHurtTick = -9999, lastDealtTick = -9999;

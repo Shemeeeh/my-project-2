@@ -37,17 +37,19 @@ public final class Body {
 	 * @param wish wanted horizontal direction, length 0..1
 	 * @param speed blocks per second at full input
 	 */
-	public static void walk(Unit u, Vec3 wish, double speed, boolean jump, double jumpPower, double gravityMul, double step) {
+	public static void walk(Unit u, Vec3 wish, double speed, boolean jump, double jumpPower, double gravityMul, double step, double airControl) {
 		double perTick = speed / 20;
 		double friction = u.onGround ? 0.546 : 0.91;
-		// On the ground vanilla reaches v = accel / (1 - friction), so this accel gives exactly the wanted speed.
-		double accel = u.onGround ? perTick * (1 - 0.546) : 0.02 * Math.max(1, perTick / 0.25) + 0.006;
+		// Steady speed is accel / (1 - friction), so this reaches exactly the wanted speed, on the ground and in the air.
+		double accel = perTick * (1 - friction) * (u.onGround ? 1 : airControl);
 		Vec3 v = u.vel;
-		if (u.onGround && jump) { v = new Vec3(v.x, jumpPower, v.z); }
-		v = v.add(wish.x * accel / (u.onGround ? 0.546 : 1) * (u.onGround ? 0.546 : 1), 0, wish.z * accel * 1);
+		if (u.onGround && jump) v = new Vec3(v.x, jumpPower, v.z);
+		v = v.add(wish.x * accel, 0, wish.z * accel);
 		u.vel = v;
 		move(u, v, jump ? 0 : step);
 		v = u.vel;
 		u.vel = new Vec3(v.x * friction, (v.y - GRAVITY * gravityMul) * 0.98, v.z * friction);
 	}
+
+	public static void walk(Unit u, Vec3 wish, double speed, boolean jump, double jumpPower, double gravityMul, double step) { walk(u, wish, speed, jump, jumpPower, gravityMul, step, 1); }
 }

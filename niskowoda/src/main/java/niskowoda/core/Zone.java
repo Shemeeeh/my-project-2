@@ -11,6 +11,8 @@ public final class Zone {
 	public final String kind;
 	public Vec3 pos; public float radius; public float yaw; public float a, b;
 	public int ticks, age; public boolean dead;
+	/** Gravity for heroes inside, 1 = normal. */
+	public float gravity = 1;
 	private Consumer<Zone> onTick, onEnd;
 
 	public Zone(Match match, Unit src, String kind, Vec3 pos, float radius, int ticks) {
@@ -20,6 +22,7 @@ public final class Zone {
 	public Zone yaw(float y) { yaw = y; return this; }
 	/** Free numbers for the visual, for example length and width of a strip. */
 	public Zone data(float a, float b) { this.a = a; this.b = b; return this; }
+	public Zone gravity(float g) { gravity = g; return this; }
 	public Zone onTick(Consumer<Zone> c) { onTick = c; return this; }
 	public Zone onEnd(Consumer<Zone> c) { onEnd = c; return this; }
 	public Zone spawn() { match.addZone(this); return this; }

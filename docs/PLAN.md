@@ -157,12 +157,17 @@ Bezpieczne miejsca, żeby się zatrzymać: po etapie 2 (ładna próbka 2v2) i po
 5. **Publikacja.** Od 13 sierpnia 2026 Modrinth nie przyjmuje projektów zrobionych głównie przez AI i wymaga oznaczania dużego udziału AI. Zasadę znam z ich ogłoszenia czytanego przez wyszukiwarkę, więc trzeba ją przeczytać w całości przed wydaniem.
 6. **Zbytnie podobieństwo do Deadlocka.** Lista kontrolna przy każdej postaci, budowli i ekranie.
 
-## 10. Czego nie sprawdzono
+## 10. Co sprawdzono, a czego nie
 
-- Gra 26.4.1 nie była w tym środowisku uruchamiana ani kompilowana, bo serwery Mojanga i Fabrica są zablokowane.
-- Zainstalowana jest Java 21, a potrzebna 25.
-- Podmiana modelu gracza wynika z czytania kodu, nie z testu.
-- Nazwy postaci sprawdziłem tylko zwykłym wyszukiwaniem, nie w rejestrach znaków towarowych.
+**Sprawdzone 27 grudnia 2026 na projekcie testowym poza repozytorium:**
+- Pusty mod na Minecraft 26.4.1 z Fabric API 0.170.1 i GeckoLib 5.6 kompiluje się w tym środowisku na Javie 25.
+- Gra uruchamia się bez monitora na OpenGL, tworzy świat i sama robi zrzuty ekranu. Cały test trwa ok. 40 s. Potrzebne ustawienie: `SDL_VIDEO_FORCE_EGL=1` i `SDL_VIDEO_X11_FORCE_EGL=1` (sprawdzone tylko razem).
+
+**Niesprawdzone:**
+- Vulkan. Gra odrzuca tu procesor jako urządzenie graficzne, więc Vulkana trzeba testować na Twoim komputerze.
+- Podmiana modelu gracza. Wynika z czytania kodu, nie z testu. To pierwsze zadanie etapu 0.
+- Płynność, czucie broni i dźwięk. Ocenisz je tylko u siebie.
+- Nazwy postaci sprawdzono zwykłym wyszukiwaniem, nie w rejestrach znaków towarowych.
 
 ## 11. Źródła
 

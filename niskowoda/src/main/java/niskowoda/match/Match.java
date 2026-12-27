@@ -58,11 +58,11 @@ public final class Match {
 	// ================================================================ tick
 
 	public void tick() {
-		tick++;
+		tick++; nav.budget = 2;
 		flushNew();
 		view = new ArrayList<>(units);
 		director.tick();
-		for (Unit u : view) if (!u.removed) { u.baseTick(); if (!u.removed) u.tick(); }
+		for (Unit u : view) if (!u.removed) { u.baseTick(); if (!u.removed && (!u.dead || u instanceof Hero)) u.tick(); }
 		flushNew(); view = new ArrayList<>(units);
 		for (Projectile p : new ArrayList<>(projectiles)) if (!p.dead) p.tick();
 		for (Zone z : new ArrayList<>(zones)) z.tick();

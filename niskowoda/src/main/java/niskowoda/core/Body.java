@@ -4,6 +4,7 @@ import java.util.List;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 /** Walking physics for units without a vanilla body: bots, minions, bosses. Tuned to match a vanilla player. */
 public final class Body {
@@ -14,14 +15,14 @@ public final class Body {
 	/** Moves with collisions and automatic step-up. Returns the real movement. */
 	public static Vec3 move(Unit u, Vec3 motion, double step) {
 		AABB box = u.box();
-		Vec3 got = Entity.collideBoundingBox(null, motion, box, u.match.level, List.of());
+		Vec3 got = Entity.collideBoundingBox(CollisionContext.empty(), motion, box, u.match.level, List.of());
 		boolean blockedX = got.x != motion.x, blockedZ = got.z != motion.z, landed = got.y != motion.y && motion.y < 0;
 		if (step > 0 && (landed || u.onGround) && (blockedX || blockedZ)) {
-			Vec3 up = Entity.collideBoundingBox(null, new Vec3(0, step, 0), box, u.match.level, List.of());
+			Vec3 up = Entity.collideBoundingBox(CollisionContext.empty(), new Vec3(0, step, 0), box, u.match.level, List.of());
 			AABB raised = box.move(up);
-			Vec3 flat = Entity.collideBoundingBox(null, new Vec3(motion.x, 0, motion.z), raised, u.match.level, List.of());
+			Vec3 flat = Entity.collideBoundingBox(CollisionContext.empty(), new Vec3(motion.x, 0, motion.z), raised, u.match.level, List.of());
 			if (flat.horizontalDistanceSqr() > got.horizontalDistanceSqr() + 1e-7) {
-				Vec3 down = Entity.collideBoundingBox(null, new Vec3(0, -up.y - 0.01, 0), raised.move(flat), u.match.level, List.of());
+				Vec3 down = Entity.collideBoundingBox(CollisionContext.empty(), new Vec3(0, -up.y - 0.01, 0), raised.move(flat), u.match.level, List.of());
 				got = new Vec3(flat.x, up.y + down.y, flat.z);
 				landed = true; blockedX = got.x != motion.x; blockedZ = got.z != motion.z;
 			}

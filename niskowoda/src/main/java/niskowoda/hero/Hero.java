@@ -37,7 +37,7 @@ public final class Hero extends Unit {
 	public int level = 1, amber, earned;
 	public int respawnAt;
 	/** Camera position and direction sent by the client; bots use {@link #botAim}. */
-	public Vec3 camPos = Vec3.ZERO;
+	public Vec3 camPos = Vec3.ZERO; public float aimYaw, aimPitch;
 	public Vec3 botAim;
 	public int dodgeReadyAt;
 	/** Visible on the enemy minimap until this tick. */
@@ -92,7 +92,7 @@ public final class Hero extends Unit {
 		Vec3 p = player.position();
 		vel = p.subtract(pos); // real movement, good enough for leading shots
 		prevPos = pos; pos = p; onGround = player.onGround();
-		if (carrier == null || true) { yaw = Mth.wrapDegrees(player.getYRot()); pitch = player.getXRot(); }
+		if (!dead) { yaw = Mth.wrapDegrees(aimYaw); pitch = aimPitch; }
 	}
 
 	private void trackGround() {

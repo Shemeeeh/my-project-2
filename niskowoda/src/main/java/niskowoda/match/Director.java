@@ -50,7 +50,13 @@ public final class Director {
 
 	// ================================================================ clock
 
+	private record Later(int at, Runnable run) {}
+	private final List<Later> later = new ArrayList<>();
+	/** Runs once after some ticks, no matter who dies. */
+	public void later(int ticks, Runnable r) { later.add(new Later(m.tick + ticks, r)); }
+
 	void tick() {
+		for (Later l : new ArrayList<>(later)) if (m.tick >= l.at) { later.remove(l); l.run.run(); }
 		if (phase == Phase.COUNTDOWN) { if (countdown % 20 == 0 && countdown <= 60 && countdown > 0) m.event("odliczanie", Team.NEUTRAL, "" + countdown / 20); if (--countdown <= 0) { phase = Phase.PLAY; m.event("start", Team.NEUTRAL, ""); } return; }
 		if (phase == Phase.OVER) return;
 		time++;

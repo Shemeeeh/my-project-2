@@ -1,0 +1,56 @@
+package niskowoda.match;
+
+import java.util.ArrayList;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+import niskowoda.bot.Brain;
+import niskowoda.core.Dmg;
+import niskowoda.core.Team;
+import niskowoda.core.Unit;
+import niskowoda.hero.Hero;
+import niskowoda.item.ItemList;
+
+/** Test commands used by tools/play.sh scripts and by operators through /nk. Documented in tools/README.md. */
+public final class DevCommands {
+	private DevCommands() {}
+
+	public static void run(Game g, ServerPlayer p, String line) {
+		String[] a = line.trim().split("\\s+"); Match m = g.match; Hero me = g.hero(p);
+		switch (a[0]) {
+			case "match" -> { Game.Seat s = g.seat(p); if (a.length > 1 && s != null) s.hero = a[1]; if (a.length > 2) g.skill = Integer.parseInt(a[2]); g.start(false); g.match.director.countdown = 5; }
+			case "sandbox" -> { Game.Seat s = g.seat(p); if (a.length > 1 && s != null) s.hero = a[1]; g.start(true); g.match.director.countdown = 2; for (Hero h : g.match.heroes) if (h.player == null) { h.brain = null; } }
+			case "end" -> g.endMatch();
+			case "go" -> { if (m != null) m.director.countdown = 1; }
+			case "tp" -> me.teleport(new Vec3(d(a[1]), d(a[2]), d(a[3])));
+			case "level" -> m.director.setLevel(me.team, Integer.parseInt(a[1]));
+			case "levels" -> { m.director.setLevel(Team.A, Integer.parseInt(a[1])); m.director.setLevel(Team.B, Integer.parseInt(a[1])); }
+			case "amber" -> me.gain(Integer.parseInt(a[1]));
+			case "item" -> { me.amber += 9999; boolean dead = me.dead; me.dead = true; me.items.buy(ItemList.ALL.get(a[1])); me.dead = dead; me.amber -= 9999; }
+			case "ready" -> { for (Hero h : m.heroes) for (var ab : h.abilities) ab.reset(); }
+			case "god" -> me.status.add(niskowoda.core.Status.Type.INVULNERABLE, "dev", 1, 1000000);
+			case "heal" -> { for (Hero h : m.heroes) h.hp = h.maxHp; }
+			case "hurt" -> m.combat.deal(null, me, (float) d(a[1]), Dmg.Type.TRUE, "dev", me.center(), false);
+			// put <index 0..7 | hero id> x y z [yaw]: moves another hero
+			case "put" -> { Hero h = find(m, a[1], me); h.teleport(new Vec3(d(a[2]), d(a[3]), d(a[4]))); if (a.length > 5) h.yaw = (float) d(a[5]); }
+			// bring <index|id> right up forward: relative to me, facing me
+			case "bring" -> { Hero h = find(m, a[1], me); if (h.dead) h.respawn(); Vec3 q = me.pos.add(me.lookFlat().scale(d(a[4]))).add(Unit.dir(me.yaw + 90, 0).scale(d(a[2]))).add(0, d(a[3]), 0); h.teleport(q); h.yaw = me.yaw + 180; h.pitch = 0; h.status.clear(); }
+			case "brain" -> { Hero h = find(m, a[1], me); h.brain = a.length > 2 && a[2].equals("off") ? null : new Brain(h, a.length > 2 ? Integer.parseInt(a[2]) : 1); h.in.clear(); }
+			case "brains" -> { for (Hero h : m.heroes) if (h.player == null || a.length > 1 && a[1].equals("all")) h.brain = new Brain(h, g.skill); }
+			// press <index|id> <slot 0..3|p|s|d> : a bot hero uses a button for 5 ticks
+			case "press" -> { Hero h = find(m, a[1], me); int bit = switch (a[2]) { case "p" -> 1; case "s" -> 2; case "d" -> niskowoda.hero.Input.DODGE; default -> niskowoda.hero.Input.ability(Integer.parseInt(a[2])); }; h.brain = null; h.botAim = me.center(); h.face(me.center()); h.in.receive(bit); m.director.later(6, () -> h.in.receive(0)); }
+			case "spawn" -> { Vec3 at = me.pos.add(me.lookFlat().scale(a.length > 2 ? d(a[2]) : 8)); Team t = a.length > 3 && a[3].equals("ally") ? me.team : me.team.opposite(); switch (a[1]) { case "tarczak", "procarz", "taran" -> m.add(new Minion(m, t, Minion.Type.valueOf(a[1].toUpperCase()), me.lane, at.add(0, 1, 0), 0)); case "dzwoniak", "meduza" -> m.add(new Camp(m, new Arena.Spot(a[1], at, 0, -1, Team.NEUTRAL, 0, 0), at.add(0, 1, 0))); case "pustelnik" -> m.add(new Boss(m, Team.NEUTRAL, at.add(0, 1, 0), 0)); default -> {} } }
+			case "kill" -> { if (a.length > 1 && a[1].equals("minions")) { for (Unit u : new ArrayList<>(m.units())) if (u instanceof Minion) u.remove(); } else { Hero h = find(m, a[1], me); m.combat.deal(me, h, 99999, Dmg.Type.TRUE, "dev", h.center(), false); } }
+			case "time" -> m.director.time = Integer.parseInt(a[1]) * 20;
+			case "win" -> m.director.finish(a[1].equals("a") ? Team.A : Team.B);
+			// smash a 0 small|big|gate|bell
+			case "smash" -> { for (Structure s : m.director.structures()) { boolean k = switch (a[3]) { case "small" -> s.type.attacks() && !s.type.big(); case "big" -> s.type.big(); case "gate" -> s.type == Structure.Type.GATE; default -> s.type == Structure.Type.BELL; }; if (k && s.team == (a[1].equals("a") ? Team.A : Team.B) && (s.lane == Integer.parseInt(a[2]) || s.type == Structure.Type.BELL)) { s.status.clear(); s.hp = 1; m.combat.deal(me, s, 50, Dmg.Type.TRUE, "dev", s.center(), false); } } }
+			case "sandboxoff" -> m.director.sandbox = false;
+			default -> niskowoda.Niskowoda.LOG.warn("[nk-script] unknown server command {}", a[0]);
+		}
+	}
+
+	private static double d(String s) { return Double.parseDouble(s); }
+
+	/** Index, or hero id (enemy first), or "me". */
+	private static Hero find(Match m, String s, Hero me) { if (s.equals("me")) return me; if (Character.isDigit(s.charAt(0))) return m.heroes.get(Integer.parseInt(s)); Hero ally = null; for (Hero h : m.heroes) if (h.def.id.equals(s) && h != me) { if (h.team != me.team) return h; ally = h; } if (ally != null) return ally; throw new IllegalArgumentException("No hero " + s); }
+}

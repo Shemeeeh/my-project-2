@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/stairs",
+ "textures": {
+  "bottom": "niskowoda:block/salt_brick",
+  "top": "niskowoda:block/salt_brick",
+  "side": "niskowoda:block/salt_brick"
+ }
+}

@@ -151,6 +151,8 @@ One package `niskowoda.hero.<id>` with `<Id>Kit extends Kit` (`public static fin
 - Quality bar: every hit has impact (flash of 2-3 frames + chunky debris + ring or mark), every ability is readable by enemies from 30 blocks before it lands, colours come from the hero's palette (never team colours; danger areas may use `z.enemy()` to warm the rim). At most about 60 particles per event, trails 1-2 per tick.
 - Fx textures (white-grey, tinted by code, `textures/fx/<name>.png`): dot streak circle ring ring_dashed ring_double star spark flash smoke(4) puff(4) flame(4) flame_big(4) drop splash(4) bubble bubble_pop(3) foam plus shadow shield status_* aim_* crack crack_small scorch wave_arc slash slash_heavy feather paper(4) chalk_line note zzz bread_crumb popcorn leaf_kelp(3) shell salt dust(4) glint lightning(3) beam_core beam_soft fog sand_spray moon_dust rune_wave bell_wave eye heart arrow_up target. (n) = frames stacked downwards, use `.frames(n)`.
 
+- Sight: `Vision.limit(tag, blocks, rgb)` every tick while this player stands in smoke or darkness; it fades by itself and works with Sodium.
+
 ## 10. Texts
 
 Never edit `lang/*.json` by hand. Write `art/lang/<topic>.json` = `{"pl_pl": {key: text}, "en_us": {...}}`; `python3 tools/lang.py` merges all of them.

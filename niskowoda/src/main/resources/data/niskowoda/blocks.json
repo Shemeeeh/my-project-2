@@ -1,0 +1,19 @@
+[
+  {"id": "salt_brick", "kind": "cube", "sound": "calcite", "light": 0, "hardness": 2, "solid": true},
+  {"id": "salt_brick_cracked", "kind": "cube", "sound": "calcite", "light": 0, "hardness": 2, "solid": true},
+  {"id": "salt_brick_mossy", "kind": "cube", "sound": "calcite", "light": 0, "hardness": 2, "solid": true},
+  {"id": "salt_brick_shells", "kind": "cube", "sound": "calcite", "light": 0, "hardness": 2, "solid": true},
+  {"id": "salt_brick_stairs", "kind": "stairs", "sound": "calcite", "light": 0, "hardness": 2, "solid": true},
+  {"id": "salt_brick_slab", "kind": "slab", "sound": "calcite", "light": 0, "hardness": 2, "solid": true},
+  {"id": "salt_brick_wall", "kind": "wall", "sound": "calcite", "light": 0, "hardness": 2, "solid": true},
+  {"id": "plaster_ivory", "kind": "cube", "sound": "calcite", "light": 0, "hardness": 2, "solid": true},
+  {"id": "plaster_ivory_peeled", "kind": "cube", "sound": "calcite", "light": 0, "hardness": 2, "solid": true},
+  {"id": "plaster_ivory_foot", "kind": "cube", "sound": "calcite", "light": 0, "hardness": 2, "solid": true},
+  {"id": "plaster_teal", "kind": "cube", "sound": "calcite", "light": 0, "hardness": 2, "solid": true},
+  {"id": "plaster_teal_peeled", "kind": "cube", "sound": "calcite", "light": 0, "hardness": 2, "solid": true},
+  {"id": "plaster_teal_foot", "kind": "cube", "sound": "calcite", "light": 0, "hardness": 2, "solid": true},
+  {"id": "plaster_rose", "kind": "cube", "sound": "calcite", "light": 0, "hardness": 2, "solid": true},
+  {"id": "plaster_rose_peeled", "kind": "cube", "sound": "calcite", "light": 0, "hardness": 2, "solid": true},
+  {"id": "plaster_rose_foot", "kind": "cube", "sound": "calcite", "light": 0, "hardness": 2, "solid": true},
+  {"id": "old_brick", "kind": "cube", "sound": "stone", "light": 0, "hardness": 2, "solid": true}
+]

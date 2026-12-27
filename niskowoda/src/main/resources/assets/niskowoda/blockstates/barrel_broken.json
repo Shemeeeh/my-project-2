@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "niskowoda:block/prop/barrel_broken"
+  },
+  "facing=east": {
+   "model": "niskowoda:block/prop/barrel_broken",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "niskowoda:block/prop/barrel_broken",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "niskowoda:block/prop/barrel_broken",
+   "y": 270
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/plaster_rose",
+    "weight": 3
+   },
+   {
+    "model": "niskowoda:block/plaster_rose_1",
+    "weight": 3
+   },
+   {
+    "model": "niskowoda:block/plaster_rose_2"
+   },
+   {
+    "model": "niskowoda:block/plaster_rose_3"
+   }
+  ]
+ }
+}

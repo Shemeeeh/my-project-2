@@ -1,0 +1,17 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/plaster_teal_peeled"
+   },
+   {
+    "model": "niskowoda:block/plaster_teal_peeled_1",
+    "weight": 2
+   },
+   {
+    "model": "niskowoda:block/plaster_teal_peeled_2",
+    "weight": 2
+   }
+  ]
+ }
+}

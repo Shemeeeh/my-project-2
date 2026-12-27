@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/cube_all",
+ "textures": {
+  "all": "niskowoda:block/plaster_ivory_foot_2"
+ }
+}

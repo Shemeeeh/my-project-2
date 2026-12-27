@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/plaster_ivory_foot"
+   },
+   {
+    "model": "niskowoda:block/plaster_ivory_foot_1"
+   },
+   {
+    "model": "niskowoda:block/plaster_ivory_foot_2"
+   },
+   {
+    "model": "niskowoda:block/plaster_ivory_foot_3"
+   }
+  ]
+ }
+}

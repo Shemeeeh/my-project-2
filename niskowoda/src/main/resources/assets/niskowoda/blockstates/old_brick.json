@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/old_brick"
+   },
+   {
+    "model": "niskowoda:block/old_brick_1"
+   },
+   {
+    "model": "niskowoda:block/old_brick_2"
+   },
+   {
+    "model": "niskowoda:block/old_brick_3"
+   }
+  ]
+ }
+}

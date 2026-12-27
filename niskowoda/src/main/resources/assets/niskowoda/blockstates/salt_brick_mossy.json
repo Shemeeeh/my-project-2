@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/salt_brick_mossy"
+   },
+   {
+    "model": "niskowoda:block/salt_brick_mossy_1"
+   },
+   {
+    "model": "niskowoda:block/salt_brick_mossy_2"
+   },
+   {
+    "model": "niskowoda:block/salt_brick_mossy_3"
+   }
+  ]
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "variants": {
+  "type=bottom": [
+   {
+    "model": "niskowoda:block/salt_brick_slab"
+   },
+   {
+    "model": "niskowoda:block/salt_brick_slab_1"
+   },
+   {
+    "model": "niskowoda:block/salt_brick_slab_2"
+   }
+  ],
+  "type=double": [
+   {
+    "model": "niskowoda:block/salt_brick"
+   },
+   {
+    "model": "niskowoda:block/salt_brick_1"
+   },
+   {
+    "model": "niskowoda:block/salt_brick_2"
+   },
+   {
+    "model": "niskowoda:block/salt_brick_3"
+   }
+  ],
+  "type=top": [
+   {
+    "model": "niskowoda:block/salt_brick_slab_top"
+   },
+   {
+    "model": "niskowoda:block/salt_brick_slab_top_1"
+   },
+   {
+    "model": "niskowoda:block/salt_brick_slab_top_2"
+   }
+  ]
+ }
+}

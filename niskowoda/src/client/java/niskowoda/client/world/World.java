@@ -63,7 +63,7 @@ public final class World {
 	/** Tick of our last hit, for the hit marker; kind: 0 body, 1 weak spot, 2 kill. */
 	public static int hitTick = -100, hitKind;
 
-	public static void resetMatch() { moonBites = 0;
+	public static void resetMatch() { moonBites = 0; Vision.clear();
 		joined = false; selfId = 0; units.clear(); projectiles.clear(); zones.clear(); score = new ArrayList<>(); kills.clear(); events.clear(); numbers.clear(); hurts.clear(); pings.clear(); winner = null; actives.clear(); aiming = -1; respawn = 0; match.phase = 0; match.structures = new int[0];
 	}
 

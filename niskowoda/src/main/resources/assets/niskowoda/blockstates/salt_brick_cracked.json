@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/salt_brick_cracked"
+   },
+   {
+    "model": "niskowoda:block/salt_brick_cracked_1"
+   },
+   {
+    "model": "niskowoda:block/salt_brick_cracked_2"
+   }
+  ]
+ }
+}

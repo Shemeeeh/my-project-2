@@ -3,8 +3,8 @@
 	"translucent_bones": [],
 	"look": [{"bone": "head", "yaw": 0.5, "pitch": 0.4}],
 	"springs": [
-		{"bone": "team_cloth", "stiffness": 130, "damping": 10, "gravity": 0, "drag": 0.4, "max": 10, "inertia": 1, "dir": [-0.0189, -0.2424, -0.97], "len": 2.4308},
-		{"bone": "team_cloth_2", "stiffness": 70, "damping": 6, "gravity": 0.1, "drag": 1, "max": 40, "inertia": 1, "dir": [0, 0.1135, 0.9935], "len": 3.5228}
+		{"bone": "team_cloth", "stiffness": 130, "damping": 10, "gravity": 0, "drag": 0.4, "max": 10, "inertia": 1, "dir": [-0.0186, -0.2047, -0.9787], "len": 2.4209},
+		{"bone": "team_cloth_2", "stiffness": 42, "damping": 5, "gravity": 0.45, "drag": 1, "max": 75, "inertia": 1, "dir": [0, 0.1135, 0.9935], "len": 3.5228}
 	],
 	"sockets": {"head": {"bone": "head", "pos": [0, 19, -2]}, "chest": {"bone": "body", "pos": [0, 10, 0]}, "overhead": {"bone": "root", "pos": [0, 28, 0]}, "muzzle": {"bone": "fork", "pos": [9, 24, -2.8]}, "feet": {"bone": "root", "pos": [0, 0, 0]}},
 	"aim_bones": [],

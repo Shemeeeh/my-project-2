@@ -1,0 +1,17 @@
+lobby
+shot 01_lobby
+cmd match hopsa 1
+joined
+wait 20
+units
+self
+shot 02_spawn
+move 1 0
+wait 60
+shot 03_walk
+hold p 30
+wait 20
+shot 04_shoot
+move off
+fps 4
+self

@@ -117,7 +117,8 @@ public final class Projectile {
 					resync();
 					continue;
 				}
-				pos = b.getLocation();
+				pos = b.getLocation(); Unit wall = match.blocks.unitAt(b.getBlockPos());
+				if (wall != null && filter.test(wall) && hit.add(wall.id) && onUnit != null) { onUnit.accept(this, new Combat.Hit(wall, pos, max, false)); if (dead) return; }
 				if (onBlock != null) onBlock.accept(this, b);
 				end(pos, 2);
 				return;

@@ -1,0 +1,11 @@
+{"pl_pl": {
+"niskowoda.title.play": "Niskowoda", "niskowoda.lobby.title": "Wybierz bohatera", "niskowoda.lobby.allies": "Twoja drużyna", "niskowoda.lobby.enemies": "Przeciwnicy", "niskowoda.lobby.bot": "bot",
+"niskowoda.lobby.ready": "Gotowe", "niskowoda.lobby.cancel": "Jednak nie", "niskowoda.lobby.starting": "Start za %s", "niskowoda.lobby.swap": "Zmień stronę", "niskowoda.lobby.bots.0": "Boty: łatwe", "niskowoda.lobby.bots.1": "Boty: średnie", "niskowoda.lobby.bots.2": "Boty: trudne",
+"niskowoda.shop.title": "Stragan", "niskowoda.result.title": "Koniec meczu", "niskowoda.result.win": "Zwycięstwo", "niskowoda.result.lose": "Porażka", "niskowoda.result.again": "Jeszcze raz",
+"niskowoda.hud.dead": "Morze cię oddaje za", "niskowoda.hud.shop": "[%s] Stragan", "niskowoda.hud.starts": "Start za %s"
+}, "en_us": {
+"niskowoda.title.play": "Niskowoda", "niskowoda.lobby.title": "Choose your hero", "niskowoda.lobby.allies": "Your team", "niskowoda.lobby.enemies": "Opponents", "niskowoda.lobby.bot": "bot",
+"niskowoda.lobby.ready": "Ready", "niskowoda.lobby.cancel": "Not yet", "niskowoda.lobby.starting": "Starting in %s", "niskowoda.lobby.swap": "Change sides", "niskowoda.lobby.bots.0": "Bots: easy", "niskowoda.lobby.bots.1": "Bots: normal", "niskowoda.lobby.bots.2": "Bots: hard",
+"niskowoda.shop.title": "Market stall", "niskowoda.result.title": "Match over", "niskowoda.result.win": "Victory", "niskowoda.result.lose": "Defeat", "niskowoda.result.again": "Again",
+"niskowoda.hud.dead": "The sea gives you back in", "niskowoda.hud.shop": "[%s] Market stall", "niskowoda.hud.starts": "Starts in %s"
+}}

@@ -42,6 +42,8 @@ public final class Match {
 	private final List<Projectile> projectiles = new ArrayList<>(), freshProjectiles = new ArrayList<>();
 	private final List<Zone> zones = new ArrayList<>(), freshZones = new ArrayList<>();
 	public int tick;
+	/** People without a hero. */
+	public final List<ServerPlayer> watchers = new ArrayList<>();
 	private int ids = 1;
 
 	/** Text to everybody this tick, and to single heroes. */
@@ -203,6 +205,7 @@ public final class Match {
 			writeSelf(o, h);
 			Net.send(h.player, o);
 		}
+		watchers.removeIf(p -> p.hasDisconnected()); for (net.minecraft.server.level.ServerPlayer p : watchers) { FriendlyByteBuf o = Net.buf(); o.writeBytes(common); o.writeBytes(events); Net.send(p, o); }
 		mail.clear(); bus = Net.buf();
 	}
 

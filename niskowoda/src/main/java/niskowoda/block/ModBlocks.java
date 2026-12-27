@@ -52,13 +52,14 @@ public final class ModBlocks {
 
 	private ModBlocks() {}
 
-	public static void init() {
-		try (InputStream in = ModBlocks.class.getResourceAsStream("/data/niskowoda/blocks.json")) {
-			if (in == null) { Niskowoda.LOG.warn("No blocks.json"); return; }
+	public static void init() { read("blocks"); read("props"); Niskowoda.LOG.info("Registered {} blocks", ALL.size()); }
+
+	private static void read(String file) {
+		try (InputStream in = ModBlocks.class.getResourceAsStream("/data/niskowoda/" + file + ".json")) {
+			if (in == null) { Niskowoda.LOG.warn("No {}.json", file); return; }
 			JsonElement root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)); JsonArray list = root.isJsonArray() ? root.getAsJsonArray() : root.getAsJsonObject().getAsJsonArray("blocks");
 			for (JsonElement e : list) register(e.getAsJsonObject());
-			Niskowoda.LOG.info("Registered {} blocks", ALL.size());
-		} catch (IOException e) { throw new IllegalStateException("Cannot read blocks.json", e); }
+		} catch (IOException e) { throw new IllegalStateException("Cannot read " + file + ".json", e); }
 	}
 
 	private static void register(JsonObject o) {

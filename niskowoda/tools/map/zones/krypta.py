@@ -40,6 +40,19 @@ def build(w, rng):
         w.prop(lx, y + 8, lz, 'soul_lantern', hanging='true')
         w.fill(lx, y + 9, lz, lx, y + 10, lz, wall.block, where='air')
 
+    for lx in (-14, -12, -5, -3):                                              # lamps on the columns, just above head height
+        for lz in (-13, -4, 5):
+            w.fill(lx, y + 3, lz, lx, y + 3, lz, 'pearlescent_froglight', where='air')
+    for lx, lz in ((-6, -8), (-6, 0), (-2, -12), (-2, 4), (-8, -4)):
+        w.set(lx, y - 2, lz, 'sea_lantern')                                    # the pond glows
+    w.fill(x0 - 4, y + 3, -7, x0 - 4, y + 4, -6, 'sea_lantern'), w.fill(-12, y + 3, z1 + 4, -11, y + 4, z1 + 4, 'sea_lantern'), w.fill(-1, y + 3, z0 - 4, -1, y + 4, z0 - 4, 'sea_lantern')
+
+    lamp = 'sea_lantern'                                                       # level 15, set flush into the walls 3 up
+    def wall_lamps(pts):
+        for x, yy, z in pts:
+            w.fill(x, yy, z, x, yy, z, lamp, where='solid')
+    wall_lamps([(x0 - 1, y + 3, z) for z in (-21, -15, -10, -2, 2, 7, 12)] + [(x, y + 3, z0 - 1) for x in (-18, -10, -5)] + [(x, y + 3, z1 + 1) for x in (-19, -4)])
+
     # -- west corridor and chamber ---------------------------------------------------------------------------------------
     w.vault(-62, -1, x0 - 1, 4, y, 4, 'x', wall.block, 'round', 2.5, thick=2, floor=floor.block)
     w.fill(-79, y - 2, -9, -61, 60, 12, wall.block)
@@ -47,10 +60,17 @@ def build(w, rng):
     w.vault(-62, -1, -61, 4, y, 4, 'x', wall.block, 'round', 2.5, thick=1, floor=floor.block)
     for z in (-4, 6):
         w.fill(-71, y, z, -69, y + 8, z + 2, wall.block)
-    for lx in range(-58, -24, 8):
+    for lx in range(-60, -24, 6):
         w.prop(lx, y + 5, 1, 'soul_lantern', hanging='true')
     w.prop(-66, y + 7, 1, 'soul_lantern', hanging='true')
     w.prop(-74, y + 7, 1, 'soul_lantern', hanging='true')
+    for lz in (-5, 8):
+        w.prop(-74, y + 5, lz, 'lantern', hanging='true'), w.prop(-66, y + 5, lz, 'lantern', hanging='true')
+
+    wall_lamps([(x, y + 2, z) for x in (-58, -46, -34) for z in (-2,)] + [(x, y + 2, 5) for x in (-52, -40, -28)])
+    wall_lamps([(-78, y + 3, z) for z in (-4, 2, 8)] + [(-62, y + 3, z) for z in (-5, 7)] + [(x, y + 3, z) for x in (-74, -66) for z in (-8, 11)])
+    for z in (-3, 7):
+        w.set(-68, y + 3, z, lamp), w.set(-72, y + 3, z, lamp)                 # and on the two pillars
 
     # -- south entrance: from the canal wall (y 58) down 10 over 20 blocks -------------------------------------------------
     a, b = CRYPT_S
@@ -59,6 +79,7 @@ def build(w, rng):
         f = y + max(0, (z - 9.5)) / 2
         w.fill(a - 1, int(f) - 2, z, b + 1, min(62, int(f + .5) + 6), z, wall.block)
     w.ramp([(c, 31, 58), (c, 11, y), (c, 9, y)], 5, floor, base=y - 2, clear=6)
+    wall_lamps([(x, int(y + max(0, (z - 9.5)) / 2) + 3, z) for x in (a - 1, b + 1) for z in (26, 20, 14)])
     w.fill(a, 63, 29, b, 63, 30, P['rynek.floor'].block)
     w.fill(a, KANAL, 30, b, KANAL + 4, 30, 'air')
 
@@ -72,5 +93,6 @@ def build(w, rng):
     w.fill(p, SHELF - 1, -53, q, SHELF - 1, -46, floor.block)
     w.clear(-26, y, -25, -22, y + 4, -21)
     w.fill(-26, y - 1, -25, -22, y - 1, -23, floor.block)
+    wall_lamps([(-26, 58 - i, z) for i, z in ((0, -44), (2, -40), (4, -36), (6, -32), (7, -28), (7, -25))] + [(-21, 58 - i, z) for i, z in ((1, -42), (3, -38), (5, -34), (7, -30))] + [(x, yy, -45) for x, yy in ((-44, 70), (-36, 66), (-29, 62))])
     for lx, ly in ((-44, 71), (-36, 67), (-28, 63)):
         w.prop(lx, ly, -48, 'soul_lantern', hanging='true')

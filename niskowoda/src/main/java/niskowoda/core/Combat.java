@@ -167,6 +167,7 @@ public final class Combat {
 		hits.sort(Comparator.comparingDouble(Hit::dist));
 		if (hits.size() > pierce + 1) hits = new ArrayList<>(hits.subList(0, pierce + 1));
 		boolean block = b != null;
+		if (b != null && hits.size() <= pierce) { Unit w = m.blocks.unitAt(b.getBlockPos()); if (w != null && w != src && (filter == null || filter.test(w))) { hits.add(new Hit(w, end, max, false)); if (hits.size() == pierce + 1) return new RayResult(from, end, hits, true, new Vec3(b.getDirection().getStepX(), b.getDirection().getStepY(), b.getDirection().getStepZ())); } }
 		if (hits.size() == pierce + 1) { end = hits.get(hits.size() - 1).at; block = false; }
 		return new RayResult(from, end, hits, block, b == null ? Vec3.ZERO : new Vec3(b.getDirection().getStepX(), b.getDirection().getStepY(), b.getDirection().getStepZ()));
 	}

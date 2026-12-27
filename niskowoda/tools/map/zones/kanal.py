@@ -4,24 +4,12 @@ import numpy as np
 from nkmap import noise, Fam
 from nkmap.layout import *
 from nkmap.palette import P
-from zones.falochron import crates
+from nkmap.parts import crates, rail
 
 NAME = 'kanal'
 BOUNDS = [(-99, 57, 17, -1, 111, 73), (-10, 72, 60, -1, 111, 85)]
 ORDER = 50
 BIOME = 'kanal'
-
-
-def rail(w, pts, y, mat, gaps=()):
-    """1.5 high balustrade along x at fixed z, or along z at fixed x: pts = (x0, z0, x1, z1)."""
-    x0, z0, x1, z1 = pts
-    for x in range(x0, x1 + 1):
-        for z in range(z0, z1 + 1):
-            a = x if z0 == z1 else z
-            if any(g0 <= a <= g1 for g0, g1 in gaps):
-                continue
-            w.set(x, y, z, mat.block)
-            w.set(x, y + 1, z, mat.slab)
 
 
 def houses(w):
@@ -188,13 +176,15 @@ def build(w, rng):
     x0, x1, z0, z1 = CARGO                                                 # what fell out of the wreck
     w.fill(x0, g, z0, x1, g + 2, z1, 'spruce_planks')
     w.fill(x0 + 1, g + 3, z0 + 1, x1, g + 4, z1 - 3, 'dark_oak_planks')
-    w.fill(x0 + 2, g + 5, z0 + 3, x1, g + 5, z1 - 5, 'spruce_planks')
+    w.fill(x0 + 2, g + 5, z0 + 3, x1, g + 6, z1 - 5, 'spruce_planks')
 
+    for x0, x1, z0, z1 in ISLANDS:
+        crates(w, x0, z0, x1, z1, g, 3)
     # -- small cover ---------------------------------------------------------------------------------------------------------------
-    crates(w, -13, 53, -12, 54, g, 1.5)
+    crates(w, -11, 53, -10, 54, g, 1.5)
     crates(w, -11, 33, -10, 34, g, 1.5)
     crates(w, -30, 33, -29, 33, g, 1.5)
-    crates(w, -29, 52, -27, 53, g, 3)
+    crates(w, -29, 53, -28, 54, g, 1.5)
     crates(w, -45, 53, -44, 54, g, 1.5)
     crates(w, -61, 33, -60, 34, g, 3)
     crates(w, -62, 52, -61, 53, g, 1.5)
@@ -223,5 +213,6 @@ def build(w, rng):
     # Kantor at the big crane: ground arcade of H5
     w.fill(-93, g, 66, -87, g + 4, 67, wood.block)
     w.clear(-92, g, 66, -88, g + 2, 66)
-    for x, z in ((-20, 60), (-50, 65), (-80, 65), (-94, 60)):
-        w.prop(x, 65, z, 'lantern', hanging='true')
+    for x, z in ((-20, 60), (-12, 65), (-20, 65), (-12, 60), (-54, 60), (-54, 65), (-47, 65), (-80, 65), (-94, 60), (-94, 65), (-88, 61), (-86, 65)):
+        w.fill(x, 64, z, x, 65, z, 'iron_chain', where='air')
+        w.prop(x, 63, z, 'lantern', hanging='true')

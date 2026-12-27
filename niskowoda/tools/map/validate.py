@@ -213,6 +213,11 @@ def main():
     low = ra & (f5[n[:, 1], n[:, 2], n[:, 0]] == 0)
     share = low.sum() / ra.sum() * 100
     rule(share < 6, f'{share:.1f} % of the walkable area has a ceiling under 5 blocks: ' + clusters(P.pos[low]), warn=True)
+    # brightness where players stand (block light or sky light)
+    sky, blk = native.light(w.pal.occludes()[w.a].astype(np.uint8), w.pal.light()[w.a])
+    m = n[ra]
+    lv = np.maximum(sky, blk)[np.minimum(m[:, 1] // 2 + 1, SY - 1), m[:, 2] // 2, m[:, 0] // 2]
+    rule((lv < 7).mean() < .01, f'{(lv < 7).mean() * 100:.1f} % of the walkable area is darker than light level 7: ' + clusters(P.pos[ra][lv < 7]), warn=True)
     # things 1 block high that are neither cover nor floor
     top = {}
     H = np.full((2 * SZ, 2 * SX), -1, np.int16)

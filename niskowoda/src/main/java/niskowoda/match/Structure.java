@@ -43,15 +43,28 @@ public final class Structure extends Unit {
 		int r = Math.max(0, (int) Math.floor(type.w / 2 - 0.3));
 		boolean alongZ = Math.abs(Math.sin(Math.toRadians(yaw))) > 0.7;
 		for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) for (int dy = 0; dy < Math.min(type.h, 6); dy++) {
-			boolean in = type == Type.GATE ? (alongZ ? dx == 0 && Math.abs(dz) <= 4 : dz == 0 && Math.abs(dx) <= 4) : Math.abs(dx) <= r && Math.abs(dz) <= r;
+			boolean in = type != Type.GATE && Math.abs(dx) <= r && Math.abs(dz) <= r;
 			if (!in) continue;
 			BlockPos p = BlockPos.containing(pos).offset(dx, dy, dz);
 			if (match.level.getBlockState(p).isAir()) { body.add(p); match.level.setBlock(p, Blocks.BARRIER.defaultBlockState(), 2 | 16); }
 		}
-		match.arena.protect(box().inflate(4, 4, 4));
+		match.arena.protect(box().inflate(4, 4, 4)); if (type != Type.GATE) match.nav.setBlocked(core(r), true);
 	}
 
-	void clearBlocks() { for (BlockPos p : body) if (match.level.getBlockState(p).is(Blocks.BARRIER)) match.level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16); body.clear(); }
+	private AABB core(int r) { return new AABB(pos.x - r, pos.y, pos.z - r, pos.x + r, pos.y + 1, pos.z + r); }
+
+	/** The gate stands open for its own team and pushes everybody else back. aux[0] = how far the leaves are open, 0..1. */
+	private void guard() {
+		boolean open = false; Vec3 f = dir(yaw, 0), r = dir(yaw + 90, 0);
+		for (Unit u : match.units()) {
+			if (!u.alive() || u.kind == UnitKind.STRUCTURE || u.kind == UnitKind.DEPLOYABLE) continue; Vec3 d = u.pos.subtract(pos); double along = d.dot(f), side = d.dot(r); if (Math.abs(side) > 4.6 || d.y < -2 || d.y > 7) continue;
+			if (u.team == team) { if (Math.abs(along) < 5) open = true; continue; }
+			if (Math.abs(along) < 1.3 && !(u instanceof Manta) && !u.isBoss()) { double s = along >= 0 ? 1 : -1; if (u instanceof Hero h && match.tick % 3 == 0) { h.stopPath(); h.push(f.scale(s * 0.5).add(0, 0.12, 0)); match.fxTo(h, "gate.push", this, u.center(), f.scale(s), 0, 0); } else if (!(u instanceof Hero)) u.pos = u.pos.add(f.scale(s * 0.2)); }
+		}
+		aux[0] += Math.max(-0.08f, Math.min(0.12f, (open ? 1 : 0) - aux[0]));
+	}
+
+	void clearBlocks() { if (type != Type.GATE && !body.isEmpty()) match.nav.setBlocked(core(Math.max(0, (int) Math.floor(type.w / 2 - 0.3))), false); for (BlockPos p : body) if (match.level.getBlockState(p).is(Blocks.BARRIER)) match.level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16); body.clear(); }
 
 	public boolean owns(BlockPos p) { return body.contains(p); }
 
@@ -59,6 +72,7 @@ public final class Structure extends Unit {
 	public boolean locked() { return match.director.locked(this); }
 
 	@Override public void tick() {
+		if (type == Type.GATE) { guard(); return; }
 		if (!type.attacks() || !match.running()) return;
 		if (status.stunned()) return;
 		if (focus == null || !valid(focus) || match.tick % 20 == 0) focus = pick();

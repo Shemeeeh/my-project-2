@@ -120,3 +120,42 @@ Kinds: `cube pillar stairs slab wall fence pane carpet prop cross trapdoor leave
   without a display, runs a script of commands and writes screenshots (see `tools/README.md`).
 - Never run Gradle inside an agent task. Never start more than one game at a time per agent (the script queues for you).
 - Do not commit; the lead commits.
+
+## 8. Writing a hero (server side)
+
+One package `niskowoda.hero.<id>` with `<Id>Kit extends Kit` (`public static final HeroDef DEF`, constructor with `Hero`). Found by name, nothing to register.
+**Read `hero/hopsa/HopsaKit.java` first, it is the reference**, then `Kit`, `Hero`, `HeroDef`, `Clip`, `Stats` in `hero/`, and `Combat`, `Projectile`, `Zone`,
+`Deployable`, `Status`, `Unit` in `core/`, `TempBlocks` and `Match` in `match/`. Everything is ticks (20/s) and blocks. Units are not Minecraft entities.
+
+- Ability ids are always `a1 a2 a3 ult`, in this order (icons, texts and sounds depend on it). Cooldowns start when `cast` returns true; for recasts of a running
+  ability read `h.in.pressed(Input.A1)` in `tick()` and set `h.abilities[i].active`. The ultimate opens at level 5.
+- Aim kinds: `PRESS GROUND LINE CONE SELF ALLY HOLD`; the client draws the marker while the key is held. Use `h.aimPoint/aimDir/aimGround/aimAlly/aimEnemy`, never raw look vectors: the camera is over the shoulder.
+- Weapon: `combat.shoot(...)` for hits at once (lag compensated), `m.projectile(...)` for flying things. Always multiply delays with `h.fireDelay`, magazines through `Clip`, ranges with `h.stats.range`.
+  Damage numbers written in a kit are level 1; level and items scale them by themselves. Heal through `combat.heal(h, target, amount * h.stats.healDone)`, shields through `h.giveShield`.
+- Movement of heroes: `dash leap path launch push attach teleport`. A player's own client moves the body; these methods tell it how. Never set `h.pos` of a hero. For a path of another hero call the methods on that hero.
+- Wind-ups: `h.afterUnlessStunned(ticks, ...)`, `h.busy(ticks)`, `h.hold(ticks)`. Hard control (stun, root) never longer than 1.5 s.
+- Terrain: only through `m.blocks.place(...)`; walls with health get a `Deployable(...).ghost()` as `unit` (shots at those blocks then hurt it). Everything undoes itself. Check `m.arena.isProtected(pos)`.
+- State the model must show goes to `h.aux[0..5]` (floats, replicated) and `h.flags` (bits). Values only for the own HUD go to `hud[0..7]`, which arrive as `World.gauges`.
+- Visuals are started by name: `m.fx("hopsa.stomp", unit, at, dir, a, b)`, projectile kinds, zone kinds. Prefix all names with the hero id. A long-lived visual is a `Zone` without rules.
+- Sounds: `h.sound("<id>.<name>")`; the sound agent makes `primary secondary impact reload a1 a2 a3 ult ult_end step hurt death emote select` for every hero plus the extras listed in `assets/niskowoda/sounds.json`.
+- `think(Brain b)`: the bot's fighting style, about 15-30 lines. It must use the whole kit sensibly, including the duet ability with a friend, with `b.feels(chancePerSecond)` so that it is not a machine.
+- `onSpawn` resets everything, `onDeath/onStunned` clean up. No static mutable state: there can be two of the same hero in a match.
+
+## 9. Writing a hero (client side)
+
+`niskowoda.client.hero.<id>.<Id>Client extends HeroClient`; reference `HopsaClient`. Shared object per hero kind, per-unit things in `u.data`.
+
+- `register()`: a look for every fx, projectile and zone name of the kit (`Looks.onFx/onProjectile/onZone`). A missing one prints `[nk-script] no look for ...`.
+- `animate`: keep loops with `a.loop(clip, weight)`; `pose`: move bones by code (`addRot addPos scale show`) after clips; `draw`: things around the hero (ropes, beams, auras); `hud`: own crosshair and gauges around the screen centre; `aim`, `zoom`, `camera`: optional.
+- Drawing: `Draw` (sprite, beam, ribbon, ground, strip, quad, mesh = any nk model) with materials `Mat.CUTOUT` (lit, hard edge), `SOFT` (lit, alpha), `GLOW` (bright, alpha), `ADD` (adds light, rare). Particles: `Fx.p("spark").at(..)...spawn(n)`, `Fx.ring/mark/beam/paint/later/shake`.
+- Quality bar: every hit has impact (flash of 2-3 frames + chunky debris + ring or mark), every ability is readable by enemies from 30 blocks before it lands, colours come from the hero's palette (never team colours; danger areas may use `z.enemy()` to warm the rim). At most about 60 particles per event, trails 1-2 per tick.
+- Fx textures (white-grey, tinted by code, `textures/fx/<name>.png`): dot streak circle ring ring_dashed ring_double star spark flash smoke(4) puff(4) flame(4) flame_big(4) drop splash(4) bubble bubble_pop(3) foam plus shadow shield status_* aim_* crack crack_small scorch wave_arc slash slash_heavy feather paper(4) chalk_line note zzz bread_crumb popcorn leaf_kelp(3) shell salt dust(4) glint lightning(3) beam_core beam_soft fog sand_spray moon_dust rune_wave bell_wave eye heart arrow_up target. (n) = frames stacked downwards, use `.frames(n)`.
+
+## 10. Texts
+
+Never edit `lang/*.json` by hand. Write `art/lang/<topic>.json` = `{"pl_pl": {key: text}, "en_us": {...}}`; `python3 tools/lang.py` merges all of them.
+Hero keys: `hero.niskowoda.<id>`, `.title` (short motto), `.story` (2 sentences), `.passive`, `.passive.desc`, `.primary`, `.primary.desc`, `.secondary`, `.secondary.desc`, and `.a1 .a2 .a3 .ult` each with `.desc` (at most 140 characters, plain words, numbers that matter).
+
+## 11. Testing in the game
+
+See `tools/README.md`. Compile with `NK_AGENT=<you> tools/check.sh hero/<id>`, run `NK_AGENT=<you> tools/play.sh <script>`, put screenshots together with `tools/sheet.py` and look at them.

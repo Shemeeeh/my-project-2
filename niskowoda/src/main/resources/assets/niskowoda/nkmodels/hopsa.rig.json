@@ -1,0 +1,10 @@
+{
+	"scale": 1,
+	"translucent_bones": [],
+	"look": [],
+	"springs": [],
+	"sockets": {"muzzle": {"bone": "nose", "pos": [0, 19.6, -16.2]}, "head": {"bone": "head", "pos": [0, 22, -7]}, "chest": {"bone": "chest", "pos": [0, 20, 3]}, "overhead": {"bone": "root", "pos": [0, 44, 0]}, "feet": {"bone": "root", "pos": [0, 0, 0]}},
+	"aim_bones": [],
+	"hidden": ["pupils_glow"],
+	"stride": 1.7
+}

@@ -1,0 +1,57 @@
+lobby
+shot h0_lobby
+cmd sandbox hopsa
+joined
+wait 45
+cmd tp -20 77 -44
+wait 15
+look -90 5
+units hero
+cam around me 5 0.6 30
+wait 10
+shot h1_idle
+cam off
+move 1 0
+wait 14
+hold p 60
+wait 6
+shot h2_run_shoot
+wait 6
+shot h3_run_shoot
+move off
+units hero
+cmd bring 1 0 0 5
+wait 10
+face 1
+hold 2 20
+wait 10
+shot h4_aim_leap
+wait 16
+shot h5_leap
+wait 20
+shot h6_landed
+tap 3
+wait 6
+shot h7_cap
+wait 20
+tap 1
+wait 12
+cam around me 5 1 40
+wait 3
+shot h8_umbrella
+cam off
+wait 40
+cmd levels 6
+hold 4 12
+wait 8
+shot h9_aim_ult
+wait 12
+shot h10_ult_up
+wait 14
+shot h11_ult_sky
+wait 12
+shot h12_ult_land
+wait 6
+shot h13_moon
+self
+units hero

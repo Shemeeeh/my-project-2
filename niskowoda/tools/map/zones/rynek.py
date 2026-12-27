@@ -2,7 +2,7 @@
 from nkmap import noise
 from nkmap.layout import *
 from nkmap.palette import P
-from zones.falochron import ruin, crates
+from nkmap.parts import ruin, crates
 
 NAME = 'rynek'
 BOUNDS = (-99, 61, -36, -1, 111, 30)
@@ -91,7 +91,9 @@ def build(w, rng):
     w.ramp([(c, 31, KANAL), (c, 20, 63.5), (-91, 20.5, 64), (-84, 20.5, 64)], 5, floor, base=KANAL - 1, clear=6)
     w.tunnel(MASS_X1, 18, MASS_X1, 22, y, 5, 'x', 'round', 2, band=P['falo.metal'].block, where='solid')
     for lx, ly, lz in ((-94, 78, -28), (-94, 72, -18), (-89, 69, 20), (-89, 69, -14)):
-        w.prop(lx, ly, lz, 'soul_lantern', hanging='true')
+        w.prop(lx, ly, lz, 'lantern', hanging='true')
+    for lx, ly, lz in ((-97, 74, -30), (-91, 70, -23), (-97, 68, -17), (-91, 64, 27), (-97, 67, 21)):        # flush lamps, 3 up the wall
+        w.fill(lx, ly, lz, lx, ly, lz, 'sea_lantern', where='solid')
     # city wall face
     for z in (-35, -26, -9, 3, 12, 27):
         w.fill(-84, y, z, -84, 80, z + 1, P['masa'])

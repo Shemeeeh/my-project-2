@@ -147,7 +147,8 @@ public final class Game {
 	public void tick() {
 		tick++; if (countdown > 0) { if (countdown % 20 == 0) sendLobby(); if (--countdown == 0) start(false); }
 		if (match != null) { match.tick(); if (match.director.phase == Director.Phase.OVER) { if (closeAt < 0) closeAt = tick + 20 * 60; else if (tick >= closeAt) endMatch(); } }
+		if (match == null && tick % 20 == 0) sendLobby();
 		if (tick % 40 == 0) for (ServerPlayer p : server.getPlayerList().getPlayers()) { p.getFoodData().setFoodLevel(20); p.setHealth(p.getMaxHealth()); p.clearFire(); }
-		if (match != null && tick % 10 == 0) for (ServerPlayer p : server.getPlayerList().getPlayers()) if (hero(p) == null) { match.sendAll(p, null); }
+		if (match != null && tick % 10 == 0) for (ServerPlayer p : server.getPlayerList().getPlayers()) if (hero(p) == null && !match.watchers.contains(p)) { match.watchers.add(p); match.sendAll(p, null); }
 	}
 }

@@ -1,5 +1,5 @@
 """arena.bin.gz, see DEV.md section 5."""
-import gzip, struct
+import gzip, os, struct
 import numpy as np
 from .world import World, X0, Y0, Z0, SX, SY, SZ
 
@@ -16,9 +16,11 @@ def write_arena(w, path, level=6):
     bios = w.biomes or ['minecraft:beach']
     head += struct.pack('>i', len(bios)) + b''.join(_utf(s) for s in bios)
     raw = head + w.bio.tobytes() + w.a.astype('>u2').tobytes()
-    with open(path, 'wb') as f:         # mtime=0: same world -> same bytes, so git shows real changes only
+    tmp = f'{path}.{os.getpid()}.tmp'
+    with open(tmp, 'wb') as f:         # mtime=0: same world -> same bytes, so git shows real changes only
         with gzip.GzipFile(filename='', mode='wb', fileobj=f, compresslevel=level, mtime=0) as g:
             g.write(raw)
+    os.replace(tmp, path)
     return len(raw)
 
 

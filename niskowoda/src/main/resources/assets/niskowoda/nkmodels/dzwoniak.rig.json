@@ -1,0 +1,22 @@
+{
+	"scale": 1,
+	"translucent_bones": [],
+	"look": [{"bone": "head", "yaw": 0.5, "pitch": 0.35}, {"bone": "stalk_l", "yaw": 0.35, "pitch": 0.4}, {"bone": "stalk_r", "yaw": 0.35, "pitch": 0.4}],
+	"springs": [
+		{"bone": "stalk_l", "stiffness": 150, "damping": 9, "gravity": 0, "drag": 0.4, "max": 22, "inertia": 1, "dir": [0, 0.9959, -0.091], "len": 4.8938},
+		{"bone": "stalk_r", "stiffness": 150, "damping": 9, "gravity": 0, "drag": 0.4, "max": 22, "inertia": 1, "dir": [0, 0.9548, -0.2973], "len": 3.0234},
+		{"bone": "whisk_l1", "stiffness": 50, "damping": 4, "gravity": 0.1, "drag": 1, "max": 50, "inertia": 1, "dir": [-0.0485, -0.0981, -0.994], "len": 4.668},
+		{"bone": "whisk_l2", "stiffness": 32.5, "damping": 4, "gravity": 0.1, "drag": 1, "max": 50, "inertia": 1, "dir": [0, 0, -1], "len": 2.75},
+		{"bone": "whisk_r1", "stiffness": 50, "damping": 4, "gravity": 0.1, "drag": 1, "max": 50, "inertia": 1, "dir": [0.0485, -0.0981, -0.994], "len": 4.668},
+		{"bone": "whisk_r2", "stiffness": 32.5, "damping": 4, "gravity": 0.1, "drag": 1, "max": 50, "inertia": 1, "dir": [0, 0, -1], "len": 2.75},
+		{"bone": "rope1", "stiffness": 44, "damping": 5, "gravity": 0.7, "drag": 1, "max": 55, "inertia": 0.7, "dir": [0.0282, -0.9987, 0.0424], "len": 7.4867},
+		{"bone": "rope2", "stiffness": 38.8667, "damping": 5, "gravity": 0.7, "drag": 1, "max": 55, "inertia": 0.7, "dir": [0.017, -0.9995, 0.0255], "len": 5.5203},
+		{"bone": "rope3", "stiffness": 33.7333, "damping": 5, "gravity": 0.7, "drag": 1, "max": 55, "inertia": 0.7, "dir": [0.0066, -0.9999, 0.0099], "len": 3.7039},
+		{"bone": "rope4", "stiffness": 28.6, "damping": 5, "gravity": 0.7, "drag": 1, "max": 55, "inertia": 0.7, "dir": [0, -1, 0], "len": 2.2},
+		{"bone": "clapper", "stiffness": 20, "damping": 2, "gravity": 0.8, "drag": 1, "max": 40, "inertia": 1, "dir": [0, -1, 0], "len": 9.8865}
+	],
+	"sockets": {"head": {"bone": "head", "pos": [0, 11, -9]}, "chest": {"bone": "body", "pos": [0, 8, 0]}, "overhead": {"bone": "root", "pos": [0, 36, 0]}, "muzzle": {"bone": "root", "pos": [0, 1, -12]}, "feet": {"bone": "root", "pos": [0, 0, 0]}},
+	"aim_bones": [],
+	"hidden": [],
+	"stride": 0.9
+}

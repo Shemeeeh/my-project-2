@@ -24,11 +24,11 @@ P = {
     'katedra.floor': Fam(Mix({'polished_diorite': 2, 'polished_andesite': 3}, 6, 35), 'polished_andesite_slab', 'polished_andesite_stairs', 'andesite_wall', sub='stone'),
     'masa': Mix({'stone_bricks': 4, 'andesite': 2, 'mossy_stone_bricks': 1.5, 'tuff_bricks': 1}, 8, 36),
     # Krypta
-    'krypta.wall': Fam(Mix({'deepslate_bricks': 4, 'cracked_deepslate_bricks': 1, 'deepslate_tiles': 1}, 5, 41), 'deepslate_brick_slab', 'deepslate_brick_stairs', 'deepslate_brick_wall'),
+    'krypta.wall': Fam(Mix({'tuff_bricks': 5, 'deepslate_bricks': 1.5, 'polished_tuff': 1}, 6, 41), 'deepslate_brick_slab', 'deepslate_brick_stairs', 'deepslate_brick_wall'),
     'krypta.floor': Fam(Mix({'polished_deepslate': 3, 'deepslate_tiles': 2}, 5, 42), 'polished_deepslate_slab', 'polished_deepslate_stairs', 'polished_deepslate_wall', sub='deepslate'),
     # Bazy: dark bronze, ember
-    'baza.floor': Fam(Mix({'polished_blackstone_bricks': 4, 'polished_blackstone': 2}, 6, 51), 'polished_blackstone_brick_slab', 'polished_blackstone_brick_stairs', 'polished_blackstone_brick_wall', sub='blackstone'),
-    'baza.wall': Fam(Mix({'brown_terracotta': 3, 'polished_blackstone_bricks': 3, 'cracked_polished_blackstone_bricks': 1}, 6, 52), 'polished_blackstone_brick_slab', 'polished_blackstone_brick_stairs', 'polished_blackstone_brick_wall'),
+    'baza.floor': Fam(Mix({'deepslate_tiles': 4, 'polished_deepslate': 2}, 7, 51), 'polished_blackstone_brick_slab', 'polished_blackstone_brick_stairs', 'polished_blackstone_brick_wall', sub='blackstone'),
+    'baza.wall': Fam(Grad(['polished_blackstone_bricks', 'deepslate_bricks', 'mud_bricks', 'mud_bricks', 'brown_terracotta', 'brown_terracotta'], 62, 92, 'y', .10, 8, 52), 'polished_blackstone_brick_slab', 'polished_blackstone_brick_stairs', 'polished_blackstone_brick_wall'),
     'baza.bronze': Fam('waxed_exposed_cut_copper', 'waxed_exposed_cut_copper_slab', 'waxed_exposed_cut_copper_stairs', 'polished_blackstone_wall'),
     # out of bounds
     'dno': Mix({'sand': 4, 'gravel': 2, 'clay': 1, 'dead_brain_coral_block': 1}, 9, 61),

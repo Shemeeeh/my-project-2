@@ -16,6 +16,8 @@ public final class World {
 
 	/** We are connected to an arena server. */
 	public static boolean arena;
+	/** Holes Hopsa has knocked into the moon in this match. */
+	public static int moonBites;
 	/** The match is loaded for us (playing or watching). */
 	public static boolean joined;
 	public static int selfId; public static Team team = Team.A; public static boolean spectator;
@@ -61,7 +63,7 @@ public final class World {
 	/** Tick of our last hit, for the hit marker; kind: 0 body, 1 weak spot, 2 kill. */
 	public static int hitTick = -100, hitKind;
 
-	public static void resetMatch() {
+	public static void resetMatch() { moonBites = 0;
 		joined = false; selfId = 0; units.clear(); projectiles.clear(); zones.clear(); score = new ArrayList<>(); kills.clear(); events.clear(); numbers.clear(); hurts.clear(); pings.clear(); winner = null; actives.clear(); aiming = -1; respawn = 0; match.phase = 0; match.structures = new int[0];
 	}
 

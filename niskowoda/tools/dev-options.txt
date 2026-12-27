@@ -1,0 +1,16 @@
+version:4793
+onboardAccessibility:false
+skipMultiplayerWarning:true
+joinedFirstServer:true
+tutorialStep:none
+renderDistance:16
+simulationDistance:8
+guiScale:2
+maxFps:60
+enableVsync:false
+fullscreen:false
+soundCategory_master:0.0
+narrator:0
+pauseOnLostFocus:false
+bobView:false
+entityShadows:true

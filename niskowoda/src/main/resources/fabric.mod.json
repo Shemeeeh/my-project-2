@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "niskowoda",
+  "version": "${version}",
+  "name": "Niskowoda",
+  "description": "4v4 na dwóch liniach. Morze cofnęło się na jeden mecz i zaraz wróci.",
+  "authors": ["Niskowoda Team"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/niskowoda/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["niskowoda.Niskowoda"],
+    "client": ["niskowoda.client.NiskowodaClient"]
+  },
+  "mixins": [
+    "niskowoda.mixins.json",
+    { "config": "niskowoda.client.mixins.json", "environment": "client" }
+  ],
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.4.1", "java": ">=25", "fabric-api": "*" }
+}

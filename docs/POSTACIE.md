@@ -4,8 +4,6 @@ Pełne zestawy do planu z [PLAN.md](PLAN.md). Liczby są startowe. PZ to punkty 
 
 ![Sylwetki](img/sylwetki.png)
 
-## Pierwsza czwórka (polecana)
-
 ### Hopsa
 
 *Księżyc jest kwadratowy, więc to na pewno skrzynka.*
@@ -86,10 +84,6 @@ Pierwsza linia, rozbijanie pozycji wroga. 900 PZ, 5,0 bloku/s. Trudność: niska
 - **Partnerzy na linii:** Lepsza linia: Kanał, bo tam trudniej ominąć tor powrotu. Fasada: kto zamarł w bezruchu na jej „Raz, dwa, trzy”, temu Pomalu zabiera ziemię spod nóg. Krynia: ciecz wlana do „Wyrwy” zostaje w dole 10 s zamiast 6. Zefka: przypina się do niego i ma pod sobą 900 PZ, a „Dywan” dowozi jej wroga pod lufę. Trudniejszy partner: Ogonek, bo jego długi rząd paczek sam wpada do dołów.
 - **Co ma z Minecrafta:** Najprostszy gest gry, czyli wykopanie bloku, jest tu bronią i liczy się nawet rodzaj bloku. Samonaprawa areny ma fabularne wytłumaczenie: Pomalu zawsze oddaje. Leniwca w podstawowej grze nie ma.
 
-## Kandydaci na miejsca 5–8
-
-Cztery propozycje, nie ostateczny wybór. Wszystkie są ożywionymi przedmiotami, więc polecam zostawić najwyżej dwie i dodać człowieka oraz strasznego stwora.
-
 ### Sir Kiel
 
 *Pomylił się raz. O jeden stopień. Utonęło czterysta osób.*
@@ -130,42 +124,43 @@ Obrażenia z daleka i zwiad z powietrza. 540 PZ, 4,8 bloku/s. Trudność: wysoka
 - **Partnerzy na linii:** Lepsza linia: Falochron, otwarte niebo i widoczność do 50 bloków. Ogonek: gdy Zefka spada ze strachu, bilet rozkłada otrzymane obrażenia w czasie, a paczka jest gotowym punktem ucieczki. Pomalu: niesie ją i osłania, a wróg w jego dole nie ucieknie przed strzałem z góry. Krynia: słup z „Wylewki” podnosi Grudę o kilka bloków bez dodatkowego strachu. Trudniejszy partner: Kafel, bo oboje przeszkadzają sobie dymem i wiatrem.
 - **Co ma z Minecrafta:** Papier, nitka i patyk to najprostszy przepis, jaki można sobie wyobrazić, a wysokość liczona w blokach jest w tej grze naturalną miarą wszystkiego. Szybowanie bez linki przypomina lot na elytrze. Żaden mob nie jest zbudowany z dwóch ciał na sznurku.
 
-### Ogonek
+### Bolko
 
-*Pięciu w kolejce. Każdy był tu pierwszy.*
+*Jedno płuco na dmuchawę, drugie na gadanie.*
 
-Zakłócanie umiejętności i wsparcie. 640 PZ, 5,2 bloku/s. Trudność: wysoka.
+Kontrola i osłona partnera. 580 PZ, 5,4 bloku/s. Trudność: średnia.
 
-- **Kim jest:** Pięć nieodebranych paczek ze statku pocztowego, który nie dopłynął: Prezes, Tylko-Spytam, Grzechotek, Sprężynka i Igła. Od 112 lat stoją w kolejce do okienka nr 4, a okienka nr 4 nigdy nie było. Każda chce być pierwsza i żadna nie pamięta, po co stoi. Są przesadnie uprzejme, bezwzględnie się przepychają i pokonują wroga tym samym, co je złamało: czekaniem.
-- **Sylwetka:** Wielokropek. Rząd pięciu wyraźnie różnych pudełek na nóżkach (sześcian, płaska koperta, tuba, kostka na sprężynie, wąski wysoki karton), długi na 3 bloki i wysoki na 0,7–1,5 bloku. Z boku jedyna długa pozioma sylwetka w grze, z przodu tylko jedna mała paczka. Kształt od razu mówi, jak z nim walczyć: zajdź go z boku.
-- **Model:** Około 140 kostek i 105 kości (25–30 kostek na paczkę), tekstura 128x128. Każda paczka ma własne nóżki, wieczko, taśmę i chód: Prezes kroczy, Igła drepcze, Sprężynka podskakuje. Trafione pudełko się gniecie i odkształca z powrotem, a pod koniec życia wszystkie są pogięte. Ruch wtórny: końcówki sznurka, klapiące wieczka, zagięte rogi, odklejające się znaczki. Paleta: ciemnobrązowy papier pakowy, biały sznurek, czarne stemple i jeden wzór taśmy na paczkę. Świeci tylko numerek nad paczką, która strzela następna.
-- **Broń:** Atak główny „Kto następny?”: strzela zawsze paczka z przodu, po czym odskakuje na koniec, więc każdy z pięciu strzałów jest inny. Tylko-Spytam: naprowadzany samolocik, 14 obrażeń. Grzechotek: 3 odłamki po 10. Sprężynka: piłka odbijająca się 2 razy, 22. Igła: szybki, precyzyjny strzał, 26. Prezes: ciężki stempel lobem, 38 w promieniu 1,5 bloku. Strzał co 0,3 s, po piątym 0,7 s przerwy na pieczątkę, zasięg 24 bloki. Atak dodatkowy „Pan tu nie stał”: odsyła pierwszą paczkę na koniec bez strzału (0,2 s), więc dobry gracz sam układa kolejność.
-- **Pasywna:** „Numerek”: wróg trafiony trzema różnymi paczkami w ciągu 6 s dostaje numerek i jego najbliższa umiejętność rusza z opóźnieniem 0,8 s, najwyżej raz na 10 s. Ogonek idzie jak wąż: gracz prowadzi pierwszą paczkę, a reszta powtarza jej trasę. Ogon wystaje więc zza rogu i zdradza pozycję, a trafienie dowolnej paczki zabiera wspólne zdrowie.
-- **Umiejętność 1:** „Proszę czekać” (umiejętność duetu, odnowienie 15 s). Rzuca bilet na 20 bloków, lot 28 bloków/s. Trafiony wróg: jego najbliższa umiejętność użyta w ciągu 5 s rusza dopiero 1,5 s po wciśnięciu, a nad głową widać duże odliczanie. Trafiony sojusznik: obrażenia z następnych 2,5 s ustawiają się w kolejce i schodzą równo przez 4 s, więc leczenie zdąży je pokryć. Kontra: spalić bilet najtańszą umiejętnością. Zwykłe strzały nigdy nie są opóźniane.
-- **Umiejętność 2:** „Zajęte miejsce” (odnowienie 18 s). Zostawia ostatnią paczkę, która trzyma miejsce do 8 s dla dwóch osób. Ogonek może wrócić do niej z 25 bloków, a jeden sojusznik z 20, każdy raz, w 0,4 s. Kontra: paczka ma 80 PZ, a unieruchomiony nie wróci. Zniszczona odrasta po 8 s i do tego czasu Ogonek ma cztery strzały zamiast pięciu.
-- **Umiejętność 3:** „Rozpychanie łokciami” (odnowienie 13 s). Szarża na 7 bloków, która wciska się między ludzi: 45 obrażeń, a trafieni wrogowie rozjeżdżają się na boki po 3 bloki. Zrobiona specjalnie do rozdzielania wrogich duetów. Kontra: nie stać ramię w ramię. Szarża kończy się bokiem do wroga, więc od razu można ją ukarać.
-- **Ostateczna:** „Okienko nr 4” (odnowienie 120 s). Po 1 s zapowiedzi stawia budkę z tablicą numerków na 7 s. W promieniu 10 bloków umiejętności wszystkich wrogów działają po kolei, najwyżej jedna na 1,5 s, w kolejności wciśnięcia, a tablica pokazuje, czyja teraz pora. Kontra: budka ma 350 PZ, można też wyjść z zasięgu albo walczyć samą bronią.
-- **Czego nie ma nikt inny:** USTAWIA W KOLEJCE. Nie blokuje i nie przerywa, tylko przesuwa w czasie cudze umiejętności oraz obrażenia sojusznika.
-- **Słabości:** Z boku to najdłuższy cel w grze. Nie ma jednego mocnego uderzenia, a zła kolejność strzałów mocno obniża obrażenia. Słabo działa na bohaterów żyjących ze zwykłych strzałów, czyli na Hopsę i Zefkę.
-- **Partnerzy na linii:** Lepsza linia: Falochron, bo tam ogon nie zdradza go zza rogów, za to łatwiej trafić go z boku. Zefka: jego bilet i „Zajęte miejsce” ratują ją po upadku ze strachu. Sir Kiel: 1,5 s opóźnienia to czas na jeden dokładny strzał. Fasada: wróg z biletem nie ucieknie zrywem przed pełnym błyskiem. Trudniejszy partner: Pomalu, bo rząd paczek wpada do jego dołów.
-- **Co ma z Minecrafta:** Bohaterowie są dosłownie pudełkami, więc kostka jest ich naturą, a nie ograniczeniem. Pięć rodzajów zawartości przypomina wyciąganie losowych rzeczy ze skrzyni, a kolejka wyrasta z tego, że w Minecrafcie wszystko dzieje się krok po kroku.
+- **Kim jest:** Tyczkowaty uczeń dmuchacza szkła. Huta kazała mu dmuchać kieliszki, a on chciał wydmuchać coś, w czym da się mieszkać. Kiedy morze runęło na miasto, siedział akurat w swojej największej bańce i przespał w niej cały potop. Gada bez przerwy, bo ma zapas powietrza.
+- **Sylwetka:** Długa ukośna kreska z kulą. Chudy człowiek wzrostu 2,2 bloku trzyma dmuchawę długą na 2,4 bloku, a na jej końcu rośnie szklana bańka. Za duży skórzany fartuch i gogle na czole. Klatka piersiowa naprawdę się nadyma.
+- **Model:** Bańka na końcu dmuchawy rośnie razem z ładowaniem strzału. Ruch wtórny: pasy fartucha, gogle, trzy szklane kule na pasku, rozczochrane włosy. Paleta: przypalona skóra, morskie szkło, wyblakła czerwień koszuli. Świeci tylko rozgrzany koniec dmuchawy, ciemnowiśniowo.
+- **Broń:** Atak główny „Bańka”: szybkie kliknięcie wypluwa małą twardą kulkę (22 obrażenia, 60 bloków/s, zasięg 28, co 0,35 s). Przytrzymanie do 1,2 s wydmuchuje wielką, powolną bańkę (8 bloków/s, żyje 5 s, najwyżej 4 naraz): pęka na wrogu za 40 obrażeń i spowalnia o 30% na 1 s. Każdy strzał drużyny w wielką bańkę rozbija ją na odłamki: 60 obrażeń w promieniu 3,5 bloku. Oddech 0–100: kulka kosztuje 6, bańka 25, wraca 22 na sekundę. Atak dodatkowy „Stuk” (co 3 s): rozbija najbliższą własną bańkę.
+- **Pasywna:** „Odprysk”: szkło zostawia na wrogu odprysk na 6 s, najwyżej 5. Każdy odprysk to +4% obrażeń od szkła. Bańka pęknięta do 3 bloków od Bolka oddaje mu 15 oddechu.
+- **Umiejętność 1:** „Klosz” (umiejętność duetu, odnowienie 15 s). Zamyka sojusznika do 18 bloków (albo siebie) w szklanym kloszu na 2,5 s. Klosz pochłania 200 obrażeń i porusza się razem z nim. Pękając, rani wrogów w promieniu 3,5 bloku za 50. Kontra: odejść, zanim pęknie.
+- **Umiejętność 2:** „Wydech” (odnowienie 13 s). Wszystkie wiszące bańki ruszają w stronę celownika z prędkością 24 bloków/s, a wrogowie w stożku 9 bloków cofają się o 3 bloki. Kontra: bańki lecą po widocznej prostej.
+- **Umiejętność 3:** „Balon” (odnowienie 16 s). Łapie się własnej bańki i przez 3 s unosi się do 6 bloków w górę, strzelając. Na koniec bańka pęka i rani tych pod spodem za 60. Kontra: 120 obrażeń w bańkę strąca go od razu.
+- **Ostateczna:** „Akwarium” (odnowienie 120 s, zasięg 18). Po 1 s wydmuchuje szklaną kopułę o promieniu 7 bloków na 6 s. Pociski nie przelatują przez ścianę w żadną stronę, a wrogowie w środku są o 20% wolniejsi. Na koniec kopuła zapada się do środka: 160 obrażeń. Kontra: kopuła ma 700 PZ, można z niej też po prostu wyjść.
+- **Czego nie ma nikt inny:** NADMUCHUJE. Jego strzały wiszą w powietrzu i czekają, aż ktoś je rozbije.
+- **Słabości:** Wielkie bańki są powolne i dobrze je widać. Bez oddechu zostaje mu chodzenie. Szybki wróg z bliska nie da mu nadmuchać.
+- **Partnerzy na linii:** Lepsza linia: Kanał, bo w ciasnocie bańki trudno ominąć. Hopsa: odłamki lecą tam, gdzie ona skacze. Krynia: jej mur zatrzymuje wroga pod bańkami. Głusza: w kloszu może wejść w sam środek walki.
+- **Co ma z Minecrafta:** Piasek i ogień dają szkło, a szkło zawsze się tłucze. Bolko zrobił z tej wady broń.
 
-### Fasada
+### Głusza
 
-*Przez sześćdziesiąt lat każdy pożyczał jej twarz na trzy sekundy. Teraz je zatrzymuje.*
+*Nie patrz. I nie odwracaj się.*
 
-Zasadzka, obrażenia z krótkiego i średniego dystansu. 500 PZ, 5,6 bloku/s. Trudność: średnia do wysokiej.
+Polowanie, obrażenia z bliska. 700 PZ, 5,3 bloku/s. Trudność: wysoka.
 
-- **Kim jest:** Drewniana ścianka do zdjęć z nadmorskiego molo: namalowany siłacz w pasiastym stroju kąpielowym i dziura w miejscu twarzy. Sztorm zabrał molo, a ona zeszła na dno i przestała oddawać to, co ludzie w nią wkładali. Po pokonaniu przeciwnika w dziurze pojawia się twarz z jego własnego skina. Mówi grzecznie i cicho jak fotograf: „Proszę się uśmiechnąć. Nie ruszamy się.”
-- **Sylwetka:** Siłacz z uniesioną sztangą i kwadratową dziurą zamiast twarzy, przez którą widać niebo. Od frontu ma 3,1 bloku wysokości, a sztanga 2,7 szerokości. Z boku zostaje z niej kreska grubości 0,14 bloku i cztery patykowate kończyny złożone z tyłu. Jedyna postać, która wygląda jak dwie różne istoty, zależnie od tego, skąd patrzysz.
-- **Model:** Około 95 kostek i płaszczyzn oraz 85 kości, tekstura 128x128. Przód to spłowiały, wesoły obrazek z łuszczącą się farbą. Tył to surowe deski, gwoździe, pajęczyna pęknięć i cztery długie kończyny z listewek, które naprawdę ją niosą. Jedna z nich trzyma nad krawędzią tackę z proszkiem błyskowym i kupka proszku rośnie, gdy broń się ładuje. Ruch wtórny: odklejające się płaty farby, sypiący się proszek, skrzypiące zawiasy. Paleta: wyblakły błękit, piasek, kremowe pasy, z tyłu czerń i szare drewno. Nic nie świeci poza ułamkiem sekundy błysku. Sztanga jest ozdobą i nie liczy się jako trafienie.
-- **Broń:** Atak główny „Magnezja”: proszek na tacce sypie się sam, a kliknięcie zawsze strzela od razu. Im dłużej czekasz, tym mocniej: po 0,3 s 12 obrażeń, po 1,5 s pełne 93. Błysk trafia wszystkich w kadrze (na 16 blokach kadr ma 4x3 bloki), więc karze duety stojące ramię w ramię. Zasięg 24 bloki, od 14 słabnie do połowy. Nie ma magazynka, liczy się cierpliwość: cisza, cisza, trzask i kłąb białego dymu. Atak dodatkowy „Profil” (co 6 s): na maks. 1,5 s staje bokiem do celownika, od frontu prawie nie da się jej trafić, ale nie może strzelać.
-- **Pasywna:** „Zostaje mi twarz”: po zabójstwie lub asyście w dziurze pojawia się twarz ze skina ofiary i zostaje do następnej. Przez 8 s od tej chwili proszek na tacce sypie się o 25% szybciej. Skiny można wyłączyć w opcjach.
-- **Umiejętność 1:** „Oprawa” (odnowienie 16 s). Rzuca pustą ramkę na 18 bloków, lot 24 bloki/s. Pierwszy trafiony bohater zostaje na 2 s spłaszczony w obrazek: może się ruszać, ale strzela tylko w stożku 60 stopni przed siebie. Od frontu jest o 40% szerszym celem, za to z boku prawie nie da się go trafić. Kontra: ustawić się bokiem do napastnika albo poprosić partnera o rozbicie ramki (60 PZ).
-- **Umiejętność 2:** „Ścianka” (umiejętność duetu, odnowienie 18 s). Stawia do 8 bloków od siebie drugą deskę do zdjęć, 3x3 bloki, 300 PZ, na 6 s. Na wysokości głowy ma dziurę 1x1. Strzały sojuszników, które przez nią przelecą, zadają +25% obrażeń. Strzały wrogów też mogą przez nią przelecieć, ale bez premii. Partner wkłada więc głowę dokładnie tak, jak na wakacjach. Kontra: zajść z boku albo wycelować w dziurę.
-- **Umiejętność 3:** „Plakat” (odnowienie 13 s). Przykleja się do ściany odległej o maks. 3 bloki i sunie po niej 7 bloków/s przez maks. 3 s, z 50% redukcją obrażeń. Zeskakuje na 5 bloków z pełną tacką proszku. Kontra: plakat ma wyraźną ramkę i szeleści, a obrażenia obszarowe trafiają go w całości.
-- **Ostateczna:** „Raz, dwa, trzy” (odnowienie 115 s). Rozstawia nogi i głośno odlicza. Padają trzy błyski: po 1,2 s, 2,6 s i 4,0 s, w stożku 60 stopni na 24 bloki. Każdy wróg, który w chwili błysku się rusza, dostaje 110 obrażeń i na 0,6 s zostaje spłaszczony. Kto stoi nieruchomo, nie dostaje nic, ale stoi nieruchomo na oczach całej jej drużyny. Kontra: zamrzeć w dobrym momencie, schować się za osłonę albo zadać jej w tym czasie 250 obrażeń, wtedy przewraca się na 0,8 s.
-- **Czego nie ma nikt inny:** SPŁASZCZA. Siebie i innych zamienia w dwuwymiarowy obrazek, więc o trafieniu decyduje kąt, a nie odległość.
-- **Słabości:** Dwóch wrogów pod różnymi kątami rozbraja ją całkowicie, bo jednemu zawsze pokazuje cały front. Bez ścian traci „Plakat”, czyli jedyną ucieczkę. Tuż po strzale przez ponad sekundę jest prawie bezbronna i wszyscy widzą pustą tackę.
-- **Partnerzy na linii:** Lepsza linia: Kanał, pełen ścian domów. Pomalu: kto zamarł na „Raz, dwa, trzy”, ten nie zdąży zejść z „Dużej pożyczki”. Krynia: jej mur to dodatkowa ściana na „Plakat”, a pełny błysk rozbija skorupę (93 + 45). Sir Kiel: jego dokładny strzał przez „Ściankę” to 105 obrażeń. Trudniejszy partner: Zefka, która woli otwarte niebo i linię bez ścian.
-- **Co ma z Minecrafta:** To jedyny moment w meczu, w którym zobaczysz swoją minecraftową twarz 8x8 pikseli, i to w cudzej desce. Dziura jest kwadratowa, bo głowy są tu kwadratowe. Płaska jak obraz na ścianie albo przedmiot w ręce, w świecie, w którym wszystko inne jest sześcianem.
+- **Kim jest:** Największy dzwon miasta spadł z wieży na dno krypty i leżał tam tak długo, że coś w nim zamieszkało. Nie wiadomo, czy to stwór w dzwonie, czy dzwon, który z głodu wyrósł na nogi. Nie wydaje żadnego dźwięku. Po tym właśnie można ją poznać: nagle robi się cicho.
+- **Sylwetka:** Dzwon na szczudłach. Wielki przechylony dzwon zamiast głowy, pod nim cienki kręgosłup i cztery bardzo długie, łamane kończyny. Wysoka na 3 bloki, wąska w środku. Z dzwonu zwisa serce, które jest językiem.
+- **Model:** Wewnątrz dzwonu dwa rzędy zębów z zaśniedziałego brązu i jedno blade oko głęboko w środku. Ruch wtórny: język-serce na łańcuchu z 6 kości, wodorosty na krawędzi, luźne sznury dzwonne. Kończyny ruszają się skokami, jakby brakowało klatek. Paleta: czarnozielona śniedź, kość, mokra czerń. Świeci tylko oko.
+- **Broń:** Atak główny „Serce”: smagnięcie językiem na 11 bloków, co 0,7 s, 48 obrażeń. Co trzecie trafienie w ten sam cel przyciąga go o 1,5 bloku. Atak dodatkowy „Bicie” (co 8 s): fala od dzwonu na 12 bloków, 25 obrażeń, trafieni są widoczni na minimapie przez 3 s.
+- **Pasywna:** „Nie patrz”: gdy żaden wrogi bohater na nią nie patrzy (stożek 60 stopni, 40 bloków, czysta linia wzroku), biega o 30% szybciej i robi się prawie przezroczysta. Pierwsze trafienie z ukrycia zadaje +45 i spowalnia o 30% na 1 s. Kontra: pilnujcie się nawzajem, wystarczy jedno spojrzenie.
+- **Umiejętność 1:** „Głucha cisza” (odnowienie 16 s). Strefa o promieniu 7 bloków w zasięgu 20, na 5 s. Wrogowie w środku nic nie słyszą i nie widzą minimapy, a każda użyta tam umiejętność rani ich za 40. Kontra: wyjść albo walczyć samą bronią.
+- **Umiejętność 2:** „Nakrycie” (umiejętność duetu, odnowienie 17 s). Rzuca własnym dzwonem do 14 bloków, cień zapowiada go 0,7 s. Wróg pod dzwonem (promień 1,8) jest uwięziony na 1,5 s i dostaje 70, sojusznik jest tam nietykalny. Głusza biega wtedy bez głowy, o 25% szybciej, ale nie atakuje. Kontra: uciec z cienia.
+- **Umiejętność 3:** „Skok z ciemności” (odnowienie 14 s). Skok do 12 bloków. Jeśli nikt na nią nie patrzył, odnawia się dwa razy szybciej. Kontra: patrzeć.
+- **Ostateczna:** „Trzy uderzenia” (odnowienie 125 s). Na 6 s wrogom w promieniu 30 bloków widoczność spada do 9 bloków, a Głusza zadaje +20%. Co 2 s bije dzwon: kto wtedy patrzy w jej stronę, zastyga na 0,8 s. Kontra: odwrócić wzrok na uderzenie, zegar na ekranie je odlicza.
+- **Czego nie ma nikt inny:** POLUJE NA SPOJRZENIA. Jej siła zależy od tego, gdzie patrzą inni.
+- **Słabości:** Na otwartym falochronie zawsze ktoś ją widzi. Duet stojący plecami do siebie odbiera jej większość siły.
+- **Partnerzy na linii:** Lepsza linia: Kanał i krypta. Kafel: w dymie nikt jej nie widzi. Sir Kiel: wróg pod dzwonem stoi dokładnie tam, gdzie trzeba. Zefka: gdy wszyscy patrzą w górę, nikt nie patrzy za siebie.
+- **Co ma z Minecrafta:** Strach, że coś stoi za plecami, zna każdy, kto kopał sam pod ziemią.
+

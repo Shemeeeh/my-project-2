@@ -66,6 +66,7 @@ public final class DevCommands {
 			case "watch" -> { Brain.trace = true; me.player = null; me.brain = new Brain(me, g.skill); me.in.clear(); p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR); m.sendAll(p, null); }
 			// navtest: can bodies of every size walk between all the places that matter?
 			case "navtest" -> navtest(m);
+			case "trace" -> Brain.trace = true;
 			case "killboss" -> { for (Unit u : new ArrayList<>(m.units())) if (u.isBoss()) m.combat.deal(me, u, 99999, Dmg.Type.TRUE, "dev", u.center(), false); }
 			case "sandboxoff" -> m.director.sandbox = false;
 			default -> niskowoda.Niskowoda.LOG.warn("[nk-script] unknown server command {}", a[0]);

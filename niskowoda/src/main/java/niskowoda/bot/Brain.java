@@ -245,12 +245,13 @@ public final class Brain {
 			if (p.isEmpty() || m.tick >= repathAt || pathGoal == null || pathGoal.distanceToSqr(goal) > Math.max(9, len * len * 0.02)) { if (m.nav.budget > 0 || p.isEmpty() && m.nav.budget > -3) { m.nav.budget--; p = pathBox[0] = m.nav.path(h.pos, goal, 60000); if (!m.nav.reached && this.goal == Goal.CAMP) { campAvoid = m.tick + 1200; thinkAt = 0; } pathAt = 0; pathGoal = goal; repathAt = m.tick + 60 + m.random.nextInt(30); } }
 			if (p.isEmpty()) { dir = d.normalize(); }
 			else {
-				while (pathAt < p.size() - 1) { Vec3 q = p.get(pathAt); if (Math.hypot(q.x - h.pos.x, q.z - h.pos.z) < (h.def.width > 1 ? 0.45 : 1.1) && Math.abs(q.y - h.pos.y) < 1.6) pathAt++; else break; }
+				while (pathAt < p.size() - 1) { Vec3 q = p.get(pathAt); double far = Math.hypot(q.x - h.pos.x, q.z - h.pos.z); if (Math.abs(q.y - h.pos.y) < 1.6 && (far < 0.45 || far < 1.2 && m.nav.straight(h.pos, p.get(pathAt + 1)))) pathAt++; else break; }
 				int look = Math.min(p.size() - 1, pathAt + 6); while (look > pathAt && !m.nav.straight(h.pos, p.get(look))) look--; Vec3 q = p.get(look); dir = new Vec3(q.x - h.pos.x, 0, q.z - h.pos.z);
 				if (dir.lengthSqr() < 0.04) { pathAt = Math.min(p.size() - 1, pathAt + 1); return; } dir = dir.normalize(); if (q.y > h.pos.y + 1.02 && Math.hypot(q.x - h.pos.x, q.z - h.pos.z) < 2) bits |= Input.JUMP;
 			}
 		}
-		h.in.move = dir;
+		h.in.move = dir; if (m.tick - markAt > 70 && m.tick - markAt < 82 && len > 6 && !h.inCombat()) { h.in.move = dir.scale(-1); pathBox[0] = List.of(); } // back off and look again
+		if (trace && m.tick - markAt > 30 && m.tick - markAt < 36) niskowoda.Niskowoda.LOG.info("[nk-script] SLOW {} {} at {} vel {} move {} to {} ({}) near {} path {}/{} next {} stuck {} dodge {} clip {} speed {}", h.team, h.def.id, h.pos, h.vel, h.in.move, goal, this.goal, near, pathAt, pathBox[0].size(), pathBox[0].isEmpty() ? "-" : pathBox[0].get(Math.min(pathAt, pathBox[0].size() - 1)), stuckTicks, m.tick < dodgeUntil, h.action, h.moveSpeed);
 		if (m.tick % 8 == 0) { if (h.pos.distanceToSqr(lastPos) < 0.12 && h.moveSpeed > 1 && !h.forced()) stuckTicks++; else stuckTicks = 0; lastPos = h.pos; }
 		if (stuckTicks > 0) bits |= Input.JUMP; if (stuckTicks > 2) { pathBox[0] = List.of(); h.in.move = Unit.dir(m.random.nextInt(360), 0); } if (stuckTicks > 14 && !h.inCombat()) { h.teleport(m.arena.lanes[h.lane].at(m.arena.lanes[h.lane].nearest(h.pos))); stuckTicks = 0; }
 	}

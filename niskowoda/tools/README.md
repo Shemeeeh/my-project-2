@@ -46,6 +46,11 @@ One command per line, `#` starts a comment. 20 ticks = 1 second.
 | `brain <hero> [skill or off]`, `brains [all]` | bot control; `brains all` also lets a bot play my hero |
 | `spawn tarczak, procarz, taran, dzwoniak, meduza or pustelnik [distance] [ally]` | |
 | `slow n` | n ticks per second (20 = normal): with `slow 3` every single tick can be photographed, clips slow down too |
-| `kill <hero or minions>`, `time s`, `win a or b`, `smash a or b lane small, big, gate or bell` | |
+| `kill <hero or minions>`, `time s`, `win a or b`, `smash a or b lane small, big, gate or bell` | the bell breaks one quarter at a time |
+| `killboss`, `angerboss` | the neutral boss leaves everybody alone until it is hit |
+| `watch` | a bot takes over my hero for good and writes `LOST` into the log whenever a bot walks on the spot |
+| `navtest` | tries every way between the places that matter, for every body size; must end with `0 impossible` |
+
+Whole-game tests in `tools/scripts`: `navtest` (after every change of the map), `botmatch` (eight bots play to the end, about three minutes), `boss`, `world2` (geyser, slide, bell, rising sea), `mouse` and `mouse2` (real mouse and keys), `player` (the built jar, with `NK_JAR`), `duo_host` with `duo_guest` (two players), `sodium`.
 
 Good places for tests: Falochron `cmd tp -20 77 -44` (open, sunny), Kanal `cmd tp -20 59 44` (narrow, water), Rynek `cmd tp -30 65 10`.

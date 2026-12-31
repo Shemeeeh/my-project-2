@@ -22,11 +22,13 @@ public final class Nav {
 	private int tall = 32; private boolean wide;
 	/** Did the last path arrive? Otherwise it ends at the closest point that was found. */
 	public boolean reached; public int looked;
+	/** On a ledge without a way off: any drop is allowed. */
+	private boolean leap; private final ArenaFile file; private final float[] tops;
 	private final float[] g; private final int[] from, stamp; private int[] heap = new int[4096]; private float[] key = new float[4096]; private int size, run; private final byte[] closed;
 	public int budget;
 
 	public Nav(ArenaFile f, Arena arena) {
-		x0 = f.x0; z0 = f.z0; sx = f.sx; sz = f.sz; int n = f.palette.length; float[] top = new float[n], bottom = new float[n];
+		x0 = f.x0; z0 = f.z0; sx = f.sx; sz = f.sz; int n = f.palette.length; float[] top = new float[n], bottom = new float[n]; file = f; tops = top;
 		for (int i = 0; i < n; i++) { BlockState s = f.palette[i]; VoxelShape v; try { v = s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO); } catch (RuntimeException e) { v = net.minecraft.world.phys.shapes.Shapes.block(); } if (v.isEmpty()) { top[i] = 0; bottom[i] = 1; } else { top[i] = (float) v.max(Direction.Axis.Y); bottom[i] = (float) v.min(Direction.Axis.Y); } if (!s.getFluidState().isEmpty() && s.getFluidState().is(net.minecraft.tags.FluidTags.LAVA)) top[i] = 9; }
 		start = new int[sx * sz + 1]; short[] fl = new short[sx * sz * 4]; byte[] hd = new byte[sx * sz * 4]; int c = 0;
 		for (int z = 0; z < sz; z++) for (int x = 0; x < sx; x++) {
@@ -42,7 +44,7 @@ public final class Nav {
 		start[sx * sz] = c; floor = Arrays.copyOf(fl, c); head = Arrays.copyOf(hd, c); column = new int[c]; for (int i = 0; i < sx * sz; i++) for (int k = start[i]; k < start[i + 1]; k++) column[k] = i;
 		wall = new byte[c]; blocked = new byte[c]; linkTo = new int[c]; Arrays.fill(linkTo, -1); g = new float[c]; from = new int[c]; stamp = new int[c]; closed = new byte[c];
 		for (int i = 0; i < c; i++) { int miss = 0; for (int d = 0; d < 8; d++) if (step(i, DX[d], DZ[d]) < 0) miss++; wall[i] = (byte) miss; }
-		shut = new byte[c]; for (int i = 0; i < c; i++) for (int d = 0; d < 8; d++) if (!open(i, DX[d], DZ[d])) shut[i] |= 1 << d;
+		shut = new byte[c]; for (int i = 0; i < c; i++) for (int d = 0; d < 8; d++) if (!shaft(f, top, column[i] % sx + DX[d], column[i] / sx + DZ[d], floor[i] + 10, floor[i] + 42)) shut[i] |= 1 << d; // air beside this floor at the height of a body?
 		narrow = new boolean[c]; for (Arena.Link l : arena.links) { links++; if (l.type().equals("drop")) { if (ledge(f, l, top)) usable++; continue; } int a = node(l.a(), 3), b = node(l.b(), 4); if (a >= 0 && b >= 0) { linkTo[a] = b; usable++; } }
 	}
 
@@ -78,11 +80,6 @@ public final class Nav {
 	/** Everything asked afterwards is for a body of this size. */
 	public Nav body(double width, double height) { wide = width > 1; tall = (int) Math.ceil(height * 16 - 0.01); return this; }
 
-	/** Is there air beside this floor, at the height of a body? */
-	private boolean open(int n, int dx, int dz) {
-		int col = column[n], x = col % sx + dx, z = col / sx + dz; if (x < 0 || z < 0 || x >= sx || z >= sz) return false; int c = z * sx + x, h = floor[n];
-		for (int k = start[c]; k < start[c + 1]; k++) if (floor[k] <= h + 19 && (head[k] == 80 || floor[k] + head[k] >= h + 42)) return true; return false;
-	}
 	private boolean side(int n, int d) { if ((shut[n] & 1 << d) != 0) return true; int v = step(n, DX[d], DZ[d]); return v >= 0 && blocked[v] != 0; }
 	/** Bodies wider than a block do not fit between two walls that are one block apart. */
 	private boolean fits(int n) { return (head[n] == 80 || head[n] >= tall) && (!wide || !(side(n, 0) && side(n, 1)) && !(side(n, 2) && side(n, 3))); }
@@ -99,7 +96,7 @@ public final class Nav {
 
 	private int step(int n, int dx, int dz) {
 		int col = column[n], x = col % sx + dx, z = col / sx + dz; if (x < 0 || z < 0 || x >= sx || z >= sz) return -1; int c = z * sx + x, h = floor[n], best = -1, bd = 1 << 20;
-		for (int k = start[c]; k < start[c + 1]; k++) { int d = floor[k] - h; if (d > 19 || d < -80) continue; if (d > 8 && head[n] < 80 && head[n] < tall + d) continue; if (d < 0 && head[k] < tall - d && head[k] < 80) continue; if (Math.abs(d) < bd) { bd = Math.abs(d); best = k; } }
+		for (int k = start[c]; k < start[c + 1]; k++) { int d = floor[k] - h; if (d > 19 || d < -80 && !(leap && shaft(file, tops, x, z, floor[k], h + 43))) continue; if (d > 8 && head[n] < 80 && head[n] < tall + d) continue; if (d < 0 && head[k] < tall - d && head[k] < 80) continue; if (Math.abs(d) < bd) { bd = Math.abs(d); best = k; } }
 		return best;
 	}
 
@@ -127,6 +124,9 @@ public final class Nav {
 
 	/** Path as points to walk through; empty when there is none. May end short of the goal when it is far or unreachable. */
 	public List<Vec3> path(Vec3 a, Vec3 b, int limit) {
+		List<Vec3> l = search(a, b, limit); if (reached || looked > 600) return l; leap = true; l = search(a, b, limit); leap = false; return l;
+	}
+	private List<Vec3> search(Vec3 a, Vec3 b, int limit) {
 		reached = false; looked = 0; int s = node(a, 3), t = node(b, 5); if (s < 0 || t < 0) return List.of(); if (s == t) { reached = true; return List.of(b); }
 		run++; size = 0; g[s] = 0; from[s] = -1; stamp[s] = run; closed[s] = 0; int tc = column[t], tx = tc % sx, tz = tc / sx, th = floor[t]; push(s, h(s, tx, tz, th)); int best = s; float bh = h(s, tx, tz, th); int n = 0;
 		while (size > 0 && n++ < limit) {
@@ -149,8 +149,12 @@ public final class Nav {
 
 	/** Can one walk straight from a to b without a wall or a fall? */
 	public boolean straight(Vec3 a, Vec3 b) {
-		int n = node(a, 1); if (n < 0) return false; double dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz); int steps = (int) Math.ceil(len * 2); double x = a.x, z = a.z;
-		for (int i = 1; i <= steps; i++) { double nx = a.x + dx * i / steps, nz = a.z + dz * i / steps; int ox = (int) Math.floor(nx) - (int) Math.floor(x), oz = (int) Math.floor(nz) - (int) Math.floor(z); x = nx; z = nz; if (ox == 0 && oz == 0) continue; if (ox != 0 && oz != 0 && (step(n, ox, 0) < 0 || step(n, 0, oz) < 0)) return false; int v = step(n, ox, oz); if (v < 0 || blocked[v] != 0 || Math.abs(floor[v] - floor[n]) > 9 || wall[v] > 4 || !fits(v) || wide && !roomy(v)) return false; n = v; }
+		if (!line(a, b)) return false; double x = b.x - a.x, z = b.z - a.z, l = Math.hypot(x, z); if (l < 0.7) return true; double w = wide ? 0.62 : 0.43; Vec3 o = new Vec3(-z / l * w, 0, x / l * w);
+		return line(a.add(o), b.add(o)) && line(a.subtract(o), b.subtract(o)); // both shoulders have to get past the corners as well
+	}
+	private boolean line(Vec3 a, Vec3 b) {
+		int n = node(a, 0); if (n < 0) return false; double dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz); int steps = (int) Math.ceil(len * 2); double x = a.x, z = a.z;
+		for (int i = 1; i <= steps; i++) { double nx = a.x + dx * i / steps, nz = a.z + dz * i / steps; int ox = (int) Math.floor(nx) - (int) Math.floor(x), oz = (int) Math.floor(nz) - (int) Math.floor(z); x = nx; z = nz; if (ox == 0 && oz == 0) continue; if (ox != 0 && oz != 0 && (step(n, ox, 0) < 0 || step(n, 0, oz) < 0)) return false; int v = step(n, ox, oz); if (v < 0 || blocked[v] != 0 || Math.abs(floor[v] - floor[n]) > 9 || wall[v] > 4 || head[v] < 80 && head[v] < tall) return false; n = v; }
 		return Math.abs(floor[n] / 16.0 - b.y) < 1.2;
 	}
 

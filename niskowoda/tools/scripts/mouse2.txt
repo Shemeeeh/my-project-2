@@ -1,0 +1,32 @@
+# real mouse buttons in a match: left attack, right attack, keys, on a hero that shoots from the ground
+lobby
+cmd sandbox bolko
+joined
+cmd tp 0 64 14
+look 180 0
+wait 40
+cmd spawn tarczak 7
+wait 10
+units enemy
+self
+face tarczak
+real click 0.5 0.5
+wait 12
+self
+units enemy
+face tarczak
+real hold 1 1.5
+wait 20
+self
+units enemy
+shot m01_left
+face tarczak
+real hold 3 0.5
+wait 20
+self
+units enemy
+shot m02_right
+real key q
+wait 10
+self
+shot m03_q

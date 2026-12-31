@@ -1,6 +1,6 @@
 # Postacie
 
-Pełne zestawy do planu z [PLAN.md](PLAN.md). Liczby są startowe. PZ to punkty zdrowia, odległości są w blokach.
+Pełne zestawy do planu z [PLAN.md](PLAN.md). Liczby są startowe; aktualne widać w grze, w opisach umiejętności przy wyborze postaci. PZ to punkty zdrowia, odległości są w blokach.
 
 ![Sylwetki](img/sylwetki.png)
 

@@ -55,7 +55,7 @@ public final class Match {
 	/** Who hurt whom lately, for assists: victim to (attacker to tick). */
 	private final Map<Hero, Map<Hero, Integer>> hurtBy = new HashMap<>();
 
-	public Match(ServerLevel level, Arena arena, Nav nav) { this.level = level; this.arena = arena; this.nav = nav; this.director = new Director(this); }
+	public Match(ServerLevel level, Arena arena, Nav nav) { this.level = level; this.arena = arena; this.nav = nav; this.director = new Director(this); nav.rests(arena); }
 
 	public int nextId() { return ids++; }
 

@@ -1,0 +1,36 @@
+# eight bots play a whole match as fast as the machine can; the camera looks into nothing to save time
+lobby
+cmd match hopsa 2
+joined
+cmd watch
+wait 10
+hud off
+cam 0 300 0 0 -89
+cmd slow 200
+until_over 120
+score
+units hero
+until_over 300
+score
+units hero
+until_over 480
+score
+units hero
+until_over 660
+score
+units hero
+until_over 840
+score
+units hero
+until_over 1020
+score
+units hero
+until_over 1200
+score
+units hero
+until_over 1330
+score
+units hero
+until_over
+score
+units structure

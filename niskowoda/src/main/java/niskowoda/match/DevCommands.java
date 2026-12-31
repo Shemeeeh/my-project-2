@@ -14,6 +14,20 @@ import niskowoda.item.ItemList;
 public final class DevCommands {
 	private DevCommands() {}
 
+	private static void navtest(Match m) {
+		Arena a = m.arena; java.util.LinkedHashMap<String, Vec3> at = new java.util.LinkedHashMap<>(); int bad = 0, n = 0; long all = 0, worst = 0;
+		for (int t = 0; t < 2; t++) at.put("spawn" + t, a.spawns[t].get(0)); for (int l = 0; l < 2; l++) for (double d = 6; d < a.lanes[l].length(); d += 24) at.put("lane" + l + "_" + (int) d, a.lanes[l].at(d));
+		int i = 0; for (Arena.Spot s : a.camps) at.put("camp" + i++ + "_" + s.type(), s.pos()); i = 0; for (Arena.Spot s : a.shops) at.put("shop" + i++, s.pos()); i = 0; for (Vec3 v : a.altars) at.put("altar" + i++, v); if (a.boss != null) at.put("boss", a.boss);
+		i = 0; for (Arena.Geyser g : a.geysers) { at.put("geyser" + i, g.pos()); at.put("geyserland" + i++, g.land()); } i = 0; for (Arena.Slide s : a.slides) { at.put("slide" + i, s.track().at(0)); at.put("slideend" + i++, s.track().at(s.track().length())); }
+		for (int t = 0; t < 2; t++) if (a.snail[t] != null) for (double d = 0; d < a.snail[t].length(); d += 15) at.put("snail" + t + "_" + (int) d, a.snail[t].at(d));
+		double[][] sizes = {{0.8, 2.2}, {0.9, 2.7}, {1.2, 2.6}};
+		for (double[] s : sizes) { m.nav.body(s[0], s[1]); for (var f : at.entrySet()) for (var to : java.util.List.of(a.rest[0], a.rest[1], a.lanes[0].at(a.lanes[0].length() / 2), a.lanes[1].at(a.lanes[1].length() / 2))) for (int back = 0; back < (f.getKey().startsWith("spawn") ? 1 : 2); back++) { // nobody has to climb back up to the spawn balcony
+			Vec3 p = back == 0 ? f.getValue() : to, q = back == 0 ? to : f.getValue(); long t0 = System.nanoTime(); var path = m.nav.path(p, q, 60000); long took = (System.nanoTime() - t0) / 1000; all += took; worst = Math.max(worst, took); n++;
+			if (!m.nav.reached) { bad++; niskowoda.Niskowoda.LOG.info("[nk-script] NO WAY size {} {} {} {} ends at {} after {} floors", s, back == 0 ? "from" : "to", f.getKey(), back == 0 ? "to " + q : "from " + p, path.isEmpty() ? "-" : path.get(path.size() - 1), m.nav.looked); }
+		} }
+		niskowoda.Niskowoda.LOG.info("[nk-script] navtest: {} ways, {} impossible, {} floors, {} us on average, {} us at worst, {} of {} shortcuts usable", n, bad, m.nav.count(), all / Math.max(1, n), worst, m.nav.usable, m.nav.links);
+	}
+
 	public static void run(Game g, ServerPlayer p, String line) {
 		String[] a = line.trim().split("\\s+"); Match m = g.match; Hero me = g.hero(p);
 		switch (a[0]) {
@@ -46,7 +60,12 @@ public final class DevCommands {
 			case "time" -> m.director.time = Integer.parseInt(a[1]) * 20;
 			case "win" -> m.director.finish(a[1].equals("a") ? Team.A : Team.B);
 			// smash a 0 small|big|gate|bell
-			case "smash" -> { for (Structure s : m.director.structures()) { boolean k = switch (a[3]) { case "small" -> s.type.attacks() && !s.type.big(); case "big" -> s.type.big(); case "gate" -> s.type == Structure.Type.GATE; default -> s.type == Structure.Type.BELL; }; if (k && s.team == (a[1].equals("a") ? Team.A : Team.B) && (s.lane == Integer.parseInt(a[2]) || s.type == Structure.Type.BELL)) { s.status.clear(); s.hp = 1; m.combat.deal(me, s, 50, Dmg.Type.TRUE, "dev", s.center(), false); } } }
+			case "smash" -> { for (Structure s : m.director.structures()) { boolean k = switch (a[3]) { case "small" -> s.type.attacks() && !s.type.big(); case "big" -> s.type.big(); case "gate" -> s.type == Structure.Type.GATE; default -> s.type == Structure.Type.BELL; }; if (k && s.team == (a[1].equals("a") ? Team.A : Team.B) && (s.lane == Integer.parseInt(a[2]) || s.type == Structure.Type.BELL)) { s.status.clear(); if (s.type != Structure.Type.BELL) s.hp = 1; m.combat.deal(me, s, 99999, Dmg.Type.TRUE, "dev", s.center(), false); } } }
+			case "angerboss" -> { for (Unit u : new ArrayList<>(m.units())) if (u.isBoss()) { me.lastDealtTick = m.tick; m.combat.deal(me, u, 10, Dmg.Type.TRUE, "dev", u.center(), false); } }
+			// watch: a bot takes over my hero for good and I only look on; for matches of eight bots
+			case "watch" -> { Brain.trace = true; me.player = null; me.brain = new Brain(me, g.skill); me.in.clear(); p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR); m.sendAll(p, null); }
+			// navtest: can bodies of every size walk between all the places that matter?
+			case "navtest" -> navtest(m);
 			case "killboss" -> { for (Unit u : new ArrayList<>(m.units())) if (u.isBoss()) m.combat.deal(me, u, 99999, Dmg.Type.TRUE, "dev", u.center(), false); }
 			case "sandboxoff" -> m.director.sandbox = false;
 			default -> niskowoda.Niskowoda.LOG.warn("[nk-script] unknown server command {}", a[0]);

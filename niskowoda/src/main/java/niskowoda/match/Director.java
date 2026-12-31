@@ -60,7 +60,7 @@ public final class Director {
 		if (phase == Phase.COUNTDOWN) { if (countdown % 20 == 0 && countdown <= 60 && countdown > 0) m.event("odliczanie", Team.NEUTRAL, "" + countdown / 20); if (--countdown <= 0) { phase = Phase.PLAY; m.event("start", Team.NEUTRAL, ""); for (Structure s : structures()) if (s.type == Structure.Type.BELL) s.play("attack"); } return; }
 		if (phase == Phase.OVER) return;
 		time++;
-		if (sandbox) { clean(); return; }
+		if (sandbox) { clean(); ways(); return; }
 		if (time % 20 == 0) for (Hero h : m.heroes) h.gain(time % 40 == 0 ? 2 : 1);
 		waves(); camps(); snail(); boss(); weather(); clean();
 		if (time == SEA - 1200) m.event("morze_wraca", Team.NEUTRAL, "60");
@@ -149,9 +149,12 @@ public final class Director {
 	/** Water strip in the Kanal right now, or null. */
 	public Zone tide() { return tide == null || tide.dead ? null : tide; }
 
+	/** Height of the water that comes back into the crypt after 18:00; it needs half a minute to rise. */
+	public static double seaLevel(int time) { return time < SEA ? -100 : 47.4 + 6.8 * Math.min(1, (time - SEA) / 600.0); }
+
 	private void sea() {
 		if (!seaWarned) { seaWarned = true; m.event("morze", Team.NEUTRAL, ""); }
-		if (time % 20 == 0) for (Hero h : m.heroes) if (!h.dead && h.pos.y < 54) m.combat.deal(null, h, h.maxHp * 0.06f, Dmg.Type.TRUE, "morze", h.center(), false);
+		if (time % 20 == 0) m.nav.water = seaLevel(time) - 0.7; if (time % 20 == 0) for (Hero h : m.heroes) if (!h.dead && h.pos.y + 0.7 < seaLevel(time)) m.combat.deal(null, h, h.maxHp * 0.06f, Dmg.Type.TRUE, "morze", h.center(), false);
 	}
 
 	// ================================================================ money and levels

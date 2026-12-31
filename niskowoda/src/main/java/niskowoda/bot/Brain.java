@@ -53,6 +53,10 @@ public final class Brain {
 
 	private int bits, keepBits; private Vec3 aim; private double lead; private boolean aimed;
 	private final List<Vec3>[] pathBox = box(); private int pathAt, repathAt, thinkAt, stuckTicks, strafeUntil; private Vec3 pathGoal, lastPos; private double strafe = 1;
+	/** Where it was when it last got somewhere, to notice walking on the spot. */
+	private Vec3 mark = Vec3.ZERO; private int markAt;
+	/** Test runs write down every bot that cannot get on. */
+	public static boolean trace;
 	private double errX, errY; private int castSlot = -1, castTick; private Vec3 castAt; private int seenAt; private Unit lastTarget; private int buyAt;
 	private Vec3 dodgeDir = Vec3.ZERO; private int dodgeUntil; private int campAvoid;
 
@@ -99,7 +103,7 @@ public final class Brain {
 
 	public void tick() {
 		bits = 0; aimed = false; moveOverride = null; h.in.move = Vec3.ZERO;
-		if (!m.running()) { idle(); return; }
+		m.nav.body(h.def.width, h.def.height); if (!m.running()) { idle(); return; }
 		buy();
 		if (h.carrier instanceof Manta mt) { h.in.receive(0); look(mt.pos.add(mt.lookFlat().scale(20))); return; }
 		if (m.tick >= thinkAt) { thinkAt = m.tick + (skill == 0 ? 16 : 9); decide(); }
@@ -205,7 +209,7 @@ public final class Brain {
 	}
 
 	private Vec3 retreat() {
-		Vec3 home = m.arena.fountain[h.team.ordinal()]; if (home == null) return h.pos;
+		Vec3 home = m.arena.rest[h.team.ordinal()]; if (home == null) return h.pos;
 		return home;
 	}
 
@@ -232,14 +236,16 @@ public final class Brain {
 	private void walk(Vec3 goal) {
 		if (goal == null) return; Vec3 d = new Vec3(goal.x - h.pos.x, 0, goal.z - h.pos.z); double len = d.length(); boolean near = len < 7 && Math.abs(goal.y - h.pos.y) < 2 && m.nav.straight(h.pos, goal);
 		if (len < 0.5 && Math.abs(goal.y - h.pos.y) < 2) { stuckTicks = 0; return; }
+		if (len < 6 || h.pos.distanceToSqr(mark) > 16 || h.inCombat() || h.forced() || m.tick - markAt > 400) { mark = h.pos; markAt = m.tick; }
+		else if (m.tick - markAt > 160) { lost(goal); return; }
 		Vec3 dir;
 		if (near) { dir = d.normalize(); pathBox[0] = List.of(); }
 		else {
 			List<Vec3> p = pathBox[0];
-			if (p.isEmpty() || m.tick >= repathAt || pathGoal == null || pathGoal.distanceToSqr(goal) > Math.max(9, len * len * 0.02)) { if (m.nav.budget > 0 || p.isEmpty() && m.nav.budget > -3) { m.nav.budget--; p = pathBox[0] = m.nav.path(h.pos, goal, 14000); pathAt = 0; pathGoal = goal; repathAt = m.tick + 60 + m.random.nextInt(30); } }
+			if (p.isEmpty() || m.tick >= repathAt || pathGoal == null || pathGoal.distanceToSqr(goal) > Math.max(9, len * len * 0.02)) { if (m.nav.budget > 0 || p.isEmpty() && m.nav.budget > -3) { m.nav.budget--; p = pathBox[0] = m.nav.path(h.pos, goal, 60000); if (!m.nav.reached && this.goal == Goal.CAMP) { campAvoid = m.tick + 1200; thinkAt = 0; } pathAt = 0; pathGoal = goal; repathAt = m.tick + 60 + m.random.nextInt(30); } }
 			if (p.isEmpty()) { dir = d.normalize(); }
 			else {
-				while (pathAt < p.size() - 1) { Vec3 q = p.get(pathAt); if (Math.hypot(q.x - h.pos.x, q.z - h.pos.z) < 1.1 && Math.abs(q.y - h.pos.y) < 1.6) pathAt++; else break; }
+				while (pathAt < p.size() - 1) { Vec3 q = p.get(pathAt); if (Math.hypot(q.x - h.pos.x, q.z - h.pos.z) < (h.def.width > 1 ? 0.45 : 1.1) && Math.abs(q.y - h.pos.y) < 1.6) pathAt++; else break; }
 				int look = Math.min(p.size() - 1, pathAt + 6); while (look > pathAt && !m.nav.straight(h.pos, p.get(look))) look--; Vec3 q = p.get(look); dir = new Vec3(q.x - h.pos.x, 0, q.z - h.pos.z);
 				if (dir.lengthSqr() < 0.04) { pathAt = Math.min(p.size() - 1, pathAt + 1); return; } dir = dir.normalize(); if (q.y > h.pos.y + 1.02 && Math.hypot(q.x - h.pos.x, q.z - h.pos.z) < 2) bits |= Input.JUMP;
 			}
@@ -247,6 +253,13 @@ public final class Brain {
 		h.in.move = dir;
 		if (m.tick % 8 == 0) { if (h.pos.distanceToSqr(lastPos) < 0.12 && h.moveSpeed > 1 && !h.forced()) stuckTicks++; else stuckTicks = 0; lastPos = h.pos; }
 		if (stuckTicks > 0) bits |= Input.JUMP; if (stuckTicks > 2) { pathBox[0] = List.of(); h.in.move = Unit.dir(m.random.nextInt(360), 0); } if (stuckTicks > 14 && !h.inCombat()) { h.teleport(m.arena.lanes[h.lane].at(m.arena.lanes[h.lane].nearest(h.pos))); stuckTicks = 0; }
+	}
+
+	/** Eight seconds of walking and still in the same place: back to the lane. */
+	private void lost(Vec3 goal) {
+		Vec3 to = m.ground(m.arena.lanes[h.lane].at(m.arena.lanes[h.lane].nearest(h.pos)).add(0, 1, 0));
+		if (trace) niskowoda.Niskowoda.LOG.info("[nk-script] LOST {} {} at {} on its way to {} ({}), path {} steps, sent to {}", h.team, h.def.id, h.pos, goal, this.goal, pathBox[0].size(), to);
+		h.teleport(to); mark = to; markAt = m.tick; pathBox[0] = List.of(); stuckTicks = 0;
 	}
 
 	/** Steps out of marked circles and away from incoming shots; uses the dodge when it is worth it. */

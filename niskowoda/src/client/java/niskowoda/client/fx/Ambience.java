@@ -15,7 +15,7 @@ final class Ambience {
 
 	static void tick() {
 		if (!World.arena) return; Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.isPaused()) return; if (arena == null) arena = ArenaLoader.extra(ArenaLoader.load(ArenaFile.markers()), ArenaFile.extra());
-		Vec3 c = mc.gameRenderer.mainCamera().position(); String zone = zone(c); int wind = World.match.wind;
+		Vec3 c = mc.gameRenderer.mainCamera().position(); String zone = zone(c); if (Flood.under(c)) niskowoda.client.world.Vision.limit("flood", 16, 0x2F8584); int wind = World.match.wind;
 		for (Arena.Geyser g : arena.geysers) if (g.pos().distanceToSqr(c) < 3600) {
 			double high = Math.sin(World.tick * 0.08 + g.pos().x) * 0.08 + 0.36;
 			for (int i = 0; i < 2; i++) Fx.p("splash").frames(4).at(g.pos().add(Fx.flat(0.7))).vel(0, high, 0).drag(0.03).gravity(0.02).size(0.9f, 1.4f).color(0xB0E8FFFC, 0x50B8ECEC).life(18, 6).spawn();

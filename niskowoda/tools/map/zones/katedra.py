@@ -207,6 +207,7 @@ def build(w, rng):
     sinkhole(w)
     ship(w)
     lights(w)
+    alley_windows(w)
     pews(w, rng)
 
 
@@ -756,6 +757,9 @@ def lights(w):
         sconce(w, -13, 70, zc, 'west')
         w.fill(-20, 73, zc, -20, 88, zc, 'iron_chain[axis=y]', where='air')
         w.prop(-20, 72, zc, 'lantern', hanging='true')
+    for zc, y in ((-18, 80), (-10, 77), (5, 79)):                      # censers of the last procession, still warm, on the ribs
+        w.fill(-18, y + 1, zc, -18, 89, zc, 'iron_chain[axis=y]', where='air')
+        w.prop(-18, y, zc, N + 'censer', facing='east' if zc == -10 else 'north')
     # niches: pointed, two blocks above the floor, a small saint and his candles
     things = ['saint_fish', 'votive_stand', 'saint_fish', 'offering_box', 'votive_stand', 'saint_fish', 'font_fish', 'saint_fish']
     for i, c in enumerate((-20, -17, -14, -11, 5, 8, 11, 14)):
@@ -766,6 +770,14 @@ def lights(w):
         w.prop(-22, 66, c, N + 'candle_cluster', facing=['east', 'south', 'north'][i % 3])
     for z0, z1 in ((-23, -10), (4, 15)):                   # string course over them
         w.fill(-21, 70, z0, -21, 70, z1, N + 'salt_brick_stairs[facing=west,half=top]', where='air')
+
+
+def alley_windows(w):
+    """Two lancets in the bare slate of the north alley. Block for block: the wall stays as solid as it was, and nobody sees through."""
+    for c, art in ((-21, 'bell'), (-17, 'wave')):
+        w.fill(c - 2, 64, -25, c + 1, 69, -25, SALT.block, where='solid')
+        w.fill(c - 1, 65, -25, c, 68, -25, N + 'stained_glass_' + art, where='solid')
+    w.fill(-22, 65, -24, -21, 68, -24, N + 'lamp_seafoam', where='solid')     # lit from behind; the other one would shine into the nave
 
 
 def sinkhole(w):

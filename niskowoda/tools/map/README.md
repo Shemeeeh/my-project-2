@@ -19,7 +19,10 @@ python3 tools/map/validate.py --quick --arena /tmp/nk/map/rynek.bin.gz --out /tm
 * Edit only your `zones/<zone>.py`. Shared parts go into `nkmap/parts.py`; do not import one zone from another.
 * With `--mine` your own errors stop the build; a zone somebody else broke is replaced by its last version that worked.
 * The shipped files are written by plain `python3 tools/map/build.py` followed by `validate.py` (all checks). Leave that
-  to whoever integrates. Compared with the real game: the previews match it, apart from sky colour and clouds.
+  to whoever integrates, who also runs `python3 tools/map/minimap.py` (HUD minimap from `layout_baseline.npz` and `nkmap/layout.py`).
+* Compared with the real game the previews match in shape and texture. Not in: sky (orange horizon, lilac above), the crypt
+  (clearly brighter in the game), water in channels and pools (previews show them empty), large props (previews cut them at 16 px).
+* `parts.way_marks` puts the round wave mosaic at both mouths of a way that leads through a wall or under a lane. New way: new mark.
 * `render.py sheet` = contact sheet of all cameras in 5 s; `top 62` = map cut at y 62; `section -50` = cut at x -50,
   `section z=44` = along the canal. Add cameras in `nkmap/cameras.py`. Look at your zone at player height first.
 

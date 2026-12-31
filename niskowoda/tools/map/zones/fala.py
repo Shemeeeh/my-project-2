@@ -710,6 +710,9 @@ def decorate(w, rng):
     road(w, wave)
     steamer(w, wave)
     bones(w, 52, -90, 8, 40)
+    for i, (x, z, f) in enumerate(((44, -84, 'east'), (50, -98, 'north'), (59, -83, 'west'), (66, -82, 'south'), (73, -97, 'east'), (79, -84, 'north'), (47, -86, 'south'), (69, -98, 'west'))):
+        t = int(w.top(x, z, x, z, 60).ravel()[0])                              # what the gulls carried off
+        w.prop(x, t + 1, z, N + ('whale_rib' if i % 3 else 'whale_vertebra'), facing=f)
     for i, (x, z, col, roof) in enumerate(((-97, -84, 'plaster_rose', 'roof_teal'), (-91, -86, 'plaster_teal', 'roof_plum'), (-85, -89, 'plaster_rose', 'roof_teal'), (-79, -87, 'plaster_teal', 'roof_plum'))):
         cabin(w, x, z, N + col, Fam(N + roof), lit=i == 2, lean=i % 2)
     for i, (x, z, col, roof) in enumerate(((84, -88, 'plaster_teal', 'roof_plum'), (90, -85, 'plaster_rose', 'roof_teal'), (36, -87, 'plaster_rose', 'roof_plum'))):

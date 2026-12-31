@@ -1,0 +1,72 @@
+# geyser, slide, the bell breaking quarter by quarter and the end of a match, the sea in the crypt
+lobby
+cmd sandbox krynia
+joined
+wait 20
+cmd tp -46.5 64 -22
+wait 40
+look 180 0
+move 1 0
+wait 24
+move 0 0
+shot r01_flying
+wait 40
+self
+cmd tp -37.5 64 17.6
+wait 20
+look 0 10
+move 1 0
+wait 14
+shot r03_slide
+wait 40
+move 0 0
+self
+cmd tp 104 66 0
+wait 20
+cam 104 72 -12 -44 4
+wait 60
+shot h10_bell
+cmd smash b 0 small
+cmd smash b 0 big
+cmd smash b 0 gate
+cmd smash b 0 bell
+wait 14
+shot h11_crack
+wait 40
+shot h12_cracked
+cmd smash b 0 bell
+wait 60
+cmd smash b 0 bell
+wait 60
+shot h13_three
+cmd tp 116 66 -9
+units structure
+cmd sandboxoff
+cmd time 1074
+cam -20 53 0 -60 6
+cmd tp -14 48 2
+wait 60
+shot f1_dry
+wait 200
+shot f2_rising
+wait 400
+shot f3_high
+cam -20 56 0 -60 14
+wait 60
+shot f4_above
+cam off
+hud on
+wait 20
+shot f5_player
+self
+hud off
+cmd smash b 0 bell
+cam 104 72 -12 -44 4
+wait 16
+shot h14_break
+wait 30
+shot h15_break
+hud on
+wait 160
+shot h16_result
+score

@@ -12,6 +12,7 @@ import numpy as np
 from nkmap import noise, Fam, Mix, Grad, By
 from scipy.ndimage import distance_transform_edt
 from nkmap.layout import *
+from nkmap.parts import way_marks
 from nkmap.states import db, occupancy_bits
 
 NAME = 'kanal'
@@ -1577,6 +1578,7 @@ def decorate(w, rng):
     """West bank keeps house: flowers, nets in order, everybody at their window. East bank let the sea move in: weeds,
     shells, urchins, starfish at the bar."""
     poster(w, 90, 70, 30, BONES)
+    way_marks(w, ((-95, KANAL - 1, 33), (-71, KANAL - 1, 33)))
     F = ['north', 'south', 'west', 'east']
     solid = w.solid(-99, 58, 31, 98, 58, 66)[0]
     under = w.solid(-99, 57, 31, 98, 57, 66)[0]

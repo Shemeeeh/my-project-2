@@ -14,6 +14,7 @@ import math
 import numpy as np
 from nkmap import Fam, Mix, Grad, By, noise
 from nkmap.layout import *
+from nkmap.parts import way_marks
 from nkmap.world import DIRS, OPP, CW
 
 NAME = 'falochron'
@@ -1043,6 +1044,7 @@ def mural(w):
 def decorate(w, rng):
     """What must not repeat. The west side was tidied for the regatta; the east side belongs to the gulls and the weed."""
     east = lambda b: (-1 - b[3], b[1], b[2], -1 - b[0], b[4], b[5])
+    way_marks(w, ((-95, LANE_Y, -39), (-67, SHELF_Y, -55), (-51, SHELF_Y, -55)))
     # the east lighthouse was teal, its cabins swapped their colours, its yacht sailed under a rose spinnaker
     box = (-86, FALO, -53, -79, 88, -46)
     w.replace(east(box), ROSE, TEAL), w.replace(east(box), N('plaster_rose_peeled'), N('plaster_teal_peeled'))

@@ -12,10 +12,9 @@ cam -9 68 9 -140 8
 wait 50
 cam off
 # it leaves people alone until it is hit
-face pustelnik
-hold p 30
-wait 30
 hud off
+cmd angerboss
+wait 4
 cmd slow 3
 cam around pustelnik 14 3 40
 wait 5

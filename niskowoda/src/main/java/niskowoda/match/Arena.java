@@ -41,6 +41,8 @@ public final class Arena {
 	public int minY = 32;
 	public final List<Vec3>[] spawns = lists();
 	public final Vec3[] fountain = new Vec3[2];
+	/** Where bots stand to be healed: the closest place to the fountain that can be walked to. */
+	public final Vec3[] rest = new Vec3[2];
 	public double fountainRadius = 10;
 	public final List<Spot> structures = new ArrayList<>();
 	/** Lane tracks from west to east; 0 Falochron, 1 Kanal. */

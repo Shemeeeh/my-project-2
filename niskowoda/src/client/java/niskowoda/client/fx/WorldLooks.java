@@ -93,6 +93,12 @@ final class WorldLooks {
 			UnitView u = e.on(); Vec3 at = e.at().add(0, 0.6, 0); Fx.p("flash").at(at).size(0.5f, 1.1f).glow().color(0xFFFFE0A0).life(4).spawn(); Fx.p("glint").at(at).jitter(0.12).size(0.3f, 0).glow().color(0xFFFFE8A8, AMBER_DEEP).life(12, 6).spawn(6);
 			if (u != null) for (int i = 0; i < 5; i++) Fx.p("dot").at(at).spread(0.4).each(p -> p.speed(u.center(1).subtract(p.pos()).scale(0.08 + p.age() * 0.02))).size(0.22f, 0.05f).glow().color(AMBER, AMBER_DEEP).life(12, 4).spawn();
 		});
+		// amber shared by the team (buildings, snail, boss): a shower that flows to the hero
+		Looks.onFx("ui.amber", e -> {
+			UnitView u = World.self(); if (u == null) return; CommonLooks.ui("ui.buy", 1.25f, 0.5f);
+			for (int i = 0; i < Math.min(22, 6 + e.a() / 40); i++) Fx.p("dot").at(u.center(1)).spread(2.2).each(p -> p.speed(u.center(1).subtract(p.pos()).scale(0.05 + p.age() * 0.02))).size(0.24f, 0.05f).glow().color(AMBER, AMBER_DEEP).life(16, 8).spawn();
+			Fx.p("glint").at(u.center(1)).jitter(0.14).size(0.34f, 0).glow().color(0xFFFFE8A8, AMBER_DEEP).life(16, 8).spawn(8);
+		});
 		Looks.onFx("amber.steal", e -> { Vec3 at = e.at().add(0, 0.6, 0); Fx.p("star").at(at).jitter(0.16).size(0.34f, 0).glow().color(0xFFFF9A8A, 0xFFB03A3A).randomRoll().spin(14).life(14, 5).spawn(9); Fx.ring("ring", e.at(), 0.3f, 1.4f, 8, 0xD0FF9A8A); });
 		Looks.onFx("amber.rain", e -> { Fx.p("glint").at(e.at().add(0, 3, 0)).spread(3).vel(0, -0.12, 0).size(0.5f, 0.1f).glow().color(0xFFFFE8A8, AMBER_DEEP).life(26, 14).spawn(30); Fx.ring("rune_wave", e.at(), 1, 7, 24, 0xB0FFC860); });
 	}

@@ -44,3 +44,12 @@ def rail(w, pts, y, mat, gaps=()):
                 continue
             w.set(x, y, z, mat.block)
             w.set(x, y + 1, z, mat.slab)
+
+
+def way_marks(w, spots):
+    """Sign language of the town: a round wave mosaic (2 x 2) in the floor at both mouths of every way that leads through a wall or
+    under a lane. Call it from decorate(): spots = (x, y of the floor block, z) of the north-west corner in the west half."""
+    for x0, y, z in spots:
+        for x in (x0, -2 - x0):
+            for f, dx, dz in (('north', 0, 0), ('east', 1, 0), ('south', 1, 1), ('west', 0, 1)):
+                w.set(x + dx, y, z + dz, f'niskowoda:mosaic_wave[facing={f}]')

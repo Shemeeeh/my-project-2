@@ -11,6 +11,7 @@ from scipy.ndimage import distance_transform_edt
 from nkmap import Fam, Mix, noise
 from nkmap.paint import By
 from nkmap.layout import *
+from nkmap.parts import way_marks
 from nkmap.world import OPP, CW, DIRS
 
 NAME = 'rynek'
@@ -1338,6 +1339,7 @@ def recoat(w):
 
 def decorate(w, rng):
     recoat(w)
+    way_marks(w, ((-83, Y - 1, -14), (-83, Y - 1, 20), (-67, Y - 1, -35)))
     for side, times in (('a', ((9, 0), (3, 30), (3, 0), (12, 45))), ('b', ((6, 15), (12, 45), (9, 30), (6, 15)))):
         h = Half(w, side)
         clocks(h, times)

@@ -532,7 +532,7 @@
  "niskowoda.score.damage": "damage",
  "niskowoda.score.healing": "healing",
  "niskowoda.score.items": "items",
- "niskowoda.score.kda": "kills / deaths / assists",
+ "niskowoda.score.kda": "K / D / A",
  "niskowoda.score.last": "last hits",
  "niskowoda.score.structure": "buildings",
  "niskowoda.secondary": "Second attack",

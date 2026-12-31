@@ -1,0 +1,9 @@
+# every important place must be reachable for every body size
+lobby
+cmd sandbox hopsa
+joined
+wait 20
+cmd navtest
+wait 60
+cmd navtest
+wait 60

@@ -150,7 +150,6 @@ public final class KryniaClient extends HeroClient {
 		private Stone stone(ZoneView z) { if (z.state == null) z.state = make(z); return (Stone) z.state; }
 		@Override public void tick(ZoneView z) { stone(z).tick(z.age); }
 		@Override public void draw(ZoneView z, Draw d, float pt) { stone(z).draw(d, pt); }
-		@Override public void end(ZoneView z) { Stone s = stone(z); for (int k : new int[]{2, 40}) Fx.later(k, () -> niskowoda.Niskowoda.LOG.info("[nk-script] DEBUG rock left {} ticks after {}: {}", k, z.kind, s.left())); }
 	}
 
 	/** The warning of the ultimate: six footprints from the first tick, then both liquids run in between them. */

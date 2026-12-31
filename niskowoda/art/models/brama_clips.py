@@ -44,7 +44,6 @@ c = m.clip('attack', .9)
 lids(c, [(0, 1, 1, 'smooth'), (.05, .08, .08, 'out_quart'), (.55, .10, .10, 'smooth'), (.9, 1, 1, 'in_out_sine')])
 for n, s in SIDES:
     c.rot('leaf_' + n, [(0, (0, 0, 0)), (.05, (0, -4 * s, 0), 'out_quart'), (.12, (0, 1.6 * s, 0), 'in_quad'), (.2, (0, -1 * s, 0)), (.3, (0, 0, 0)), (.9, (0, 0, 0))])
-    c.pos('moon_' + n, [(0, (0, 0, 0)), (.05, (0, 0, -2.4), 'out_quart'), (.3, (0, 0, 0), 'out_back'), (.9, (0, 0, 0))])
     c.rot('chime_' + n, [(0, (0, 0, 0)), (.06, (22, 0, 16 * s), 'out_quart'), (.24, (-16, 0, -10 * s)), (.45, (9, 0, 6 * s)), (.68, (-4, 0, -2 * s)), (.9, (0, 0, 0))])
 for i, n in SEAS:
     c.pos('sea%d_%s' % (i, n), [(0, (0, 0, 0)), (.04 + .03 * i, (0, 3 + i, 0), 'out_quart'), (.22 + .04 * i, (0, -1, 0), 'in_quad'), (.5, (0, .6, 0)), (.9, (0, 0, 0))])
@@ -56,7 +55,6 @@ m.clip_from('attack_2', 'attack')
 c = m.clip('hit', .5)
 for n, s in SIDES:
     c.rot('leaf_' + n, [(0, (0, 0, 0)), (.05, (0, 2.4 * s, 0), 'out_quart'), (.5, (0, 0, 0), 'out_elastic')])
-    c.pos('moon_' + n, [(0, (0, 0, 0)), (.05, (0, 0, 1.4), 'out_quart'), (.5, (0, 0, 0), 'out_back')])
     c.rot('chime_' + n, [(0, (0, 0, 0)), (.07, (-10, 0, 8 * s), 'out_quart'), (.25, (7, 0, -4 * s)), (.5, (0, 0, 0))])
 lids(c, [(0, 1, 1, 'smooth'), (.06, .45, .6, 'out_quart'), (.2, .5, .7, 'smooth'), (.5, 1, 1, 'in_out_sine')])
 c.rot('crest', [(0, (0, 0, 0)), (.06, (-1.2, 0, 0), 'out_quart'), (.5, (0, 0, 0), 'out_elastic')])
@@ -72,15 +70,17 @@ for n, s in SIDES:
     c.pos('post_' + n, [(0, (0, 0, 0)), (1.25, (0, 0, 0)), (1.35, (0, 1, 0)), (1.9, (0, -34, 0), 'in_quad')])
 for i, n in SEAS:
     c.pos('sea%d_%s' % (i, n), [(0, (0, 0, 0)), (.06, (0, 4, 0), 'out_quart'), (.3, (0, -2, 0)), (.5, (0, 0, 0)), (1.6, (0, 0, 0)), (1.9, (0, -1.5 * i, 0), 'in_quad')])
+c.scale('scars', [(0, 1), (1.24, 1), (1.3, 0, 'linear')])
+tumble(c, 'prop', .30, .95, (48, 3, -44), (4, 38, -88), hop=3, rock=8)
 c.scale('rubble', [(0, 0), (1.2, 0, 'linear'), (1.7, (1.05, 1.15, 1.05), 'out_quad'), (2.0, 1, 'in_out_sine')])
-tumble(c, 'bar', .36, 1.0, (10, 4, 52), (12, 60, 8), mid=(0, 29, 7), up=12, hop=3, rock=6)
 tumble(c, 'leaf_l', .72, 1.30, (-24, 6, 58), (86, 7, 0), mid=(-28, 50, 0), hop=2.5, rock=3)
 tumble(c, 'leaf_r', .80, 1.52, (22, 11, 54), (79, -17, -3), mid=(28, 50, 0), hop=3, rock=4)
+tumble(c, 'bar', .36, 1.0, (6, 15, 92), (0, 78, 3), mid=(0, 29, 7), up=12, hop=3, rock=6)
 tumble(c, 'postu_l', 1.30, 1.85, (-54, 8, 24), (82, 14, 5), mid=(-65, 74, 0), hop=1.4, rock=3)
 tumble(c, 'postu_r', 1.42, 2.0, (56, 9, 20), (78, -22, -6), mid=(65, 74, 0), hop=1.4, rock=3)
 c.rot('header', [(0, (0, 0, 0)), (.36, (0, 0, 0)), (.42, (0, 0, .8), 'out_quart'), (1.0, (0, 0, -.6)), (1.45, (3, 0, -3), 'in_quad')])
 tumble(c, 'header', 1.45, 1.95, (3, 9, -4), (7, 6, -4), mid=(0, 106, 0), hop=1.6, rock=2)
-tumble(c, 'crest', 1.25, 1.88, (-8, 10, -34), (-74, -11, 0), mid=(0, 118, -12), hop=2.5, rock=5)
+tumble(c, 'crest', 1.25, 1.88, (-5, 9, -33), (62, -9, 2), mid=(0, 118, -12), hop=2.5, rock=5)
 c.mark('crack', .06).mark('break', .36).mark('impact', 1.30).mark('impact', 1.52).mark('dust', 1.5).mark('impact', 1.95).mark('sleep', 2.9)
 
 # spawn 2.0 s: posts grow, the lintel drops on them, the leaves swing shut and the moon falls asleep

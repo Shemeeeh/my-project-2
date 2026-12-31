@@ -26,7 +26,7 @@ tread = mat.wood(TIMBER_PALE, plank=0, knots=0, detail=.8, level=.66, ao=.6)
 eye_glass = lens(core=2.1, rings=1.6, radius=6, center=None)
 eye_dead = lens(core=1.5, rings=1.5, radius=5, center=None, dim=.35)
 linen = mat.linen(CLOTH, folds=.3, weave=0, level=.8)
-NIGHT = mat.custom(CLOTH, level=.72, fn=lambda t: t.set((np.floor(t.lpos[..., 1] / 3).astype(int) % 2 == 0) & t.side | (t.n[1] < .5) & ~t.side, ramp=TEAL, add=.02))
+NIGHT = mat.custom(CLOTH, level=.72, fn=lambda t: t.set((np.floor(t.lpos[..., 1] / 3).astype(int) % 2 == 0) if t.side else np.full(t.lpos.shape[:-1], bool(t.n[1] < .5)), ramp=TEAL, add=.02))
 
 
 def peel(share=.30, size=4):
@@ -131,7 +131,7 @@ for s, n in ((-1, 'l'), (1, 'r')):
     r.box((17.6 * s, 100.6, 3.5), (2.4, 12, 53), shingle, rot=(0, 0, 24 * s), tone=-.03)
     for z in (-23.4, 29.4):                                                          # crossed bargeboards, as on every hut on this coast
         r.limb((-5.5 * s, 136.5, z), (20.5 * s, 96.5, z), (4.6, 2.4), teal_x if z < 0 else silver_big, grow=0, inflate=.05 * (s > 0))
-house.cube((-3, 125.4, -22), (6, 3.6, 50), verd_calm)
+m['roof_l'].cube((-3, 125.4, -22), (6, 3.6, 50), verd_calm)                            # ridge cap, falls with the left half
 king = house.bone('king', (0, 126, 4))
 king.cube((-3.5, 122, .5), (7, 27, 7), wood_big)
 king.cube((-4.6, 144, -.6), (9.2, 5, 9.2), verd)
@@ -339,10 +339,12 @@ m.spring('hook', stiffness=26, damping=7, gravity=.9, drag=.4, max=14, inertia=.
 AY = Y - 15 - 32
 an = hook.bone('anchor', (0, Y - 14, HZ))
 anchor_iron(an, 0, AY, HZ, rich=False)
+anchor_rust(m, an.name, AY)
 FZ = float(np.array(head.at(tuple(HL)))[2])
 LITE = (4, 8, 10, 14, 16, 20, 23)
 fallen = jib.bone('anchor_fallen', (0, AY + 17, FZ))                                  # the same anchor for the death clip only
 anchor_iron(fallen, 0, AY, FZ, rich=False)
+anchor_rust(m, fallen.name, AY)
 for a, b_ in zip(an.cubes, fallen.cubes):
     b_.like, b_.solid = a, False
 fallen.cubes[:] = [c for i, c in enumerate(fallen.cubes) if i not in LITE]                # seen for a moment only

@@ -1,19 +1,22 @@
 """BAZA: the bell foundry of Niskowoda, home of a team.
 
 A timber basilica on a dark stone foot. In the middle the Bell on its hoist, above it an open crown steeple that lets the
-sky fall straight down on it. North aisle = fire (furnace, casting pit), south aisle = water (the room the sea forgot).
-The spawn room is the workers' canteen under an overturned fishing boat. Two yards lead to twin-towered gates, where
-two bronze divers strike the hour. West: tidy and proud. East: a merry mess (all in decorate(), collision is the same).
+sky fall straight down on it. North aisle = fire (casting house: a ladle that has been pouring for 80 years), south aisle =
+water (the room the sea forgot). East wall: the carillon, a family of bells. The spawn room is the workers' canteen under
+an overturned fishing boat. North yard: the cracked Grandmother bell with a tenant, a new bell in slings, two bronze
+divers who strike the hour on the gate. South yard: a wheel, a bottle kiln, a crooked house, a boat in slings, a tide clock.
+West (tidy) and east (mess) differ only in decorate(): LEDGE_PROPS swaps props that block the same cells.
 
 Rule of thumb in here: everything between the floor and 2 blocks above it keeps the plane of the greybox walls, relief
-starts at +2 (recesses) and +5 (what sticks out)."""
+starts at +2 (recesses) and +5 (what sticks out). The yards have ledges at +3 to +5; `terrace` cuts them, `fence_off` closes
+them with barrier where the old wall stood."""
 import math
 import numpy as np
 from nkmap import noise
 from nkmap.layout import *
 from nkmap.paint import Mix, Grad, By, Fam, Paint
 from nkmap.states import db
-from nkmap.world import DIRS, OPP, CW, CCW, World, X0, Y0, Z0
+from nkmap.world import DIRS, OPP, World, X0, Y0, Z0
 
 NAME = 'baza'
 BOUNDS = (-146, 57, -62, -100, 143, 62)
@@ -157,11 +160,11 @@ def bell(w, cx, y, cz, r, h, plate=PLATE, fam=BRONZE, clapper=True, crown=True):
                 w.set(x, y, z, f'{fam.stairs}[facing={f}]')
     if clapper and r >= 2:
         w.fill(math.floor(cx), y, math.floor(cz), math.floor(cx), y + h - 2, math.floor(cz), CHAIN)
-        w.set(math.floor(cx), y - 1, math.floor(cz), 'anvil' if r > 2.4 else fam.block)
+        w.set(math.floor(cx), y - 1, math.floor(cz), STONE.wall if r > 2.4 else fam.block)
     elif 1.4 <= r < 2:                               # open mouth, dark inside, a clapper on a chain
         w.cylinder(cx, cz, y, y, r, 'air')
         w.fill(math.floor(cx), y + 1, math.floor(cz), math.floor(cx), y + h - 3, math.floor(cz), CHAIN)
-        w.set(math.floor(cx), y, math.floor(cz), 'anvil')
+        w.set(math.floor(cx), y, math.floor(cz), STONE.wall)
     if crown:
         w.set(math.floor(cx), y + h, math.floor(cz), fam.block)
 
@@ -202,17 +205,17 @@ DARK_ID = N + 'cathedral_bricks'
 def hall_floor(w):
     """Calm dark slabs, a big bronze sea-chart rose round the Bell, ember channels under grates."""
     y = Y - 1
+    w.cylinder(BX, BZ, y, y, 12.2, N + 'cathedral_bricks', None)
     w.cylinder(BX, BZ, y, y, 11.2, N + 'crypt_tiles', None)
-    w.cylinder(BX, BZ, y, y, 11.2, BRONZE.block, 1.0)
-    w.cylinder(BX, BZ, y, y, 8.3, PLATE, 1.0)
+    w.cylinder(BX, BZ, y, y, 11.2, BTILES, 1.0)
     w.cylinder(BX, BZ, y, y, 4.6, N + 'cathedral_rosette', None)
-    w.cylinder(BX, BZ, y, y, 4.6, BRONZE.block, 1.0)
+    w.cylinder(BX, BZ, y, y, 4.6, BTILES, 1.0)
 
-    def spoke(X, Y_, Z):
+    def star(X, Y_, Z):                              # eight long points of a compass, dark on dark
         dx, dz = X + .5 - BX, Z + .5 - BZ
-        d = np.hypot(dx, dz)
-        return (d > 4.6) & (d < 7.3) & ((np.abs(dx) < .6) | (np.abs(dz) < .6) | (np.abs(np.abs(dx) - np.abs(dz)) < .6))
-    w.put((-124, y, -8, -108, y, 9), spoke, PLATE)
+        d, a = np.hypot(dx, dz), np.degrees(np.arctan2(dz, dx)) % 45
+        return (d > 4.6) & (d < 10.2) & (np.minimum(a, 45 - a) < (10.4 - d) * 2.6)
+    w.put((-127, y, -11, -104, y, 12), star, N + 'cathedral_stone')
     # molten bronze runs under grates from the furnaces to the ring
     for z0, z1 in ((-18, -12), (12, 18)):
         w.fill(-121, y, z0, -120, y, z1, N + 'bronze_grate')
@@ -455,8 +458,6 @@ def hall_walls(w, rng):
                 v.fill(a, Y + 4, -1, a, 77, -1, PILLAR)
             v.fill(a0, Y + 3, 0, a1, Y + 3, 0, STONE.block)
             v.st(a0, Y + 3 + 1, 0, a1, STONE, 'in')
-    for a in (-122, -120):
-        pass
     for v in (n, s):
         pilaster(v, -136, Y, 78, 2)
         pilaster(v, -122, Y, 78, 2)
@@ -548,6 +549,9 @@ def canteen(w, rng):
     for z in (-6, 0, 6):
         for x in (-134, -131):
             w.set(x, 78, z, N + 'lamp_lens')
+    for z in (-3, 3):
+        w.fill(-136, 78, z, -129, 78, z, beam('x')), w.set(-132, 78, z, N + 'lamp_lens')
+        w.prop(-130, 77, z, 'lantern', hanging='true')
     v = Wall(w, 'w', -137)
     v.fill(-9, y, 0, 9, 80, 0, IVORY)
     v.fill(-9, y, 0, 9, y + 1, 0, WOOD.block), v.fill(-9, y + 2, 0, 9, y + 2, 0, beam('z'))
@@ -669,7 +673,7 @@ def casting_pit(w):
     # the mould that never gets full
     w.cylinder(-132.5, -38.5, Y - 1, Y + 2, 2.6, BRICK, None), w.cylinder(-132.5, -38.5, Y + 1, Y + 1, 2.6, TAR.block, 1.0)
     w.cylinder(-132.5, -38.5, Y + 2, Y + 2, 1.4, 'ochre_froglight')
-    bell(w, -125.5, Y, -34.5, 1.6, 4, clapper=False)
+    bell(w, -125.5, Y, -34.5, 2.3, 6, clapper=False), w.cylinder(-125.5, -34.5, Y + 1, Y + 1, 2.3, TRIM, 1.05)
     w.prop(-127, Y, -32, N + 'barrel', facing='south'), w.prop(-135, Y, -32, N + 'chair_mussels', facing='north')
     w.prop(-134, Y, -32, N + 'crate_cat', facing='south'), w.prop(-130, Y, -32, N + 'rope_coil')
 
@@ -690,14 +694,16 @@ def forgotten_sea(w):
     v.fill(-134, Y, -4, -124, Y + 1, 0, N + 'cathedral_bricks')
     v.fill(-134, Y + 1, 0, -124, Y + 1, 0, STONE.slab)
     v.arch(-134, -124, Y + 2, 73, 4.5, -1, -1, 'barrier')
-    for a in (-131, -127):
-        v.fill(a, Y + 2, -1, a, 77, -1, PATINA.block, 'barrier')
-    v.fill(-134, 73, -1, -124, 73, -1, VTRIM, ['barrier', N + 'verdigris_tiles'])
+    v.fill(-134, Y + 2, -1, -124, Y + 2, -1, WOOD.fence, 'barrier')         # a hand rail, nets drawn aside like curtains
+    v.mask(-134, 72, -2, -124, 78, -2, lambda A, Y_: Y_ > 78.5 - np.abs(A + 129) * 1.35 + noise.white(A, 0, 0, 545) * 1.5, N + 'fishing_net', 'air')
+    v.fill(-134, Y + 1, -4, -124, Y + 1, -4, VTRIM)
     v.fill(-135, Y + 2, -3, -135, 78, -2, sea, 'solid'), v.fill(-123, Y + 2, -3, -123, 78, -2, sea, 'solid')
+    for x in (-134, -129, -124):
+        w.fill(x, 72, 34, x, 72, 34, 'light[level=15]', 'air'), w.fill(x, 72, 39, x, 72, 39, 'light[level=15]', 'air')
     # life
     bell(w, -127.5, Y + 2, 37.5, 2.6, 6, plate=PLATE_OLD, fam=PATINA, clapper=False)
     w.put((-131, Y + 2, 34, -124, Y + 8, 41), lambda X, Y_, Z: noise.fbm(X, Y_, Z, 2.2, 1, 544) > .62, N + 'sea_moss', [N + 'verdigris_plate', N + 'verdigris_tiles'])
-    for x, y, z in ((-134, 76, 36), (-131, 74, 39), (-125, 77, 35), (-124, 73, 40), (-129, 79, 33)):
+    for x, y, z in ((-134, 76, 36), (-131, 74, 39), (-125, 77, 35), (-124, 73, 40), (-129, 79, 33), (-136, 72, 40), (-127, 76, 41), (-133, 78, 41), (-131, 77, 34)):
         w.set(x, y, z, N + 'lamp_medusa')
         for dx, dz, n in ((0, 0, 3), (0, 1, 2), (1, 0, 1)):
             w.fill(x + dx, y - n, z + dz, x + dx, y - 1, z + dz, N + 'fishing_net' if dx or dz else CHAIN, 'air')
@@ -812,18 +818,19 @@ def off(w, path):
     return lambda X, Z: w.path_field(path, X + .5, Z + .5)[0] - 6
 
 
-def terrace(w, path, box, T):
+def terrace(w, path, box, T, keep):
     """Everything beside the walkway becomes a retaining wall with a ledge at T(X, Z), open sky above it. The old plane of
     the wall goes on as invisible barrier, so nobody jumps up there."""
     x0, z0, x1, z1 = box
-    D = off(w, path)
+    D0 = off(w, path)
+    D = lambda X, Z: np.where(keep(X, Z), -9, D0(X, Z))              # rooms behind the yard stay as they are
     w.put((x0, 57, z0, x1, 90, z1), lambda X, Y_, Z: (D(X, Z) > 0) & (Y_ < T(X, Z)), RET)
     F = lambda X, Z: w.path_field(path, X + .5, Z + .5)[1]
     A = lambda X, Z: w.path_field(path, X + .5, Z + .5)[2]
     w.put((x0, 57, z0, x1, 90, z1), lambda X, Y_, Z: (D(X, Z) > 0) & (D(X, Z) <= 1.5) & (Y_ >= F(X, Z) + 1.6) & (Y_ < T(X, Z) - 1) & (T(X, Z) - F(X, Z) > 6.5), BRICK)
     w.put((x0, 57, z0, x1, 90, z1), lambda X, Y_, Z: (D(X, Z) > 0) & (D(X, Z) <= 1.2) & (A(X, Z) % 6 < 1.3) & (Y_ < T(X, Z) - 1), PILLAR)
     w.put((x0, 57, z0, x1, 90, z1), lambda X, Y_, Z: (D(X, Z) > 0) & (D(X, Z) <= 1.5) & (Y_ >= F(X, Z) + 4.5) & (((Y_ == 73) | (Y_ == 78) | (Y_ == 69)) & (T(X, Z) - F(X, Z) > 6.5)) & (Y_ < T(X, Z) - 1), CARVED)
-    w.put((x0, 57, z0, x1, 90, z1), lambda X, Y_, Z: (D(X, Z) > 0) & (D(X, Z) <= 1) & (T(X, Z) - F(X, Z) <= 6.5) & (Y_ == T(X, Z) - 2) & (A(X, Z) % 6 < 1.3), CARVED)
+    w.put((x0, 57, z0, x1, 90, z1), lambda X, Y_, Z: (D(X, Z) > 0) & (D(X, Z) <= 1) & (T(X, Z) - F(X, Z) <= 6.5) & (Y_ == T(X, Z) - 2) & (A(X, Z) % 6 < 1.3), By(lambda x, y, z: (A(x, z) % 12 < 6).astype(int), [CARVED, N + 'lamp_lens']))
     w.put((x0, 57, z0, x1, 90, z1), lambda X, Y_, Z: (D(X, Z) > 0) & (D(X, Z) <= 1) & (A(X, Z) % 6 < 1.3) & ((Y_ == 73) | (Y_ == 78) | (Y_ == 69)) & (Y_ >= F(X, Z) + 3) & (Y_ < T(X, Z) - 1), N + 'lamp_lens')
     w.put((x0, 57, z0, x1, 90, z1), lambda X, Y_, Z: (D(X, Z) > 1) & (Y_ == T(X, Z) - 1), LEDGE)
     w.put((x0, 57, z0, x1, 143, z1), lambda X, Y_, Z: (D(X, Z) > 0) & (Y_ >= T(X, Z)), 'air')
@@ -895,7 +902,7 @@ def diver(w, x, y, z, s):
     w.set(x, y + 4, z + 2 * s, B), w.set(x, y + 5, z + 2 * s, B)
     w.set(x, y + 6, z + 2 * s, TAR.block)
     w.set(x, y + 7, z + 2 * s, beam('y'))
-    w.fill(x, y + 8, z + 2 * s, x, y + 8, z + 3 * s, 'iron_block')
+    w.fill(x, y + 8, z + 2 * s, x, y + 8, z + 3 * s, 'polished_deepslate')
 
 
 def tower(w, path, z0, z1, base, mid, top, roof, win, seed, plaster=None):
@@ -960,7 +967,7 @@ def yard_north(w, rng):
         return np.where((X > -108) & (Z > -43), 82, np.where((X > -113) & (Z < -43), 79, np.where(Z < -37, 76, 73)))
     w.fill(-124, 57, -60, -107, 78, -55, BRICK)
     w.fill(-124, 76, -60, -114, 143, -55, 'air')
-    terrace(w, YN, BOX_N, T)
+    terrace(w, YN, BOX_N, T, lambda X, Z: (X <= -122) & (Z >= -47))
     w.fill(-124, 76, -54, -114, 76, -54, STONE.block), w.fill(-124, 77, -54, -114, 77, -54, STONE.slab)       # low wall to the sea
     for x in (-124, -119, -114):
         w.fill(x, 76, -54, x, 78, -54, PILLAR)
@@ -1084,6 +1091,9 @@ def gate_frame(w, f, zc):
             w.fill(x, f, z, x, f + 6, z, PILLAR), w.set(x, f + 7, z, CARVED), w.set(x, f, z, CARVED), w.set(x, f + 5, z, TRIM)
     for z in (zc - 4, zc - 2, zc, zc + 2, zc + 4):
         w.set(-100, f + 8, z, N + 'bronze_grate')
+    for z in (zc - 7, zc + 7):                       # two tall lamps in the shoulders: home is where these burn
+        w.set(-100, f + 1, z, CARVED), w.fill(-100, f + 2, z, -100, f + 5, z, N + 'lamp_lens'), w.set(-100, f + 6, z, CARVED)
+        w.set(-100, f + 4, z, TRIM)
 
 
 def yard_south(w, rng):
@@ -1093,7 +1103,7 @@ def yard_south(w, rng):
     def T(X, Z):
         return np.where((X > -108) & (Z < 42), 66, np.where((X > -111) & (Z >= 42), 63, np.where(Z < 37, 69, 66)))
     w.fill(-124, 57, 55, -100, 62, 60, BRICK), w.fill(-124, 63, 44, -100, 143, 60, 'air')
-    terrace(w, YS, BOX_S, T)
+    terrace(w, YS, BOX_S, T, lambda X, Z: (X <= -122) & (Z <= 43))
     w.fill(-124, 65, 57, -112, 66, 57, STONE.block), w.fill(-124, 67, 57, -112, 67, 57, STONE.slab)
     tank_front(w)
     kiln(w)
@@ -1224,7 +1234,7 @@ def jambs(w):
                 w.fill(x, 72, s * k, x, 72, s * k, N + 'lamp_lens' if k == 29 else CARVED, 'solid'), w.fill(x, Y, s * k, x, Y, s * k, DARK_ID, 'solid')
         z0, z1 = (-37, -26) if s < 0 else (26, 37)
         w.recolor((-120, 57, z0, -103, 75, z1), {N + 'paving': N + 'cathedral_bricks', N + 'cobbles': N + 'cathedral_bricks', N + 'paving_slab': N + 'cathedral_slab'},
-                  where=lambda X, Y_, Z: noise.fbm(X, 0, Z, 2.5, 2, 550) * .6 + noise.white(X, 0, Z, 551) * .4 > (np.abs(Z) - 25) / 5)
+                  where=lambda X, Y_, Z: noise.fbm(X, 0, Z, 2.5, 2, 550) * .6 + noise.white(X, 0, Z, 551) * .4 > (np.abs(Z) - 25) / 3.2)
 
 
 def street_braces(w):
@@ -1251,6 +1261,25 @@ LEDGE_PROPS = [
 def ledge_props(w):
     for x, y, z, a, b, f in LEDGE_PROPS:
         w.prop(x, y, z, N + a, facing=f)
+
+
+def copings(w):
+    """Tiled caps on the thick outer walls, so that nothing ends in a flat brick top."""
+    for s in (-1, 1):
+        a, b = ('south', 'north') if s < 0 else ('north', 'south')
+        for x0, x1 in ((-140, -124),):
+            w.fill(x0, 88, s * 30, x1, 88, s * 30, f'{TILE.stairs}[facing={a}]'), w.fill(x0, 88, s * 27, x1, 88, s * 27, f'{TILE.stairs}[facing={b}]')
+            w.fill(x0, 88, s * 29, x1, 88, s * 28, TILE.block), w.fill(x0, 89, s * 29, x1, 89, s * 28, TILE.slab)
+            for x in range(x0 + 2, x1, 5):
+                w.fill(x, 89, s * 29, x, 90, s * 28, STONE.block), w.fill(x, 91, s * 29, x, 91, s * 28, STONE.slab)
+        w.fill(-140, 88, s * 26, -137, 88, s * 14, TILE.block, 'air'), w.fill(-139, 89, s * 26, -138, 89, s * 14, TILE.slab, 'air')
+
+
+def soft_light(w):
+    """Invisible light where people gather; the lamps you see are not strong enough for rooms of this size."""
+    for x, y, z, l in ((-132, 74, -6, 15), (-132, 74, 0, 15), (-132, 74, 6, 15), (-113, 71, -31, 12), (-112, 74, -38, 12), (-106, 78, -45, 12), (-113, 67, 31, 12), (-112, 65, 38, 12), (-106, 62, 44, 12),
+                       (-131, 70, -17, 12), (-131, 70, 17, 12), (-115, 72, -14, 11), (-115, 72, 15, 11), (-104, 70, -13, 10), (-104, 70, 13, 10)):
+        w.fill(x, y, z, x, y, z, f'light[level={l}]', 'air')
 
 
 def slung_bell(w):
@@ -1321,6 +1350,7 @@ def build(w, rng):
     street_braces(w)
     slung_bell(w)
     slung_boat(w)
+    copings(w)
     hall_floor(w)
     pillars(w)
     carillon(w)
@@ -1331,6 +1361,7 @@ def build(w, rng):
     east_gable(w)
     canteen(w, rng)
     furnaces(w)
+    soft_light(w)
 
 
 # -- the two characters ----------------------------------------------------------------------------------------------------------------
@@ -1405,6 +1436,33 @@ def edges(q, path, table, seed, density):
                     break
 
 
+def wall_things(q, path, table, seed, step, up):
+    """Things on the retaining walls at head height and above: `step` blocks apart along the road."""
+    full, last, n = q.w.pal.occludes(), {}, 0
+    D = off(q.w, path)
+    solid = lambda x, y, z: bool(full[q.w.a[y - Y0, z - Z0, q._x(x) - X0]])
+    zs = range(28, 49) if path is YS else range(-28, -50, -1)
+    for z in zs:
+        for x in range(-119, -104):
+            d = float(D(np.array([[x]]), np.array([[z]]))[0, 0])
+            if not -1.5 < d <= 0:
+                continue
+            side = x < -111
+            for dx, dz, f in ((-1, 0, 'east'), (1, 0, 'west'), (0, 1 if z > 0 else -1, 'north' if z > 0 else 'south')):
+                y = next((k for k in range(80, 55, -1) if solid(x, k - 1, z)), None)
+                if y is None or not solid(x + dx, y + up, z + dz) or not solid(x + dx, y + up + 1, z + dz):
+                    continue
+                if (side, f) in last and abs(x - last[side, f][0]) + abs(z - last[side, f][1]) < step:
+                    continue
+                if q.w.get(q._x(x), y + up, z) != 'minecraft:air' or q.w.get(q._x(x + dx), y + up, z + dz) == N + 'lamp_lens':
+                    continue
+                q.prop(x, y + up, z, N + table[n % len(table)], facing=f)
+                last[side, f] = (x, z)
+                n += 1
+                break
+    return n
+
+
 def tidy(q):
     """West: everything has its hook. Ropes coiled, boots in a row, lamps polished, flowers watered."""
     q.props((-136, 71, -5, 'rope_coil', 'east'), (-136, 71, 5, 'rope_coil', 'east'))
@@ -1413,7 +1471,12 @@ def tidy(q):
     # yards: coiled ropes along the ledges, a votive ship on every beam
     q.props((-113, 81, -36, 'votive_ship', 'south'), (-113, 75, 35, 'votive_ship', 'north'), (-120, 76, -37, 'rope_coil', 'east'), (-120, 76, -45, 'rope_coil', 'east'), (-111, 79, -51, 'rope_coil', 'south'),
             (-109, 79, -51, 'candle_cluster', 'south'), (-120, 69, 31, 'rope_coil', 'east'), (-119, 69, 34, 'rope_coil', 'east'), (-113, 66, 45, 'rope_coil', 'north'), (-109, 63, 48, 'rope_coil', 'north'))
+    for z in (-20, -14, 14, 20):                     # one life ring to a post, all hung at the same height
+        q.prop(-135, 69, z, N + 'life_ring', facing='east')
+    for z in (-24, -16, 16, 24):
+        q.prop(-136, 70 if abs(z) == 24 else 78, z, N + 'candle_cluster', facing='east')
     edges(q, YN, ['rope_coil', 'sea_grass', 'rope_coil'], 31, .16), edges(q, YS, ['rope_coil', 'sea_grass'], 32, .16)
+    wall_things(q, YN, ['life_ring', 'porthole'], 0, 9, 2), wall_things(q, YS, ['porthole', 'life_ring', 'deck_barometer'], 0, 9, 2)
     # the boat: mast down, sail rolled, flowers on the thwart
     q.props((-111, 72, 40, 'rope_coil', 'east'), (-112, 72, 41, 'sea_grass', 'east'), (-112, 72, 39, 'sea_grass', 'east'), (-109, 72, 40, 'candle_cluster', 'east'))
     # casting house: bottles in line on the sill
@@ -1432,7 +1495,8 @@ def mess(q):
     # roofs: plum patches in teal, teal in plum; walls: rose and teal over ivory
     n = lambda X, Y_, Z: noise.fbm(X, Y_, Z, 5, 2, 560)
     q.recolor((-146, 84, -62, -100, 125, 62), {N + 'roof_teal': N + 'roof_plum'}, where=lambda X, Y_, Z: n(X, Y_, Z) > .60)
-    q.recolor((-146, 57, -62, -100, 100, 62), {N + 'plaster_ivory': N + 'plaster_rose', N + 'plaster_ivory_peeled': N + 'plaster_rose_peeled'}, where=lambda X, Y_, Z: (np.abs(Z) > 28) | ((np.abs(Z) < 12) & (X < -126)))
+    q.recolor((-146, 57, -62, -100, 100, 62), {N + 'plaster_ivory': N + 'plaster_rose', N + 'plaster_ivory_peeled': N + 'plaster_rose_peeled'}, where=lambda X, Y_, Z: (np.abs(Z) > 28) | ((np.abs(Z) < 12) & (X < -126)) | (noise.fbm(X, 0, Z, 8, 1, 565) > .55))
+    q.recolor((-146, 79, -28, -100, 100, 28), {N + 'plaster_ivory': N + 'plaster_teal', N + 'plaster_ivory_peeled': N + 'plaster_teal_peeled'}, where=lambda X, Y_, Z: noise.fbm(X, 0, Z, 8, 1, 565) < .42)
     q.recolor((-146, 76, -62, -100, 110, 62), {N + 'verdigris_plate': N + 'bronze_plate', N + 'verdigris_tiles': N + 'bronze_tiles'}, where=lambda X, Y_, Z: (n(X, Y_, Z) > .62) & (np.abs(Z) > 29))
     # someone painted the yards, a different someone every spring
     q.w.put((q._x(-126), 57, -62, q._x(-100), 90, 62), lambda X, Y_, Z: (np.abs(Z) > 26) & (noise.fbm(X, Y_ * .6, Z, 7, 2, 562) > .50), Mix({N + 'plaster_rose': 4, N + 'plaster_rose_peeled': 2, BRICK: 1}, 2.5, 563), BRICK)
@@ -1443,6 +1507,17 @@ def mess(q):
         if x > -114:
             q.prop(x, 83, -43, N + 'sail_torn', facing='north')
         q.prop(x, 71, 31, N + 'sail_torn', facing='north')
+    for z in (-12, 13):                              # and right through the hall
+        for x in range(-122, -107):
+            q.prop(x, 72, z, N + 'sail_torn', facing='south' if z < 0 else 'north')
+    for z, n in ((-20, 'umbrella'), (-14, 'starfish_wall'), (14, 'life_ring'), (20, 'porthole')):
+        q.prop(-135, 69, z, N + n, facing='east')
+    for z in range(-8, 9):                           # one more under the carillon
+        q.prop(-106, 74, z, N + 'sail_torn', facing='east') if abs(z) > 1 else None
+    # hopscotch on the way to work, a plank floor where the old one fell in
+    for i, (x, z) in enumerate(((-117, 14), (-116, 14), (-115, 13), (-115, 15), (-114, 14), (-113, 13), (-113, 15), (-112, 14))):
+        q.set(x, Y - 1, z, N + 'mosaic_plain')
+    q.put((-134, Y - 1, -26, -124, Y - 1, -20), lambda X, Y_, Z: noise.fbm(X, 0, Z, 4, 2, 566) > .5, N + 'timber_planks', N + 'cathedral_*')
     # awnings over every window that would hold one
     for x in range(-112, -106):
         q.prop(x, 82, -52, N + 'awning', facing='south')
@@ -1456,6 +1531,7 @@ def mess(q):
     # moss and mussels where nobody scrubs
     q.w.put((q._x(-146), 57, -62, q._x(-100), 80, 62), lambda X, Y_, Z: noise.fbm(X, Y_, Z, 3, 3, 561) > .74, N + 'sea_moss', [N + 'cathedral_bricks', N + 'crypt_stone'])
     edges(q, YN, ['kelp_tuft', 'shells_scatter', 'message_bottles', 'umbrella', 'mussel_clump', 'driftwood'], 33, .30)
+    wall_things(q, YN, ['starfish_wall', 'life_ring', 'porthole', 'hymn_board', 'starfish_wall'], 0, 6, 2), wall_things(q, YS, ['starfish_wall', 'porthole', 'starfish_wall', 'life_ring'], 0, 6, 2)
     edges(q, YS, ['kelp_tall', 'tide_puddle', 'mussel_clump', 'sea_stars', 'rope_coil', 'kelp_tuft'], 34, .34)
     # floor: puddles, shells, a lost umbrella, never on the minion tracks
     q.props((-135, 71, -8, 'umbrella', 'east'), (-136, 71, 5, 'message_bottles', 'east'), (-136, 71, -4, 'kelp_tuft', 'east'), (-136, 71, 3, 'sea_stars', 'east'), (-129, 71, 7, 'glass_shards', 'west'),

@@ -18,7 +18,10 @@ unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS
 export LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 SDL_VIDEO_X11_FORCE_EGL=1 ALSOFT_DRIVERS=null XDG_RUNTIME_DIR=$OUT LP_NUM_THREADS=${LP_NUM_THREADS:-3}
 SIZE=${NK_SIZE:-1280x720}; W=${SIZE%x*}; H=${SIZE#*x}
 # at most two games at once on this machine
-exec 9>/tmp/nk/slot1; if ! flock -n 9; then exec 9>/tmp/nk/slot2; if ! flock -n 9; then exec 9>/tmp/nk/slot1; echo "waiting for a free game slot"; flock 9; fi; fi
+TOLD=; while :; do
+  exec 9>/tmp/nk/slot1; flock -n 9 && break; exec 9>/tmp/nk/slot2; flock -n 9 && break
+  [ -z "$TOLD" ] && echo "waiting for a free game slot" && TOLD=1; sleep 2
+done
 rm -f "$OUT/game.log"; START=$(date +%s)
 timeout ${NK_TIMEOUT:-240} /usr/bin/xvfb-run -a -s "-screen 0 ${W}x${H}x24" "$JH/bin/java" -Xmx${NK_MEM:-2200M} -XX:+UseSerialGC -XX:TieredStopAtLevel=${NK_TIER:-4} \
   --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow \

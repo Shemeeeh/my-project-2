@@ -1,0 +1,47 @@
+# things of the map that move players: geysers, slides, altars, shop, snail, tide
+lobby
+cmd sandbox krynia
+joined
+cmd god
+wait 20
+cmd tp -46.5 64 -20
+look 180 5
+wait 20
+shot r00_geyser
+cmd tp -46.5 64.2 -25.5
+wait 14
+shot r01_flying
+wait 40
+self
+shot r02_landed
+cmd tp -37.5 64 15
+look 0 10
+move 1 0
+wait 45
+shot r03_slide
+wait 50
+move 0 0
+self
+shot r04_slide_end
+cmd tp 0 70 -20
+look 180 0
+wait 20
+shot r05_altar
+cmd tp -125 66 0
+look 90 0
+wait 30
+shot r06_base
+cmd sandboxoff
+cmd time 598
+wait 200
+shot r07_event
+units neutral
+score
+cmd time 1078
+wait 200
+shot r08_tide
+cmd tp -20 58 43
+look -90 0
+wait 60
+shot r09_canal_tide
+self

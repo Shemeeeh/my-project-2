@@ -29,8 +29,8 @@ public final class Vision {
 	public static void clear() { VEILS.clear(); }
 
 	public static void apply(FogData f) {
-		long now = System.nanoTime(); float dt = last == 0 ? 0 : Math.min(0.1f, (now - last) / 1e9f); last = now; if (VEILS.isEmpty()) return;
-		VEILS.values().removeIf(v -> { boolean on = now - v.seen < 150_000_000L; v.in = Math.clamp(v.in + (on ? dt * 3 : -dt * 2), 0f, 1f); return !on && v.in <= 0; });
+		long now = System.nanoTime(), hold = Math.max(150_000_000L, 2 * (now - last)); float dt = last == 0 ? 0 : Math.min(0.1f, (now - last) / 1e9f); last = now; if (VEILS.isEmpty()) return;
+		VEILS.values().removeIf(v -> { boolean on = now - v.seen < hold; v.in = Math.clamp(v.in + (on ? dt * 3 : -dt * 2), 0f, 1f); return !on && v.in <= 0; });
 		for (Veil v : VEILS.values()) {
 			float k = v.in * v.in * (3 - 2 * v.in); float end = (float) v.blocks / Math.max(0.02f, k); if (end >= f.environmentalEnd && end >= 200) continue;
 			f.environmentalEnd = Math.min(f.environmentalEnd, end); f.environmentalStart = Math.min(f.environmentalStart, f.environmentalEnd * 0.25f); f.skyEnd = Math.min(f.skyEnd, f.environmentalEnd); f.cloudEnd = Math.min(f.cloudEnd, f.environmentalEnd);

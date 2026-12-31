@@ -43,6 +43,7 @@ DOUGH = Mix({'mushroom_stem': 2, n('~plaster_ivory'): 5, 'white_terracotta': 1.6
 CRUST = Mix({n('~sea_sand'): 5, 'stripped_jungle_wood': 1, n('~plaster_ivory'): 2}, 3, 304)
 CREAM = {'cyan_wool': 'white_wool', 'cherry': 'pale_oak', 'crimson': 'pale_oak', 'waxed_cut_copper': 'smooth_sandstone', 'light_gray_wool': 'white_wool'}     # awning cloth: colour -> its light stripe
 DIAL = 'ochre_froglight'
+PANEL = Mix({n('~plaster_ivory'): 3, n('~plaster_ivory_peeled'): 1}, 3, 306)
 WALLPAPER = Mix({n('~plaster_rose'): 5, n('~plaster_rose_peeled'): 1.5}, 3, 305)
 
 
@@ -78,7 +79,7 @@ class Face:
 
     def __init__(s, w, x, z, out, width):
         s.w, s.x, s.z, s.out, s.W = w, x, z, out, width
-        s.right = CW[OPP[out]]
+        s.right, s.n_out = CW[OPP[out]], out
         s.r, s.n = DIRS[s.right], DIRS[out]
         s.sub = (('@out', out), ('@in', OPP[out]), ('@ax', 'x' if s.r[0] else 'z'), ('@nx', 'z' if s.r[0] else 'x'),
                  ('@l', OPP[s.right]), ('@r', s.right), ('~', 'niskowoda:'))
@@ -159,9 +160,14 @@ class Face:
                 s.set(u + k, yy, f'{kind}[facing=@in,half={half},hinge={hinge}]')
             s.fill(u + k, y, u + k, y + 1, DARK, -1)
 
-    def display(s, u0, u1, y, things, h=2, lamp=True, back='bookshelf'):
+    def display(s, u0, u1, y, things, h=2, lamp=True, back=None):
         """Shop window: a niche behind glass with something left in it. Glass keeps the wall closed."""
-        s.fill(u0, y, u1, y + h - 1, back, -2), s.fill(u0, y, u1, y + h - 1, 'air', -1)
+        s.fill(u0, y, u1, y + h - 1, back or PANEL, -2), s.fill(u0, y, u1, y + h - 1, 'air', -1)
+        for u in range(u0, u1 + 1):                            # the back of the case is a wall of the room behind
+            k = noise.white(s.p(u)[0], y, s.p(u)[1], 311)
+            (x, z), q = s.p(u, -3), ('hymn_board', 'life_ring', 'deck_barometer', 'starfish_wall', 'porthole')[int(k * 5)]
+            s.w.fill(x, y + u % 2, z, x, y + u % 2, z, n(f'~{q}[facing={OPP[s.n_out]}]'), where='air')
+        s.fill(u0, y + h, u1, y + h, '~timber_planks', -2)
         s.fill(u0, y, u1, y + h - 1, 'glass_pane', 0)
         if lamp:
             s.fill(u0, y + h, u1, y + h, LAMP, -1)
@@ -761,7 +767,7 @@ def clock_kiosk(w):
     w.fill(x0, 70, -33, x1, 71, -33, n('~bronze_plate'))
     for x, k in ((x0, 'west'), (x1, 'east')):
         q = Face(w, x, -36 if k == 'west' else -30, k, 7)
-        q.dial(3, 74, 3.4)
+        q.dial(3, 74, 3.4, ring='~bronze_plate')
     w.fill(x0, 78, -33, x1, 78, -33, n('~bronze_plate')), w.fill(x0, 79, -34, x1, 79, -32, n('~bronze_trim'))
 
 
@@ -806,8 +812,10 @@ def shrine(w):
     q.niche(1, 65, '~saint_fish', 3), q.niche(2, 65, '~votive_stand', 3)
     q.set(1, 67, f'{SALT.stairs}[facing=@l,half=top]'), q.set(2, 67, f'{SALT.stairs}[facing=@r,half=top]')
     q.fill(0, 69, 3, 69, '~cathedral_carved'), f['east'].fill(0, 69, 3, 69, '~cathedral_carved')
-    kiosk_roof(w, x0, x1, z0, z1, 70, TEAL)
-    w.fill(-27, 72, -28, -26, 72, -27, n('~bronze_plate')), w.fill(-27, 73, -28, -27, 73, -28, 'lightning_rod')
+    for k in ('west', 'north', 'south'):
+        f[k].awnings(0, f[k].W - 1, 68)
+    for i, (x, z) in enumerate(((-27, -29), (-27, -28), (-26, -27), (-27, -26), (-26, -29), (-26, -26))):       # no roof, only wax: one can land here
+        put(w, x, z, 'candle_cluster', ('west', 'north', 'south')[i % 3], 70)
 
 
 def oven(w):
@@ -935,7 +943,7 @@ def counter(w, x0, z0, x1, z1, base, goods, facing):
 
 
 FISH = ('#....##...', '##.######.', '.######=e#', '.oooooo=oo', '##.oooooo.', '#....oo...')
-LOAF = ('...#####...', '.###o##o##.', '###o##o####', '##o##o##o##', '.=========.')
+LOAF = ('...##o##...', '.#o##o##o#.', '##o##o##o##', '###########', '.=========.')
 
 
 def stall(w, box, front, cloth_, goods, sign, key):
@@ -970,7 +978,7 @@ def stall(w, box, front, cloth_, goods, sign, key):
 
 
 def stalls(w):
-    fish = {'#': n('~roof_teal'), 'o': n('~mosaic_plain'), '=': n('~bronze_trim'), 'e': LAMP}
+    fish = {'#': n('~roof_teal'), 'o': n('~plaster_ivory'), '=': n('~bronze_trim'), 'e': LAMP}
     loaf = {'#': 'stripped_jungle_wood', 'o': n('~plaster_ivory'), '=': CRUST}
     stall(w, (-61, -60, -22, -20), 'east', 'cyan_wool', ('crate_fish', 'lobster_pot', 'crate_fish'), FISH, fish)
     stall(w, (-60, -58, 18, 19), 'north', 'cherry', ('crate_oranges', 'market_stall', 'crate_bells'), LOAF, loaf)
@@ -1032,7 +1040,7 @@ def herring(w, cx):
         i = np.where(q > .12, 0, 1)                            # dark scaled back, pale belly
         i = np.where((z == -9) | ((z == 1) & (q < .6)), 2, i)
         return np.where((z < -9) & (q > -.1), 3, i)
-    w.put((-49, 70, -14, -44, 84, 4), body, By(skin, [n('~roof_teal'), n('~mosaic_plain'), n('~bronze_trim'), n('~bronze_plate')]))
+    w.put((-49, 70, -14, -44, 84, 4), body, By(skin, [n('~roof_teal'), n('~plaster_ivory'), n('~bronze_trim'), n('~bronze_plate')]))
     for x, o in ((-48, -49), (-45, -44)):                       # eyes: a lamp in a dark ring
         w.fill(x, 76, -13, x, 79, -10, n('~tarred_planks'), where='solid'), w.fill(o, 76, -13, o, 79, -10, n('~tarred_planks'), where='solid')
         w.fill(x, 77, -12, x, 78, -11, DIAL), w.fill(o, 77, -12, o, 78, -11, DIAL, where='solid')
@@ -1072,14 +1080,16 @@ def jelly_square(w):
     def tone(x, y, z):
         p, q = x + .5 - mx, z + .5 - mz
         inner = (p / 4.3) ** 2 + ((q + .8) / 4.4) ** 2 <= 1
-        return np.where(q > -.6, 1, np.where(inner, 0, 1))
-    w.put((-80, Y - 1, -12, -62, Y - 1, 6), jelly, By(tone, [n('~mosaic_plain'), n('~mosaic_currents')]))
+        return np.where((q > -.6) | inner, 0, 1)
+    w.put((-80, Y - 1, -12, -62, Y - 1, 6), jelly, By(tone, [n('~dead_coral_mauve'), n('~mosaic_plain')]))
     # greybox posts, now columns of one height with an entablature between neighbours
     posts = [(-63, -7, -63, -7), (-69, -12, -69, -12), (-75, -12, -74, -12), (-80, -7, -79, -7), (-80, 0, -79, 0), (-75, 5, -74, 5), (-68, 5, -68, 5), (-63, 0, -63, 0)]
     tops = [71, 70, 71, 70, 67, 71, 67, 71]
     for (a, b, c, d), t in zip(posts, tops):
         w.fill(a, Y, b, c, t, d, n('~cathedral_pillar')), w.fill(a, Y, b, c, Y, d, PLINTH)
         w.fill(a, Y + 1, b, c, Y + 1, d, n('~cathedral_carved'))
+        if t >= 70:                                             # bronze collar and a capital
+            w.fill(a, 69, b, c, 69, d, n('~bronze_trim')), ring(w, (a, c, b, d), t, SLATE)
         if t < 70:                                              # broken ones carry a reef
             for x in range(a, c + 1):
                 put(w, x, b, 'coral_antler' if x % 2 else 'coral_fan', 'south', t + 1)
@@ -1156,7 +1166,11 @@ def streets(w):
                            ((-44, 74, 17), (-52, 74, 18), 1, 2), ((-54, 74, 18), (-66, 73, 15), 1.5, 3), ((-44, 75, -24), (-50, 74, -32), .5, 1),
                            ((-30, 74, -12), (-26, 74, -12), 0, 1), ((-37, 74, -15), (-37, 73, -10), .5, 1), ((-37, 74, 5), (-37, 73, 4), 0, 0),
                            ((-30, 74, 12), (-25, 75, 12), .5, 1), ((-84, 74, 16), (-81, 73, 16), 0, 0), ((-84, 75, 24), (-68, 75, 23), 2, 3)):
-        garland(w, p0, p1, sag, lamps=k)
+        pts = garland(w, p0, p1, sag, lamps=k)
+        if p0 in ((-44, 74, 17), (-84, 75, 24), (-66, 73, 8)):   # washing, still not dry
+            for i, (x, y, z) in enumerate(pts[1:-1]):
+                if i % 4 in (0, 1) and w.get(x, y - 1, z) == 'minecraft:air':
+                    w.prop(x, y - 1, z, n('~sail_torn'), facing='south')
     # tram depot: lamps under the roof
     for x, z in ((-79, 10), (-74, 8), (-74, 13), (-69, 10)):
         w.fill(x, 70, z, x, 71, z, 'iron_chain', where='air'), w.fill(x, 69, z, x, 69, z, 'lantern[hanging=true]', where='air')
@@ -1185,6 +1199,7 @@ def wall_things(w):
             B[k].lamp(q, 67)
     U, D = faces(w, (-81, -67, -26, -17)), faces(w, (-81, -67, 6, 15))
     U['south'].awn(1, 3, 67, 'crimson'), U['south'].awn(11, 13, 67, 'crimson'), U['north'].awn(1, 3, 67, 'crimson'), U['north'].awn(11, 13, 67, 'crimson')
+    D['east'].window(4, 75, 2, 2, lit=True, sill=None), D['east'].fill(2, 71, 7, 71, '~hull_trim'), D['east'].fill(2, 72, 7, 72, '~plaster_ivory')
     D['south'].awn(1, 3, 67, 'cyan_wool'), D['south'].awn(11, 13, 67, 'cyan_wool'), D['north'].awn(11, 13, 67, 'cyan_wool')
     for q, us in ((U['east'], (1, 8)), (D['east'], (1, 8)), (D['north'], (4,)), (D['south'], (4, 10)), (U['north'], (4, 10)), (U['south'], (4, 10))):
         for a in us:
@@ -1241,11 +1256,11 @@ def floors(w):
         a, b = x * .8 + z * .6, z * .8 - x * .6               # turned, so that no patch edge follows the block grid
         big = noise.fbm(a, 0, b, 13, 2, 142)
         i = np.where(big + .16 * (noise.white(x, 0, z, 143) - .5) > .56, 1, 0)
-        wet = noise.fbm(a, 0, b, 6, 2, 141) + .30 * (noise.white(x, 0, z, 144) - .5) - np.clip(q - 1, 0, 6) * .085
+        wet = noise.fbm(a, 0, b, 6, 2, 141) + .20 * (noise.white(x, 0, z, 144) - .5) - np.clip(q - 1, 0, 6) * .085
         i = np.where(wet > .30, 2, i)                          # cobbles
         i = np.where(wet > .48, 3, i)                          # gravel
         i = np.where(wet > .58, 4, i)                          # wet sand
-        return np.where(wet > .76, 5, i)
+        return np.where(wet > .92, 5, i)
     w.put((x0, Y - 1, z0, x1, Y - 1, z1), None, By(pick, [n('~paving'), n('~paving_large'), n('~cobbles'), n('~glass_gravel'), n('~wet_sand'), n('~shell_sand')]), where=n('~paving'))
 
 

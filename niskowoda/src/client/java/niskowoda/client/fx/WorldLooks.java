@@ -77,10 +77,11 @@ final class WorldLooks {
 		Looks.onFx("dzwoniak.slam", e -> { Fx.ring("bell_wave", e.at(), 0.5f, e.a() * 1.15f, 13, 0xE0FFDC9A); dust(e.at(), 16, 0.24f, STONE); Fx.shake(e.at(), 0.35f); });
 		Looks.onFx("boss.slam", e -> { Fx.shake(e.at(), 0.9f); dust(e.at(), 26, 0.34f, STONE); debris(e.at(), 16, 0.36f, STONE, 0xFF6E6454); Fx.ring("ring_double", e.at(), 0.6f, e.a() * 1.3f, 13, 0xE0FFE8C8); Fx.mark("crack", e.at(), e.a(), Fx.random.nextFloat() * 360, 140, 0xD0181410); });
 		Looks.onFx("boss.spin", e -> { Fx.shake(e.at(), 0.8f); Fx.ring("ring", e.at(), 1, e.a() * 1.1f, 12, 0xE0FFE8C8); dust(e.at(), 34, 0.55f, STONE); for (int i = 0; i < 3; i++) { int k = i; Fx.paint(10, (d, t) -> d.ground(Mat.GLOW, "slash_heavy", e.at().add(0, 0.5 + k * 0.6, 0), e.a() * (0.7f + 0.3f * t), t * 320 + k * 120, Draw.alpha(0xC0FFF0D8, 1 - t))); } });
-		Looks.onFx("boss.throw", e -> { dust(e.at(), 8, 0.2f, STONE); });
+		Looks.onFx("boss.throw", e -> { dust(e.at(), 12, 0.3f, STONE); debris(e.at(), 10, 0.3f, STONE, 0xFF6E6454); });
+		Looks.onFx("boss.roar", e -> { Fx.shake(e.at(), 0.9f); for (int i = 0; i < 3; i++) { int k = i; Fx.later(i * 7, () -> Fx.ring("bell_wave", e.at().add(0, 0.2, 0), 1, e.a() * (1.2f + k * 0.25f), 16, 0xD0FFE8C8)); } dust(e.at(), 30, 0.5f, STONE); });
 		// a rock flying in a high arc from the crab to the marked place
 		Looks.onZone("boss.rock", new ZoneLook() {
-			private Vec3 rock(ZoneView z, float t) { UnitView u = World.unit(z.owner); Vec3 from = u == null ? z.pos.add(0, 12, 0) : u.at(1).add(0, 5, 0); return from.lerp(z.pos, t).add(0, 4 * 7 * t * (1 - t), 0); }
+			private Vec3 rock(ZoneView z, float t) { UnitView u = World.unit(z.owner); if (z.state == null) z.state = u == null ? z.pos.add(0, 12, 0) : u.socket("muzzle"); return ((Vec3) z.state).lerp(z.pos, t).add(0, 4 * 7 * t * (1 - t), 0); }
 			@Override public void draw(ZoneView z, Draw d, float pt) { float t = z.progress(pt); if (z.time(pt) > z.ticks) return; d.ground(Mat.SOFT, "shadow", z.at(pt), z.radius * (0.4f + 0.7f * t), 0, 0x90101418); d.ground(Mat.GLOW, "target", z.at(pt), z.radius, z.time(pt) * 2, 0xE0FFB070); d.mesh("pustelnik_kamien", rock(z, t), z.time(pt) * 9, z.time(pt) * 13, 0, 1); }
 			@Override public void tick(ZoneView z) { if (z.age < z.ticks) Fx.p("dust").frames(4).at(rock(z, z.age / (float) z.ticks)).spread(0.4).size(0.7f, 1.1f).color(0xA0CFC4AE, 0x30A89C86).life(12, 5).spawn(); }
 		});

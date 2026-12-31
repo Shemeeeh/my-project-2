@@ -15,7 +15,7 @@
 		{"bone": "team_cloth_br", "stiffness": 26, "damping": 4.2, "gravity": 0.55, "drag": 1.2, "max": 34, "inertia": 0.8, "dir": [0, -1, 0], "len": 17.0513},
 		{"bone": "team_cloth_br2", "stiffness": 21, "damping": 4.2, "gravity": 0.55, "drag": 1.2, "max": 34, "inertia": 0.8, "dir": [0, -1, 0], "len": 11.3448},
 		{"bone": "team_cloth_br3", "stiffness": 16, "damping": 4.2, "gravity": 0.55, "drag": 1.2, "max": 34, "inertia": 0.8, "dir": [0, -1, 0], "len": 7},
-		{"bone": "clapper", "stiffness": 8, "damping": 0.9, "gravity": 0.8, "drag": 0.2, "max": 14, "inertia": 1, "dir": [0, -1, 0], "len": 51.2924}
+		{"bone": "clapper", "stiffness": 8, "damping": 0.9, "gravity": 0.8, "drag": 0.2, "max": 19, "inertia": 1, "dir": [0, -1, 0], "len": 51.2924}
 	],
 	"sockets": {"muzzle": {"bone": "bell", "pos": [0, 34, -36]}, "heart": {"bone": "heart", "pos": [0, 23, 0]}, "head": {"bone": "bell", "pos": [0, 90, 0]}, "chest": {"bone": "root", "pos": [0, 62, 0]}, "overhead": {"bone": "root", "pos": [0, 152, 0]}, "feet": {"bone": "root", "pos": [0, 0, 0]}},
 	"aim_bones": [],

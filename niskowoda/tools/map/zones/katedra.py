@@ -1,9 +1,13 @@
 """KATEDRA. A cathedral that lost its tower to a hermit crab: open to the sky, arena of the boss, landmark of both lanes.
 
 Stories: the crab walked out through the rose window with the tower on its back, and the hole still has the outline of the
-tower (north gable). Two saints on the breakwater side hold their catch. The votive ship under the south arch finally got its
-water. The flood swept all pews into the north corners. The organ fell apart into two halves that kelp plays on. The clock on
-the south gable stopped at six. The square where the tower stood is the only dry, clean piece of floor.
+tower (north gable). The rose lay on the floor as coloured light for four hundred years; when it broke, the light forgot to
+leave (floor mosaic, whole on the dry square where the tower stood, washed thin around it). One bell stayed behind and hangs
+on a jib in the hole: the north altar. Its big green sister hangs in a frame before the south portal: the south altar. Two
+bishops of the herring fleet on the breakwater side hold a fish hook for a crozier and the catch by its tail. The votive ship
+under the south arch waited three hundred years for water, then got too much at once. The flood swept all pews into the north
+corners. Nobody has paid the organ tuner since. Fishermen dry nets in the aisle windows. The clock on the south gable stopped
+at six. West half: the sea stayed. East half: the parish came back with candles and hymn numbers, all of them wrong.
 
 Everything curved is made with `sculpt`: shapes are evaluated on half blocks and written as blocks, slabs and stairs."""
 import numpy as np
@@ -295,7 +299,6 @@ def west_wall(w):
             body &= ~((X < -23) & (np.abs(d - 2.1 * k) < .55) & (Y > 93.5 - 1.5 * k + 0) & (Y < 96.8 - 2.6 * k) & (Y > 0))
         return body
     sculpt(w, (-24, 79, -10, -23, 100, 8), gable, [SLATE, GREY, SALT], pick=rise_pick(80, 101, 3, 422))
-    w.put((-24, 95, -10, -24, 111, 8), lambda X, Y, Z: False & (Y > 0) | (np.abs(Z + .5 - c) < 0), SALT.block)
     # copings of the steps
     for k in range(6):
         t = 99 - 2.5 * k
@@ -525,13 +528,14 @@ def great_stair(w):
     w.surface(-7, -36, -1, -11, lambda X, Z: prof(Z), edge, base=RYNEK)
     w.surface(-4, -36, -1, -11, lambda X, Z: prof(Z), mid, base=RYNEK)
     for zz in range(-36, -10):                        # side walls: 1.5 above the steps
-        f = float(max(prof(np.array([zz - .5, zz + .5, zz + 1.5]))))      # the higher neighbour counts: nobody hops onto the parapet
+        f = float(prof(np.array([zz + .5]))[0])
         w.fill(-8, RYNEK, zz, -8, int(f), zz, SLATE.block)
         w.set(-8, int(f), zz, N + 'salt_brick')
         w.set(-8, int(f) + 1, zz, N + ('salt_brick' if f % 1 else 'salt_brick_slab'))
-    for zz in range(-14, -36, -4):
-        f = float(max(prof(np.array([zz - .5, zz + .5, zz + 1.5]))))
-        w.set(-8, int(f) + 1, zz, N + 'salt_brick'), w.prop(-8, int(f) + 2, zz, N + 'candle_cluster', facing='east')
+    for zz in range(-12, -36, -1):                              # candles lead up to the altar, wherever the coping is a whole block
+        f = float(prof(np.array([zz + .5]))[0])
+        if f % 1 and zz % 4 in (0, 1):
+            w.prop(-8, int(f) + 2, zz, N + 'candle_cluster', facing='east')
     # vaulted underpass: north-west market <-> north-east market
     w.tunnel(-8, -34, -1, -29, RYNEK, 4, 'x', 'round', 2, band=SLATE.block, where='solid')
     w.fill(-8, RYNEK - 1, -34, -1, RYNEK - 1, -29, N + 'paving')
@@ -602,7 +606,7 @@ def north_front(w):
         w.fill(c - 1, lo, -24, c, lo, -24, N + 'bronze_grate')
     w.fill(-20, 70, -23, -14, 70, -23, N + 'salt_brick_stairs[facing=north,half=top]', where='air')
     # the north altar bell: the only one the tower left behind, on a beam jammed into its own hole
-    sculpt(w, (-9, 94, -30, -1, 97, -17), lambda X, Y, Z: ((np.abs(Y - 95.5) < .5) & (np.abs(X) < 1) & (Z > -26) & (Z < -18.5)) | ((np.abs(Y - 94.5) < .5) & (np.abs(Z + 24) < 1.0) & (np.abs(X) < 4.5)), TIMBER)
+    sculpt(w, (-9, 94, -30, -1, 97, -17), lambda X, Y, Z: ((np.abs(Y - 95.5) < .5) & (np.abs(X) < 1) & (Z > -26) & (Z < -20)) | ((np.abs(Y - 94.5) < .5) & (np.abs(Z + 24) < 1.0) & (np.abs(X) < 4.5)), TIMBER)
     bell(w, 0, 88, -21.0, 3.0, 6, green=2)
     saint(w, -11.0, 72, -27.0)
 

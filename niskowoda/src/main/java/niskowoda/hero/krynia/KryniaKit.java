@@ -265,7 +265,7 @@ public final class KryniaKit extends Kit {
 			cast.column(q, s.at(start + q.along()).y, Rock.wallHeight(q, len), (int) Math.abs(q.along() - len / 2), part[i]);
 		}
 		for (Deployable d : part) if (d != null) d.spawn();
-		m.zone(h, "krynia.mur", mid, (float) len / 2, WALL_TICKS).yaw(s.zone.yaw).data((float) len, 0).onTick(cast::tick).spawn(); m.sound("krynia.basalt", mid, 1.3f, 1);
+		m.zone(h, "krynia.mur", mid, (float) len / 2, WALL_TICKS).yaw(s.zone.yaw).data((float) len, 0).onTick(cast::tick).onEnd(z -> { for (int k : new int[]{1, 30}) h.after(k, () -> cast.debug(k)); }).spawn(); m.sound("krynia.basalt", mid, 1.3f, 1);
 	}
 
 	/** One block of the wall's length with its own health. It has no shape of its own: shots reach it through its blocks. */
@@ -289,6 +289,8 @@ public final class KryniaKit extends Kit {
 	private final class Cast {
 		final List<Pillar> pillars = new ArrayList<>(); final int life; private final Set<Long> taken = new HashSet<>(); private final Set<Unit> hurt = new HashSet<>(); float damage;
 		Cast(int life) { this.life = life; }
+
+		void debug(int k) { int n = 0, own = 0, all = 0; for (Pillar p : pillars) for (int r = 0; r < p.high; r++) { BlockPos q = new BlockPos(p.c.x(), p.y + r, p.c.z()); all++; if (!empty(q)) n++; if (m.blocks.changed(q)) own++; } niskowoda.Niskowoda.LOG.info("[nk-script] DEBUG server {} after the wall: {} of {} still solid, {} still changed, tick {}", k, n, all, own, m.tick); }
 
 		void column(Rock.Column c, double near, int high, int when, Unit part) {
 			Vec3 g = m.ground(new Vec3(c.x() + 0.5, near + 1.3, c.z() + 0.5)); if (Math.abs(g.y - near) > 2.2 || !taken.add(BlockPos.asLong(c.x(), 0, c.z()))) return;

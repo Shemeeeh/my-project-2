@@ -13,7 +13,7 @@ hoop(r, (0, Y0 + 32.2, 0), 4.0, 1.8, 1.6, iron, axis='z')
 ln = [(4.6, Y0 + 33.0), (5.2, Y0 + 28.8), (5.2, Y0 + 24.6), (5.2, Y0 + 20.4)]
 p = an
 for i, (x, y) in enumerate(ln):
-    b = p.bone('chain%d' % (i + 1), (x, y, 0), (0, 0, (8, -4, -6, 10)[i]))
+    b = p.bone('chain%d' % (i + 1), (x, y, 0), (0, 0, (14, -10, -8, 12)[i]))
     chainlinks(b, (x, y + .8, 0), 1, step=4.2, size=3.4, th=1.4, k0=i)
     m.spring(b.name, stiffness=40, damping=5, gravity=.5, max=40, inertia=.6)
     p = b
@@ -30,8 +30,9 @@ STAR = """
 #...#
 """
 star = mat.plain(ramp(['#6f4463', '#97607c', '#ba8392', '#d6aaa9']), level=.55)
-sf = an.box((9.0, Y0 + 13.0, -1.2), (1, 5, 5), star, rot=(24, 0, -25), solid=False)
-sf.art('ew', STAR, {'#': '+0', '.': 'cut'}, at=(0, 0)).hide('ns ends')
+sf = an.box((-.3, Y0 + 9.6, -2.9), (5, 5, 1), star, rot=(0, 0, 14), solid=False)       # on the shank, right where one looks
+sf.art('ns', STAR, {'#': '+0', '.': 'cut'}, at=(0, 0)).hide('ew ends')
+anchor_rust(m, 'anchor', Y0)
 m.socket('chest', 'anchor', (0, 17, 0))
 m.socket('head', 'anchor', (0, 30, 0))
 m.socket('ring', 'ring', (0, Y0 + 36, 0))
@@ -57,7 +58,7 @@ c.rot('anchor', [(0, (0, 0, 0)), (.06, (4, 0, -7), 'out_quart'), (.9, (0, 0, 0),
 c.squash('anchor', [(0, 1.06), (.05, .92, 'out_quart'), (.2, 1.03), (.36, 1), (.9, 1)])
 c.rot('ring', [(0, (0, 0, 16)), (.07, (0, 0, 30), 'out_quad'), (.9, (0, 0, 0), 'out_bounce')])
 c.rot('chain1', [(0, (0, 0, 150)), (.06, (0, 0, 150)), (.34, (0, 0, -14), 'in_quad'), (.5, (0, 0, 16), 'out_quad'), (.68, (0, 0, -5)), (.9, (0, 0, 0))])
-for i, k in ((2, 34), (3, 44), (4, 52)):
+for i, k in ((2, 26), (3, 32), (4, 36)):
     c.rot('chain%d' % i, [(0, (0, 0, 0)), (.2, (0, 0, k), 'out_quad'), (.42, (0, 0, -k * .5)), (.62, (0, 0, k * .3)), (.9, (0, 0, 0))])
 c.rot('weed1', [(0, (150, 0, 0)), (.08, (150, 0, 0)), (.42, (-18, 0, 0), 'in_quad'), (.62, (10, 0, 0)), (.9, (0, 0, 0))])
 c.rot('weed2', [(0, (-130, 0, 0)), (.08, (-120, 0, 0)), (.36, (16, 0, 0), 'in_quad'), (.6, (-8, 0, 0)), (.9, (0, 0, 0))])

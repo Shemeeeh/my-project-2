@@ -267,10 +267,13 @@ def sleeper(w, S):
     w.fill(-4, y, 24, -4, y + 5, 24, N + 'timber_beam'), w.fill(-3, y, 24, -1, y + 4, 24, N + 'timber_planks'), w.fill(-4, y + 6, 24, -1, y + 6, 24, N + 'timber_slab[type=bottom]')
     w.fill(-4, y, 19, -1, y, 23, N + 'timber_planks')
     w.fill(-3, y + 1, 23, -1, y + 2, 23, N + 'plaster_ivory')
-    bell(w, 0, y + 1, 21.6, 3.1, 6, N + 'bronze_plate', N + 'bronze_trim')
+    bell(w, 0, y + 1, 21.6, 3.4, 6, N + 'bronze_plate', N + 'bronze_trim')
+    w.fill(-3, y + 3, 20, -1, y + 5, 22, N + 'bronze_plate'), w.fill(-2, y + 3, 19, -1, y + 5, 19, N + 'bronze_plate'), w.fill(-3, y + 6, 19, -1, y + 6, 22, N + 'bronze_trim')
     w.put((-4, y + 1, 19, -1, y + 2, 23), lambda a, b, c: (b == y + 1) | (np.hypot(a + .5, c + .5 - 21.6) <= 3.1) & (c < 22), quilt, where='!niskowoda:plaster_ivory')
-    w.fill(-2, y + 4, 20, -2, y + 4, 20, N + 'tarred_planks'), w.fill(-2, y + 3, 20, -2, y + 3, 20, N + 'plaster_rose')      # eyes shut, cheeks warm
-    w.cone(0, 21.6, y + 7, 3, 2.1, N + 'roof_plum'), w.curve([(-.5, y + 9.5, 21), (-.5, y + 9.4, 19.8), (-.5, y + 7.6, 19)], N + 'roof_plum', .5), w.fill(-1, y + 7, 18, -1, y + 7, 19, N + 'wave_foam')
+    w.set(-2, y + 4, 19, N + 'tarred_planks'), w.set(-3, y + 4, 20, N + 'tarred_planks'), w.set(-2, y + 5, 18, N + 'bronze_slab[type=bottom]')      # eyes shut under heavy brows
+    w.set(-3, y + 3, 20, N + 'plaster_rose')                    # cheeks warm
+    w.cone(0, 21.6, y + 7, 2, 2.6, N + 'roof_plum'), w.fill(-2, y + 7, 18, -1, y + 7, 19, N + 'roof_plum_slab[type=bottom]'), w.set(-1, y + 6, 18, N + 'plaster_ivory')
+    glow(w, [(-4, y + 4, 17), (-1, y + 4, 17)], 15)
     w.prop(-6, y, 22, N + 'cafe_table', 'north'), w.set(-6, y, 20, candles(4)), w.prop(-6, y, 18, N + 'clock_no_hands', 'north'), w.prop(-5, y, 18, N + 'shells_scatter', 'north')
     w.prop(-6, y, 24, N + 'mannequin', 'north'), w.prop(-7, y + 2, 21, N + 'deck_barometer', 'east')
     w.set(-5, 57, 21, 'lantern[hanging=true]'), w.fill(-5, 58, 21, -5, 60, 21, 'iron_chain[axis=y]', where='air')
@@ -334,7 +337,7 @@ def hall_vault(w):
             if M[iz, ix] in (0, 4) and r < .62:
                 k = int(np.argmax(solid[:, iz, ix]))
                 if k >= 2 and reg[k - 1, iz, ix] == 0:
-                    w.set(ix + x0, SP + k - 1, iz + z0, ROD if r < .22 else 'glow_lichen[up=true]')
+                    w.set(ix + x0, SP + k - 1, iz + z0, ROD if r < .36 else 'glow_lichen[up=true]')
 
 
 def chandelier(w, x0, z0, x1, z1, y, top):
@@ -430,6 +433,7 @@ def hall(w, rng):
     W = Wall(w, x0 - 1, 0, 'west')                          # looking west: right is north, so u = -z
     aquarium(W, 15, 19, Y + 2, 2.6, 2.6, seed=1)
     moray_hole(W, 5, 8, Y + 3)
+    W.fill(3, Y + 1, 0, 9, Y + 1, 0, CARVED, where=WALLS)      # the frieze of bells runs on under the hole
     tomb(W, 12, Y, 1, [(0, 0, 1, 'votive_stand'), (-1, 0, 0, 'c4'), (1, 0, 0, 'c2')], depth=2, back='gold')
     tomb(W, -10, Y, 2, [(0, 0, 1, 'saint_fish'), (-2, 0, 0, 'c3'), (2, 0, 0, 'c4'), (-1, 0, 1, 'giant_clam'), (1, 0, 1, 'crate_bells'), (2, 0, 2, 'candle_cluster')], spring=2.4, rise=2.6, back='gold')
     # -- north wall
@@ -442,6 +446,7 @@ def hall(w, rng):
     S = Wall(w, 0, z1 + 1, 'south')                         # looking south: right is west, u = -x
     tomb(S, 18, Y, 2, [(0, 0, 1, 'bathtub'), (-2, 0, 0, 'c3'), (2, 0, 0, 'c2'), (2, 0, 1, 'anemone'), (-1, 0, 1, 'pot_plant'), (-2, 0, 2, 'candle_cluster')], spring=2.4, rise=2.6, back='ivory')
     moray_hole(S, 10, 13, Y + 3)
+    S.fill(8, Y + 1, 0, 15, Y + 1, 0, CARVED, where=WALLS)
     tomb(S, 6, Y, 1, [(0, 0, 1, 'votive_stand'), (-1, 0, 0, 'c2'), (1, 0, 0, 'c4')], depth=2, back='gold')
     sleeper(w, S)
     # -- wall shafts on the pier lines, with the same capitals
@@ -524,7 +529,7 @@ def corridor(w, rng):
         for W, u, t, k in ((A, c, north[i], 0), (S, -c, south[i], 1)):
             if t == 'sea':
                 W.fill(u - 2, Y, 0, u + 2, Y, 0, BRICK), W.fill(u - 2, Y + 1, 0, u + 2, Y + 1, 0, STONE)
-                h = 1 if i == 0 else 2                              # the first bay keeps clear of the bookcases, the last of the moray hole
+                h = 1 if i == 0 or (i == 5 and k == 0) else 2                              # the first bay keeps clear of the bookcases, the last of the moray hole
                 aquarium(W, u - h, u + h, Y + 2, 1.8, 2.2, 3 if i == 5 else 4, seed=10 + i + 7 * k)
             elif t:
                 tomb(W, u, Y, 1 if i == 0 else 2, [q for q in t if i or abs(q[0]) < 2], back=('rose', 'ivory', 'teal')[(i + k) % 3])
@@ -876,7 +881,7 @@ def decorate(w, rng):
     fill_light(w)
 
 
-def fill_light(w, goal=11):
+def fill_light(w, goal=13):
     """Nobody fights in the dark: unseen light where the lamps we see leave a floor below `goal`. No collision, no faces."""
     boxes = [((-22, 48, -22, 21, 49, 14), 0), ((-62, 48, -1, 61, 49, 4), 0), ((-77, 48, -7, -63, 49, 10), 1), ((-72, 48, 11, -68, 58, 29), 1), ((-26, 48, -45, -22, 58, -21), 1), ((-52, 57, -51, -22, 69, -46), 1)]
     boxes += [((-1 - b[3], b[1], b[2], -1 - b[0], b[4], b[5]), 0) for b, m in boxes if m]

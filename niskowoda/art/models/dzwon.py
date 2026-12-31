@@ -551,6 +551,53 @@ for n, a in NAMES.items():
     banner(m, up, 'team_cloth' if n == 'fl' else 'team_cloth_' + n, 0, 93, -79, 10, 42, segs=3, emblem=EMBLEM_HEART)
     up.box((0, 94, -79), (14, 2.2, 2.2), bronze, **L(up))
 
+# ================================================================ small life on the steps
+ripple = root.bone('ripple', (0, 11.9, 0))
+
+
+def ring_px(t):
+    r = np.hypot(t.lpos[..., 0], t.lpos[..., 2])
+    k = (np.abs(r - 20) < .9) | (np.abs(r - 15) < .5) & (t.noise(3, salt=4) > -.3)
+    t.cut(~k)
+    t.set(k, ramp=SEA, level=.95, lock=True)
+    t.glow = np.where(k, .35, 0.0)
+
+
+ripple.cube((-22, 11.9, -22), (44, .2, 44), mat.plain(SEA, level=.9), only='up', solid=False).paint('up', ring_px)
+for n, sp in (('fl', [(-9, 7.4, -73, 3, 0, 8), (-6, 7.2, -75, 2, 9, 0), (11.6, 3, -60, 3, 0, -80), (11.4, 6, -55, 2, 0, -80), (-7.6, 11, -72, 2, 0, 0)]),
+              ('fr', [(8, 7.4, -74, 3, 6, 0), (11.6, 4, -66, 3, 0, -80), (-11.6, 3, -52, 2, 0, 80), (-11.7, 5, -56, 3, 0, 80)]),
+              ('bl', [(-9, 7.4, -58, 3, 0, 0), (9.4, 7.4, -73, 2, 0, 0), (4, 3.4, -76, 3, -80, 0), (0, 2, -76, 2, -80, 0)]),
+              ('br', [(9, 7.4, -72, 3, 0, 0), (-3, 4, -76, 3, -80, 0), (-6.4, 2.6, -76, 2, -80, 0)])):
+    barnacles(m['arm_' + n], sp)
+
+
+def handbell(b, x, y, z, k=1.0, yaw=0, mt=None):
+    """What people of the town leave here: a hand bell with a wooden grip."""
+    mt = mt or lipm
+    b.box((x, y + .9 * k, z), (5.4 * k, 1.8 * k, 5.4 * k), mt, rot=(0, yaw, 0))
+    b.box((x, y + 3.2 * k, z), (4 * k, 3 * k, 4 * k), mt, rot=(0, yaw, 0))
+    b.box((x, y + 6.4 * k, z), (1.4 * k, 3.8 * k, 1.4 * k), wood_big, rot=(0, yaw, 0))
+
+
+handbell(base, -25, 8, -38, 1.15, 12)
+handbell(base, -18, 8, -40.4, .85, -25, bellm)
+handbell(base, 36, 8, 27, 1.0, 50)
+handbell(base, 30, 8, 33, 1.25, 20, bellm)
+handbell(base, -39, 8, 16, .9, 30)
+crab = root.bone('crab', (25, 8, -39))                                  # a hermit crab that found the best shell of the town
+CR = mat.plain(ramp(['#4c343a', '#7a4d45', '#a36c58', '#c49378', '#dcb99c']), level=.55)
+shell_ = crab.bone('crab_bell', (25, 10, -36))
+for (y, w, h), mt in zip(((1.0, 7.6, 2), (3.4, 6, 3), (5.6, 4, 1.8), (7, 1.6, 1.6)), (lipm, bellm, bellm, brass)):
+    shell_.box((25, 9.2 + y, -36.6 + y * .42), (w, h, w), mt, rot=(24, 0, 0))
+crab.cube((22.6, 9, -42.4), (4.8, 2.6, 4), CR)
+for sx in (-1, 1):
+    crab.cube((25 + sx * 1.3 - .5, 11.4, -42), (1, 2.2, 1), CR)
+    crab.cube((25 + sx * 1.3 - .7, 13.2, -42.4), (1.4, 1.4, 1.4), mat.plain('#241d28', level=.5)).art('north', '#', {'#': '#e9e6df'}, at=(0, 0))
+    crab.box((25 + sx * 4, 9.4, -43.4), (2.6, 2, 3.4), CR, rot=(0, 18 * sx, 0))
+    for i in range(2):
+        crab.box((25 + sx * 3.8, 8.8, -40.4 + i * 1.9), (3.6, 1, 1), CR, rot=(0, 0, -20 * sx))
+gull(m, m['ribu_br'], 0, 99, -77, yaw=80)
+
 # ================================================================ bronze ring, hoist chain
 PY = 117
 ring_ = root.bone('ring', (0, PY, 0))
@@ -647,25 +694,42 @@ heart.cube((-5, 17, -3.5), (10, 4, 7), hm)
 heart.cube((-3, 14.6, -2.5), (6, 4, 5), hm)
 heart.cube((-1.5, 12.6, -1.5), (3, 3, 3), brass)
 heart.box((0, 32, 0), (5, 5, 5), brass)
-m.spring('clapper', stiffness=8, damping=.9, gravity=.8, drag=.2, max=14, inertia=1)
+m.spring('clapper', stiffness=8, damping=.9, gravity=.8, drag=.2, max=19, inertia=1)
 
 # ================================================================ damage layers: cracked waves, and the fallen quarter lies in front of the steps
-REST = {}                                                               # where the two halves of a quarter come to rest: position, rotation
-for k in (1, 2, 3):
-    A0 = rot3((0, YAW[k], 0))
-    s = 1 if k != 2 else -1
-    REST[k] = ((tuple(A0 @ np.array([-7 * s, 12, -65])), (-100, YAW[k] + 8 * s, 0)), (tuple(A0 @ np.array([24 * s, 6, -84])), (78, YAW[k] - 32 * s, 6 * s)))
 MID = {k: (tuple(rot3((0, YAW[k], 0)) @ np.array([0, 38 + BY, -30])), tuple(rot3((0, YAW[k], 0)) @ np.array([0, 72 + BY, -20]))) for k in YAW}
+
+
+def landed(k, nm, x, z, rot, sink=1.2):
+    """Where a half of quarter k comes to rest: (position of its middle, world rotation), its lowest corner `sink` under the ground."""
+    from nk.anim import eulerb
+    A0, low = rot3((0, YAW[k], 0)), 1e9
+    R = A0 @ rot3(rot) @ A0.T                                           # rot is written for the front quarter; the others are turned with their side
+    rot = tuple(eulerb(R[None])[0])
+    mid = np.array(MID[k][nm == 'b'])
+    for (kk, j, t), c in SH.items():
+        if kk == k and (t in LOW) == (nm == 'a') and t not in ('rope', 'top'):
+            for q in np.ndindex(2, 2, 2):
+                w = np.array(c.center()) + rot3(c.rot) @ ((np.array(q) - .5) * np.array(c.size))
+                low = min(low, (R @ (w - mid))[1])
+    p = A0 @ np.array([x, 0, z])
+    return (p[0], -low - sink, p[2]), rot
+
+
+REST = {}
+for k in (1, 2, 3):
+    s = 1 if k != 2 else -1
+    REST[k] = (landed(k, 'a', -9 * s, -72, (-100, 8 * s, 0)), landed(k, 'b', 27 * s, -86, (78, -32 * s, 6 * s)))
 for k, ns in ((1, ('fl', 'br')), (2, ('fr', 'bl')), (3, ('bl', 'fl', 'fr', 'br'))):
     c = root.bone('crack%d' % k, (0, 0, 0))
+    sc = c.bone('scars%d' % k, (0, 0, 0))
     for n in ns:
         F = rot3((0, NAMES[n], 0))
         for i in ((1, 4) if k < 3 else (2,)):
             src = m[('rib_' if i < 3 else 'ribu_') + n].cubes[2 + i if i < 3 else i - 3]
-            c.box(tuple(F @ np.array(src.center())), src.size, crack_salt(cracks=2, holes=1, core=DARK, reach=1, course=7, seedling=k * 5 + i), rot=(src.rot[0], NAMES[n], 0), inflate=.2, drop='up down')
-    sh = c.bone('shard%d' % k, tuple(A0 @ np.array([0, 0, -70])))
+            sc.box(tuple(F @ np.array(src.center())), src.size, crack_salt(cracks=2, holes=1, core=DARK, reach=1, course=7, seedling=k * 5 + i), rot=(src.rot[0], NAMES[n], 0), inflate=.2, drop='up down')
     for (to, ro), mid, parts, nm in zip(REST[k], MID[k], (LOW, ('panel', 'text', 'shoulder')), ('a', 'b')):
-        b = sh.bone('shard%d%s' % (k, nm), to, ro)
+        b = c.bone('shard%d%s' % (k, nm), to, ro)
         for j in ((0, 1, 2) if nm == 'a' else (0, 1)):
             for t in parts:
                 stave(b, YAW[k] + (j - 1) * 30, T[t], off=np.array(to) - np.array(mid), like=SH[k, j, t], solid=False)
@@ -680,6 +744,6 @@ m.socket('chest', 'root', (0, 62, 0))
 m.socket('overhead', 'root', (0, 152, 0))
 m.socket('feet', 'root', (0, 0, 0))
 m.hide('crack1', 'crack2', 'crack3')
-m.floating.update(['bell', 'clapper', 'heart', 'hoist', 'water', 'ring'] + ['q%d_%s' % (k, x) for k in range(1, 5) for x in ('lo', 'hi')] + ['team_cloth', 'team_cloth_fr', 'team_cloth_bl', 'team_cloth_br'])
+m.floating.update(['bell', 'clapper', 'heart', 'hoist', 'water', 'ring', 'ripple', 'gull', 'crab', 'crab_bell'] + ['q%d_%s' % (k, x) for k in range(1, 5) for x in ('lo', 'hi')] + ['team_cloth', 'team_cloth_fr', 'team_cloth_bl', 'team_cloth_br'])
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dzwon_clips.py')).read())
 m.save()

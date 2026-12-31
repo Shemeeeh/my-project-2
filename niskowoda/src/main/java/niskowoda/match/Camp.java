@@ -21,7 +21,7 @@ public final class Camp extends Unit {
 		shapes = floats ? List.of(HitShape.sphere(0, 1.0, 0, 0.65, false), HitShape.sphere(0, 1.05, 0, 0.3, true)) : List.of(HitShape.body(0, 1.9, 0.75), HitShape.sphere(0, 0.45, 0.45, 0.35, true));
 	}
 
-	boolean gone() { return dead && match.tick - deadAt > 24; }
+	boolean gone() { return dead && match.tick - deadAt > 34; }
 
 	@Override public void tick() {
 		prevPos = pos; if (status.stunned()) return;

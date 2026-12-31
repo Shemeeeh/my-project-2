@@ -21,6 +21,7 @@ One command per line, `#` starts a comment. 20 ticks = 1 second.
 |---|---|
 | `lobby`, `joined` | wait until hero select / the match is there. Every script starts with `lobby` |
 | `wait N` | ticks |
+| `built` | waits until the terrain in view is drawn completely; use it after a jump to another place |
 | `shot name` | screenshot |
 | `look yaw pitch`, `face <unit>` | turn the crosshair. yaw -90 = east (towards the enemy base for team A) |
 | `move fwd left`, `move off` | walk, -1..1 |

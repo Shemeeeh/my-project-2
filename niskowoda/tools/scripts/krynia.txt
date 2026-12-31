@@ -1,134 +1,148 @@
-# Krynia: the whole kit in one go. 4 = an enemy, 1 = a friend.
+# Krynia: the whole kit in one go, in slow motion so that a busy machine still shows every tick. 4 = an enemy, 1 = a friend.
 lobby
-pick krynia
-wait 30
-shot k00_lobby
 cmd sandbox krynia kafel
 joined
-wait 50
-cmd levels 6
-cmd tp -20 77 -44
+wait 30
+cmd tp -38 77 -45
 look -90 4
-wait 20
-cam around me 4.2 0.4 25
+wait 60
+cam around me 4 0.3 25
+wait 2
 shot k01_front
 cam around me 5 1 200
+wait 2
 shot k02_back
 cam off
-log == run with buckets
+cmd slow 5
 move 1 0
-wait 12
-shot k03_run
-cam around me 5 0.8 80
-wait 2
+wait 14
+cam around me 4.5 0.6 75
+wait 1
 shot k03_run_side
 cam off
 move off
+cmd tp -38 77 -45
 look -90 4
-cmd tp -20 77 -44
-wait 10
-log == weapon, held: hp of 4 every swing, 32 each and the crust
+wait 6
+log == held fire, level 1: 32 each, water then embers = crust
 cmd bring 4 0 0 9
-wait 8
+wait 6
 face 4
 units hero
-hold p 60
-wait 4
+hold p 34
+wait 3
 shot k04_water_throw
-wait 5
+wait 3
 shot k05_water_fly
+wait 3
 units hero
-wait 7
-shot k06_ember_fly
-wait 6
+wait 4
+shot k06_ember_throw
+wait 3
+shot k07_ember_fly
+wait 4
 units hero
-shot k07_crust
-cam around 4 4.5 0.8 30
-wait 5
-shot k08_crust_near
+shot k08_crust_spawn
+wait 4
+cam around 4 4.2 0.5 30
+wait 2
+shot k09_crust_near
 cam off
-wait 40
+wait 14
 units hero
-self
-log == perfect rhythm: the second and third press at the peak, the crust cracks
+log == perfect rhythm: a press exactly at the peak = 41.6 and a crack for 45
 cmd bring 4 0 0 9
 cmd heal
-wait 90
+wait 65
 face 4
 tap p
 wait 11
 tap p
-wait 2
-shot k09_perfect
+wait 1
 self
-wait 8
+shot k10_perfect
+wait 6
 units hero
+cam around 4 5 0.8 50
+wait 5
 tap p
-wait 7
-shot k10_crack
-wait 2
+wait 6
 shot k11_crack
+wait 2
+shot k12_crack
+wait 3
+shot k13_crack
+cam off
 units hero
 self
 log == pouring over
 tap s
-wait 5
-cam around me 4.5 0.8 20
+wait 4
+cam around me 4.2 0.6 10
 wait 2
-shot k12_pour
+shot k14_pour
 cam off
-wait 14
-self
-shot k13_tipped_hud
 wait 10
+self
+shot k15_tipped_hud
+wait 6
 tap s
-wait 30
+wait 20
 log == water, embers, wall in front of 4
 cmd heal
 cmd ready
-cmd bring 4 0 0 9
-wait 20
-face 4
+cmd bring 4 0 0 8
+wait 4
 look -90 14
-hold 1 14
-wait 8
-shot k14_aim_water
-wait 8
-shot k15_water_pour
+hold 1 8
+wait 6
+shot k16_aim_water
 wait 5
-shot k16_water_run
-units hero
-hold 2 14
-wait 9
-shot k17_aim_embers
+shot k17_water_pour
+wait 4
+shot k18_water_run
 wait 8
-shot k18_ember_pour
-wait 6
-shot k19_embers
-wait 4
-shot k20_hiss
-wait 6
-shot k21_wall_rise
-wait 6
-shot k22_wall
-cam -11 82 -52 40 35
-wait 4
-shot k23_wall_side
 units hero
-wait 20
-shot k24_wall_cold
+shot k19_water
+hold 2 10
+wait 8
+shot k20_aim_embers
+wait 5
+shot k21_ember_pour
+wait 3
+shot k22_ember_pour
+wait 3
+shot k23_embers
+wait 3
+shot k24_hiss
+wait 4
+shot k25_hiss
+wait 3
+shot k26_wall_rise
+wait 3
+shot k27_wall_rise
+wait 4
+shot k28_wall
+cam -40 80 -51 -60 22
+wait 2
+shot k29_wall_side
+units hero
+wait 12
+shot k30_wall_cold
+units deployable
 cam off
-units
 log == shooting the wall
-face 4
-hold p 80
-wait 60
-shot k25_wall_hurt
-wait 30
-release all
-units hero
-wait 60
-shot k26_wall_gone
+look -90 6
+hold p 46
+wait 42
+shot k31_wall_hurt
+units deployable
+cmd slow 20
+wait 130
+cam -40 80 -51 -60 22
+wait 4
+shot k32_wall_gone
+cam off
 log == yoke: enemy 45 and crust, friend 90 armour
 cmd ready
 cmd heal
@@ -138,55 +152,67 @@ cmd bring 1 -1.6 0 1.6
 look -90 8
 wait 4
 units hero
+cam around me 6 1.6 20
+cmd slow 5
 hold 3 3
-wait 5
-shot k27_yoke
-wait 3
-shot k28_yoke
-wait 2
-shot k29_yoke
-cam around me 6 2 20
-wait 3
-shot k30_yoke_after
-wait 16
-shot k31_armour
-units hero
-cam off
-wait 40
-log == ultimate on 4
-cmd ready
-cmd bring 4 0 0 11
-cmd bring 1 0 0 14
-wait 5
-face 4
-units hero
-hold 4 14
-wait 9
-shot k32_aim_ult
-wait 14
-shot k33_ult_warn
-cam around me 6 1 30
-wait 3
-shot k34_ult_pour
-cam off
-wait 12
-shot k35_ult_rise
 wait 4
-shot k36_ult_rise
-wait 5
-shot k37_ult_rise
-wait 8
-shot k38_ult_done
-units hero
-cam -9 88 -58 35 42
+shot k33_yoke
 wait 3
-shot k39_ult_side
-wait 40
+shot k34_yoke
+wait 2
+shot k35_yoke
+wait 3
+shot k36_yoke
+wait 9
+shot k37_armour
 units hero
-shot k40_ult_cold
 cam off
+wait 20
+log == ultimate on 4
+cmd levels 6
+cmd ready
+cmd heal
+cmd slow 20
+cmd bring 4 0 0 11
+cmd bring 1 0 0 15
+wait 80
+look -90 5
+units hero
+cmd slow 5
+hold 4 8
+wait 6
+shot k38_aim_ult
+wait 9
+shot k39_ult_warn
+wait 5
+cam around me 5.5 0.8 30
+wait 1
+shot k40_ult_pour
+cam off
+wait 3
+shot k41_ult_pool
+wait 4
+shot k42_ult_rise
+wait 3
+shot k43_ult_rise
+wait 4
+shot k44_ult_rise
+wait 5
+shot k45_ult_rise
+units hero
+wait 7
+shot k46_ult_done
+cam -34 88 -54 -35 35
+wait 2
+shot k47_ult_side
+wait 14
+units hero
+cmd slow 20
+wait 60
+shot k48_ult_cold
 self
-wait 130
-shot k41_ult_gone
+cam off
+wait 150
+shot k49_ult_gone
 units hero
 fps 3

@@ -47,6 +47,7 @@ public final class DevCommands {
 			case "win" -> m.director.finish(a[1].equals("a") ? Team.A : Team.B);
 			// smash a 0 small|big|gate|bell
 			case "smash" -> { for (Structure s : m.director.structures()) { boolean k = switch (a[3]) { case "small" -> s.type.attacks() && !s.type.big(); case "big" -> s.type.big(); case "gate" -> s.type == Structure.Type.GATE; default -> s.type == Structure.Type.BELL; }; if (k && s.team == (a[1].equals("a") ? Team.A : Team.B) && (s.lane == Integer.parseInt(a[2]) || s.type == Structure.Type.BELL)) { s.status.clear(); s.hp = 1; m.combat.deal(me, s, 50, Dmg.Type.TRUE, "dev", s.center(), false); } } }
+			case "killboss" -> { for (Unit u : new ArrayList<>(m.units())) if (u.isBoss()) m.combat.deal(me, u, 99999, Dmg.Type.TRUE, "dev", u.center(), false); }
 			case "sandboxoff" -> m.director.sandbox = false;
 			default -> niskowoda.Niskowoda.LOG.warn("[nk-script] unknown server command {}", a[0]);
 		}

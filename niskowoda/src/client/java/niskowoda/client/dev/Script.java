@@ -41,7 +41,7 @@ public final class Script {
 		if (lines.isEmpty()) { say("done"); lines.add("quit"); }
 	}
 
-	private static int waited;
+	private static int waited, built;
 	/** False = not finished, try again next tick. */
 	private static boolean run(Minecraft mc, String line) {
 		String[] a = line.split("\\s+"); int n = a.length;
@@ -51,6 +51,8 @@ public final class Script {
 			// two games on one machine: "host 25577" in the first, "title" and "join 127.0.0.1:25577" in the second
 			case "host" -> { var srv = mc.getSingleplayerServer(); boolean ok = srv.publishServer(net.minecraft.server.MinecraftServer.MultiplayerScope.LAN, false, Integer.parseInt(a[1])); srv.setUsesAuthentication(false); say("open to others: " + ok); }
 			case "join" -> { if (World.arena) { say("joined " + a[1]); return true; } if (mc.level == null && start % 200 == 0) net.minecraft.client.gui.screens.ConnectScreen.startConnecting(new TitleScreen(), mc, net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(a[1]), new net.minecraft.client.multiplayer.ServerData("test", a[1], net.minecraft.client.multiplayer.ServerData.Type.LAN), false, null); return timeout(9000, "server"); }
+			// built: wait until the terrain in view is drawn completely
+			case "built" -> { if (++built < 30 || !mc.levelRenderer.hasRenderedAllSections()) { if (built < 2400) return false; say("terrain never got complete"); } else say("terrain complete after " + built + " ticks"); built = 0; }
 			case "wait" -> wait = Integer.parseInt(a[1]);
 			case "shot" -> shot(mc, a[1]);
 			case "cmd" -> { Controls.dev(line.substring(4)); wait = 2; }

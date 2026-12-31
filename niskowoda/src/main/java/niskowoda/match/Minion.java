@@ -96,5 +96,5 @@ public final class Minion extends Unit {
 
 	@Override protected void onDeath(Dmg d) { dead = true; play("death"); after(1, () -> {}); deadAt = match.tick; }
 	private int deadAt;
-	boolean gone() { return dead && match.tick - deadAt > 24; }
+	boolean gone() { return dead && match.tick - deadAt > 34; }
 }

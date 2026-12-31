@@ -10,6 +10,10 @@ BELL = ramp(['#2d2230', '#4c343a', '#70493c', '#976a44', '#bb8f55', '#d9b878', '
 foamm = mat.custom(CRUST, fn=lambda t: t.add(t.noise(3, salt=3) < -.3, -.12), level=.64, edge=1)
 bell_m = mat.brass(BELL, patina=VERDI, patina_share=.14, hammered=.2, shine=.6, level=.55)
 planks = mat.wood(TIMBER, plank=7, knots=.12, detail=.6, nails=IRON, level=.50)
+stile = mat.wood(TIMBER, plank=0, knots=0, detail=.7, level=.52, ao=0, contact=0)          # edges that only show when the gate is open
+beam_f = mat.wood(TIMBER, plank=0, knots=0, detail=.7, level=.52, ao=.15, contact=.2)
+verd_top = mat.brass(VERDI, patina=BELL, patina_share=.10, hammered=.2, shine=.2, level=.55, ao=0, contact=0)
+raw_edge = mat.brass(BELL, patina=VERDI, patina_share=.25, hammered=.2, shine=.3, level=.50, ao=0, contact=0)
 planks_b = mat.wood(TIMBER, plank=7, knots=.16, detail=.6, level=.50)
 
 # ================================================================ posts
@@ -25,7 +29,7 @@ for s, n in ((-1, 'l'), (1, 'r')):
     C(pu, 58, 52, -13, 14, 42, 26, WALL, drop='up down')
     C(pu, 57, 50, -14, 15, 4, 28, CAP)
     C(pu, 56.6, 90, -14.4, 15.4, 3, 29, bronze)
-    C(pu, 56, 93, -15.4, 16, 8, 31, verd_calm)
+    C(pu, 56, 93, -15.4, 16, 8, 31, verd_calm, faces={'up': verd_top})
     C(p, 54.6, 8, -4, 4, 10, 8, bell_m)                                  # pintles the leaves turn on
     C(pu, 54.6, 84, -4, 4, 10, 8, bell_m)
 
@@ -56,7 +60,7 @@ for s, n in ((-1, 'l'), (1, 'r')):
 # ================================================================ lintel and crest
 head = root.bone('header', (0, 101, 0))
 for s in (-1, 1):
-    head.cube((-72 if s < 0 else 0, 101, -12), (72, 11, 24), wood_big)
+    head.cube((-72 if s < 0 else 0, 101, -12), (72, 11, 24), wood_big, faces={'north': beam_f})
 for x in (-60, -34, 34, 60):
     head.cube((x - 3, 100.4, -12.8), (6, 12.2, 25.6), iron)
 crest = head.bone('crest', (0, 112, -12))
@@ -115,10 +119,22 @@ def hook(b, x, y, k, s, z=-11.6, d=7):
         c, d = g, d - .8
 
 
+def shells(t):
+    """Scallop shells cut into the stone in staggered rows, like roof slates."""
+    for x0 in range(0, t.w + 8, 8):
+        for j, y0 in enumerate(range(0, t.h + 5, 5)):
+            u, v = t.u - x0 + (j % 2) * 4 + 3.5, t.v - y0
+            q = np.hypot(u, v * 1.15)
+            k = (v >= 0) & (v < 5)
+            t.add(k & (q >= 3.4) & (q < 4.6) & (np.abs(u) < 4), -.20)
+            t.add(k & (q < 3.4) & (v == 0), .12)
+            t.add(k & (q < 3.2) & (np.abs(np.abs(u) - v * .45) < .5) & (v > 0), -.09)
+
+
 for s in (-1, 1):
-    crest.cube((12 if s > 0 else -34, 112, -16), (22, 13, 9), STONE)
-    crest.cube((33 if s > 0 else -54, 112, -15.4), (21, 8, 8), STONE)
-    crest.cube((53 if s > 0 else -72, 112, -14.8), (19, 4.4, 7), STONE)
+    crest.cube((12 if s > 0 else -34, 112, -16), (22, 13, 9), STONE).paint('ns', shells)
+    crest.cube((33 if s > 0 else -54, 112, -15.4), (21, 8, 8), STONE).paint('ns', shells)
+    crest.cube((53 if s > 0 else -72, 112, -14.8), (19, 4.4, 7), STONE).paint('ns', shells)
     hook(crest, 24, 122, 1.15, s)
     hook(crest, 45, 118, .9, s)
     hook(crest, 63, 114.6, .75, s)
@@ -144,6 +160,23 @@ crest.cube((-8, 113, -20), (16, 16, 2), verd_calm).art('north', """
 .......##.......
 ................
 """, {'#': (BELL, 6), 'o': (BELL, 4)}, at='center')
+
+crest.cube((-7, 114, -8.4), (14, 14, 1.4), verd_calm, drop='north').art('south', '''
+..............
+...########...
+..#........#..
+.#...oooo...#.
+.#..ooo.....#.
+.#.ooo...o..#.
+.#.ooo......#.
+.#.ooo......#.
+.#.ooo.....o#.
+.#..ooo...oo#.
+.#...oooooo.#.
+..#...ooo..#..
+...########...
+..............
+''', {'#': (BELL, 6), 'o': (BELL, 5)}, at='center')
 
 # ================================================================ the leaves
 LIT = '#bfeedd'
@@ -317,13 +350,14 @@ def cog(b, x, y, z, r, mt=bronze):
 
 for s, n in ((-1, 'l'), (1, 'r')):
     lf = root.bone('leaf_' + n, (56 * s, 0, 0))
+    IN = 'west' if s > 0 else 'east'                                      # the edge where the leaves meet
     X = lambda x0, w: x0 if s > 0 else -x0 - w                            # mirrored left edge, x counted from the middle
     B = lambda x0, y, z, w, h, d, mt, **k: lf.cube((X(x0, w), y, z), (w, h, d), mt, **k)
     B(.1, 4, -3, 55, 66, 6, planks, faces={'south': planks_b})
     B(50, 1, -4.4, 6, 98, 8.8, wood_big)                                 # hinge stile, meeting stile, rails
-    B(.04, 1, -4, 5, 99, 8, wood_big)
-    B(.08, .6, -4.8, 55.6, 7, 9.4, wood_big)
-    B(.06, 68, -3.6, 55, 5, 7.6, wood_big)
+    B(.04, 1, -4, 5, 99, 8, wood_big, faces={IN: stile})
+    B(.08, .6, -4.8, 55.6, 7, 9.4, wood_big, faces={IN: stile})
+    B(.06, 68, -3.6, 55, 5, 7.6, wood_big, faces={IN: stile})
     lf.limb((X(3, 0), 98, 0), (X(53, 0), 91, 0), (5, 7), wood_big, grow=1)
     for y in (12, 68.6):                                                 # strap hinges, forged like waves on the back
         B(28, y, -5, 28, 4.4, 10, iron)
@@ -332,11 +366,12 @@ for s, n in ((-1, 'l'), (1, 'r')):
     # the moon, one half each
     mo = lf.bone('moon_' + n, (0, 66, -5))
     M_ = lambda x0, y, w, h, z, d, mt, **k: mo.cube((X(x0, w), y, z), (w, h, d), mt, **k)
-    f0 = M_(.02, 49, 13, 34, -10, 14.6, MOON, faces={'south': MOON_B})
+    f0 = M_(.02, 49, 13, 34, -10, 14.6, MOON, faces={'south': MOON_B, IN: raw_edge})
+    f0.paint(IN, lambda t: t.set((t.v % 6 == 3) & ((t.u == 2) | (t.u == t.w - 3)), level=.95)).paint(IN, lambda t: t.set((t.v % 6 == 4) & ((t.u == 2) | (t.u == t.w - 3)), level=.15))
     f1 = M_(13, 53, 4, 26, -9.6, 13.6, MOON, faces={'south': MOON_B})
     f0.art('north', FACE_, PAL_FACE, at=(0, 0), flip=s > 0)
     f1.art('north', "\n".join(['....'] * 11 + ['.oo.', 'oOOo', '.oo.']) if s > 0 else "\n".join(['....'] * 3 + ['o...', '.o..']), PAL_FACE, at=(0, 0))
-    M_(.03, 46.6, 11, 38.8, -8, 11, bell_m)
+    M_(.03, 46.6, 11, 38.8, -8, 11, bell_m, faces={IN: raw_edge})
     M_(10, 50, 9.6, 32, -8, 11, bell_m)
     ex, ey = 6.5, 66.5
     mo.cube((X(ex - 4.5, 9), ey - 3.5, -10.3), (9, 7, .5), MOON, only='north', solid=False).art('north', EYE, PAL_EYE, at=(0, 0), flip=s > 0)
@@ -411,27 +446,47 @@ banner(m, m['postu_l'], 'team_cloth_bl', -65, 92, 16.4, 12, 45, segs=3)
 banner(m, m['postu_r'], 'team_cloth_br', 65, 92, 16.4, 12, 45, segs=3)
 
 # ================================================================ damage layers. One per leaf, the third on posts and lintel
+DARKM = mat.plain(DARK, level=.2, edge=0, contact=0, ao=0, grad=0)
+SCARS = ([(9, 34, 9, 30), (9, 30, 7, 28), (7, 28, 9, 24), (7, 28, 3, 27)], [(7, 0, 8, 3), (8, 3, 6, 5), (6, 5, 7, 8), (8, 3, 12, 6)])
+
+
+def scar(lines, s):
+    """A few hand-placed cracks: dark cut, a lit lip under it. x counts from the middle of the moon."""
+    def fn(t):
+        x, y = np.abs(t.lpos[..., 0]), 83 - t.lpos[..., 1]
+        k = np.zeros(x.shape, bool)
+        for x0, y0, x1, y1 in lines:
+            for q in np.linspace(0, 1, 24):
+                k |= (np.floor(x) == np.floor(x0 + (x1 - x0) * q)) & (np.floor(y) == np.floor(y0 + (y1 - y0) * q))
+        lip = np.roll(k, 1, 0) & ~k
+        t.cut(~(k | lip))
+        t.set(lip, ramp=MOONR, level=.98, lock=True)
+    return fn
+
+
 for k, (lf, s) in enumerate(((L_, -1), (R_, 1))):
     c = lf.bone('crack%d' % (k + 1), (56 * s, 0, 0))
     X = lambda x0, w: x0 if s > 0 else -x0 - w
     kw = dict(rim=TIMBER_PALE)
     c.cube((X(5, 45), 7, -3), (45, 61, 6), Crack(DARK, cracks=4, holes=0, reach=1, wide=1.5, seedling=4 * k, faces=('north', 'south'), **kw), inflate=.25, drop='up down ew')
-    c.cube((X(.02, 13), 49, -10), (13, 34, 14.6), Crack(DARK, cracks=2 + k, holes=0, reach=1.0, wide=1.0, seedling=11 + k, faces=('north', 'south')), inflate=.22, drop='up down ew', solid=False)
+    c.cube((X(.02, 13), 49, -10), (13, 34, 14.6), DARKM, inflate=.22, drop='up down ew south', solid=False).paint('north', scar(SCARS[k], s))
     # planks sprung from the back, a new board nailed over the worst place, a splinter in front
     for x, y, L_n, rz, rx in ((14, 44, 26, 8, -9), (33, 40, 30, -6, -12)) if k == 0 else ((20, 42, 28, -9, -10),):
         c.limb((X(x, 0), y, 4), (X(x + rz * .5, 0), y - L_n, 8), (6, 1.6), wood)
     c.box((X(30, 0), 42 if k else 22, 6), (40, 6, 1.8), wood_pale, rot=(0, 0, 14 if k else -11))
     c.box((X(24, 0), 88, -3), (15, 4, 1.6), wood_pale, rot=(0, 0, 32 * s))
     c.limb((X(52, 0), 30, -9.8), (X(38, 0), 15, -10.6), (4, 1.4), wood_pale)
-k3 = root.bone('crack3', (0, 101, 0))
+k3 = root.bone('crack3', (0, 0, 0))
+ks = k3.bone('scars', (0, 101, 0))
+kp = k3.bone('prop', (54.5, 52, -19))              
 for s in (-1, 1):
-    k3.cube((58 if s > 0 else -72, 16, -13), (14, 38, 26), crack_salt(cracks=2, holes=2, reach=1, seedling=6), inflate=.2, drop='up down')
-    k3.cube((58 if s > 0 else -72, 52, -13), (14, 38, 26), crack_salt(cracks=2, holes=1, reach=1, seedling=8), inflate=.2, drop='up down')
-    k3.cube((12 if s > 0 else -34, 112, -16), (22, 13, 9), crack_salt(cracks=2, holes=1, reach=1, seedling=3), inflate=.2, drop='up down')
-k3.cube((-72, 101, -12), (144, 11, 24), split(lo=.2, hi=.8, wide=2), inflate=.2, drop='up down ew')
-k3.limb((50, 101, -14), (44, 2, -22), (4.6, 4.6), wood_pale, grow=0)                  # a prop somebody has put under the lintel
-k3.box((44, 2, -22), (12, 3, 9), wood_big, rot=(0, 12, 0))
-k3.box((48.6, 78, -15.6), (7, 5, 7), rope, rot=(-5, 0, 3))
+    ks.cube((58 if s > 0 else -72, 16, -13), (14, 38, 26), crack_salt(cracks=2, holes=2, reach=1, seedling=6), inflate=.2, drop='up down')
+    ks.cube((58 if s > 0 else -72, 52, -13), (14, 38, 26), crack_salt(cracks=2, holes=1, reach=1, seedling=8), inflate=.2, drop='up down')
+    ks.cube((12 if s > 0 else -34, 112, -16), (22, 13, 9), crack_salt(cracks=2, holes=1, reach=1, seedling=3), inflate=.2, drop='up down')
+ks.cube((-72, 101, -12), (144, 11, 24), split(lo=.2, hi=.8, wide=2), inflate=.2, drop='up down ew')
+kp.limb((53, 101, -14.6), (56, 2, -24), (4.6, 4.6), wood_pale, grow=0)
+kp.box((56, 1.6, -24), (12, 3, 9), wood_big, rot=(0, 12, 0))
+kp.box((53.7, 78, -16.8), (7, 5, 7), rope, rot=(-5, 0, -2))
 rubble(k3, [(-60, 3.4, -20, 9, 7, 8, 14, 30, 10, STONE), (-50, 2.6, -24, 6, 5, 6, 8, 60, 20, STONE_LOW), (62, 3, 20, 9, 6, 8, 10, 20, 12, STONE), (-54, 3, 19, 8, 6, 7, 6, 44, 14, CAP)])
 rb = root.bone('rubble', (0, 0, 0))
 pile(rb, 3, 46, 10, 10, [rubble_m, rubble_low, rubble_wood], size=(8, 15))

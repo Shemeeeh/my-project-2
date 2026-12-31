@@ -429,7 +429,7 @@ noprop(c)
 # ================================================================ popcorn: hold the lid down, then lift it like a hat
 PRESS = J(hand('l', (-9.2, 39.6, -6.6), (6, -86, 0), elbow=(-22, 32.4, -6.4)), hand('r', (24.5, 13, -8.5), (-3, 0, 1)))
 c = m.clip('charge', 2.4, loop=True)
-heat = lambda t: np.interp(t, [0, 1.2, 2.2, 2.4], [.12, 1.0, 1.0, .12])
+heat = lambda t: np.full_like(np.asarray(t, float), .4)               # a low simmer; KafelClient.pose adds the boiling with the share of popcorn in the pot
 c.key(0, PRESS).key(0, face(look=(0, 12), lid=(.3, .36), under=.3, brow=.2, sad=-6)).key(1.2, face(look=(0, 14), lid=(.42, .5), under=.6, brow=-.7, sad=-16)).key(2.2, face(look=(0, 14), lid=(.42, .5), under=.6, brow=-.7, sad=-16))
 q = lambda f: round(f * 2.4) / 2.4 * 2 * np.pi
 c.add('torso', lambda t: np.stack([.9 * heat(t) * np.sin(q(9.6) * t) - 1.5 * heat(t), 1.2 * heat(t) * np.sin(q(7.1) * t), 2.1 * heat(t) * np.sin(q(12.1) * t)], -1))

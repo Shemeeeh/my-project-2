@@ -49,7 +49,11 @@ public final class KafelClient extends HeroClient {
 		float full = u.aux[1];
 		for (int i = 0; i < 4; i++) { float k = full * (i == 0 ? 1.6f : 0.7f), w = t * (46 + i * 9) + i * 1.7f; p.addPos("lid" + (i + 1), 0, k * Math.abs(Mth.sin(w)), 0); p.addRot("lid" + (i + 1), k * 7 * Mth.sin(w * 1.3f), 0, k * 6 * Mth.cos(w)); }
 		p.addPos("lid1", 0, s.lid * 5, s.lid * 3); p.addRot("lid1", s.lid * 65, 0, 0);
-		p.addPos("crown", 0, full * 0.25f * Mth.sin(t * 60), 0);
+		// the whole stove shakes harder and harder, the door chatters, the cooktop jumps on every pop
+		float boil = full * (float) Math.sqrt(full);
+		p.addRot("torso", boil * 0.9f * Mth.sin(t * 61), boil * 1.4f * Mth.sin(t * 45), boil * 2.1f * Mth.sin(t * 76)); p.addPos("torso", boil * 0.35f * Mth.sin(t * 76 + 1), 0, 0);
+		p.addPos("crown", 0, boil * 1.7f * Mth.square(Mth.sin(t * 38)), 0); p.addRot("crown", boil * 1.3f * Mth.sin(t * 65), 0, boil * 2.4f * Mth.sin(t * 76 - 0.9f));
+		p.addRot("door", -boil * 11 * Math.abs(Mth.sin(t * 47)), 0, 0); p.addRot("chim2", 0, 0, boil * 4 * Mth.sin(t * 71));
 	}
 
 	@Override public void tick(UnitView u) {

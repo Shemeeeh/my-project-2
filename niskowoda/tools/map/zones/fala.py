@@ -22,11 +22,12 @@ AX, BZ, RC, CZ = 147.0, 76.0, 26.0, -2.5        # ring: half sizes, corner radiu
 ARC = RC * np.pi / 2
 S_NW, S_W0, S_W1, S_SW, S_END = 121.0, 121 + ARC, 221 + ARC, 221 + 2 * ARC, 342 + 2 * ARC
 
-#        s   crest  back  curl         north: middle, bay, shoulder, corner; west: low saddle in front of the sun; south-west, south
-KEYS = [(0, 119, 5, .70), (16, 122, 5, .85), (32, 116, 8, .60), (44, 104, 18, .20), (56, 97, 25, .05), (72, 98, 25, .10), (83, 110, 16, .60),
-        (94, 121, 8, 1.0), (108, 128, 6, .95), (122, 131, 5, .65), (138, 127, 4, .30), (152, 110, 2, .10), (162, 97, 0, 0), (182, 94, 0, 0),
-        (206, 92, 0, 0), (230, 95, 0, .05), (248, 104, 0, .45), (264, 114, 0, .85), (282, 119, 0, 1.0), (300, 110, 0, .60), (318, 102, 0, .25),
-        (338, 111, 0, .70), (354, 123, 0, 1.0), (372, 121, 0, 1.0), (390, 111, 0, .55), (408, 105, 1, .30), (424, 109, 3, .50)]
+#        s   crest  back  curl     Long level crests that break off steeply at both ends, never a peak: a peak reads as a mountain.
+#        north: middle, bay, shoulder, corner; west: low saddle in front of the sun; south-west; south
+KEYS = [(0, 121, 5, .80), (18, 122, 5, .85), (34, 119, 8, .70), (43, 108, 17, .25), (54, 97, 25, .05), (70, 97, 25, .08), (79, 108, 18, .50),
+        (87, 124, 10, .90), (98, 128, 7, 1.0), (122, 131, 5, .80), (138, 129, 4, .40), (150, 114, 2, .10), (162, 97, 0, 0), (182, 94, 0, 0),
+        (206, 92, 0, 0), (230, 94, 0, .05), (246, 104, 0, .40), (256, 115, 0, .85), (270, 118, 0, 1.0), (288, 118, 0, .95), (300, 110, 0, .50),
+        (312, 103, 0, .25), (326, 104, 0, .30), (336, 114, 0, .75), (346, 122, 0, 1.0), (374, 123, 0, 1.0), (386, 118, 0, .80), (398, 108, 0, .40), (424, 107, 3, .40)]
 
 
 def smooth(t):
@@ -71,14 +72,14 @@ _t = np.arange(0, 425.0)
 _k = np.array(KEYS, float)
 
 
-def _track(c, sig=5.0):
+def _track(c, sig=4.0):
     v = np.interp(np.arange(-40, 465.0), np.concatenate([-_k[:0:-1, 0], _k[:, 0], 848 - _k[-2::-1, 0]]), np.concatenate([_k[:0:-1, c], _k[:, c], _k[-2::-1, c]]))
     g = np.exp(-(np.arange(-20, 21) / sig) ** 2 / 2)
     return np.convolve(v, g / g.sum(), 'same')[40:465]
 
 
 CREST, BACK, CURL = _track(1), _track(2), _track(3)
-CREST = CREST + 4.0 * (noise.fbm(_t, 0, 0, 17, 2, 901) - .5)
+CREST = CREST + 2.6 * (noise.fbm(_t, 0, 0, 24, 2, 901) - .5)
 FOOT = 36.0
 
 
@@ -133,7 +134,7 @@ class Wave:
         front = self.flat(push)
         # back of the wave: long swell down to the sea that waits behind it
         sea = np.minimum(H - 3, 91 + 3.5 * np.sin((s * .35 + q) / 3.4 + 4 * noise.fbm(X, 0, Z, 40, 2, 907)) * smooth(q / 10) + 5 * (noise.fbm(X, 5, Z, 26, 2, 908) - .5))
-        crown = 3.0 * np.clip(noise.fbm(s, 7, q * .4, 5, 2, 909) - .42, 0, 1) * (1 + 1.5 * K)
+        crown = 1.4 * np.clip(noise.fbm(s, 7, q * .4, 5, 2, 909) - .42, 0, 1) * (1 + 1.5 * K)
         self.back = back = np.where(q > QC, H - (H - sea) * smooth((q - QC) / (18 + 8 * K)), H) + crown * np.exp(-((q - QC) / 4) ** 2)
         body = (q + front > 0) & (Y + .5 <= back) & (q > QC - 9 - 5 * K)
         body |= (q + front > 0) & (Y + .5 <= H - 7 - 5 * K)
@@ -157,6 +158,8 @@ class Wave:
         # face: indigo foot, light crest, and streaks that follow the water
         t = np.interp(h, [0, .12, .30, .50, .72, .90, 1.0], [0, .5, 1.3, 2.3, 3.3, 4.2, 4.9])
         t = t + np.where(flow > .56, .4 + 1.3 * smooth((flow - .56) / .12), -1.0 * smooth((.44 - flow) / .12)) * smooth((h - .04) / .15)
+        calm = fK * smooth((h - .42) / .2) * smooth((1.02 - h) / .1)              # under the lip the light comes from above: even, pale, quiet
+        t = np.minimum(t + (3.5 + .8 * (flow - .5) - t) * calm, 4.9 - calm)
         t = t + 1.1 * smooth((S - 140) / 25) * smooth((325 - S) / 30) * smooth((h - .08) / .2)     # far from the lanes the haze eats dark water
         # foam drawn out of the crest: long fingers that grow thin on the way down, a lace edge around them
         pen = np.abs(flow - .60)
@@ -170,7 +173,8 @@ class Wave:
         t, fl = self.flat(t), self.flat(flow)
         # the falling lip: glass above and below, foam where it breaks
         fringe = 1.0 + (3.0 * F + 4 * noise.fbm(s, 11, 0, 6, 2, 918)) * (0.3 + .7 * K) * np.where(Y + 2.5 > self.top, 1, .55)
-        o = 3.7 + 1.5 * (fl - .5) + .8 * u
+        stripe = noise.fbm(s + .25 * q, q * .08, 0, 5.0, 2, 922)
+        o = 3.5 + .9 * u + np.where(stripe > .58, .9, np.where(stripe < .42, -1.0, 0)) * (Y + 2.5 > self.top)
         o = np.where(edge < fringe, 6.5, np.where(edge < fringe + 1.8, 5.4, o))
         t = np.where(self.lip, np.where(Y + 2.5 > self.top, o, np.maximum(np.minimum(t, 4.4), o)), t)
         # the sea behind: calm dark water, foam on the swell
@@ -179,8 +183,8 @@ class Wave:
         b = np.where(r > .95, 6.5, np.where(r > .90, 5.4, b))
         t = np.where((q > QC) & (Y + 4 > self.back), b, t)
         # a crown of foam along the crest line, thick here and thin there
-        crest = 1.0 + 7.0 * np.clip(noise.fbm(s, 21, 0, 9, 2, 919) - .30, 0, 1) * (0.5 + .5 * K) - np.abs(q - QC + 1)
-        c = np.where(crest > 0, 6.5, np.where(crest > -1.6, 5.4, 0))
+        crest = .6 + 3.6 * np.clip(noise.fbm(s, 21, 0, 9, 2, 919) - .30, 0, 1) * (0.5 + .5 * K) - np.abs(q - QC + 1)
+        c = np.where(crest > 0, 6.5, np.where(crest > -1.0, 5.4, 0))
         return np.where(Y + 3 > self.top, np.maximum(t, c), t)
 
     def _eye(self):
@@ -203,7 +207,7 @@ class Wave:
         t = np.interp(a, [-20, 30, 90, 150, 215], [4.4, 4.0, 3.2, 2.2, 1.4])
         t = t + np.where(band > .56, 1.2, np.where(band < .42, -.9, 0))
         rim = R1 - ro
-        t = np.where(rim < 1.8 + 3 * noise.fbm(X, a / 9.0, 0, 5, 2, 945), np.where(noise.fbm(X, a / 6.0, 0, 4, 2, 946) > .42, 6.5, 5.4), t)
+        t = np.where(rim < 2.6 + 3.5 * noise.fbm(X, a / 9.0, 0, 5, 2, 945), np.where(noise.fbm(X, a / 6.0, 0, 4, 2, 946) > .42, 6.5, 5.4), t)
         lead = (a - 3 * comb)
         t = np.where((a < 60) & (a > -60) & (lead < 22), np.where(lead < 14, 6.5, 5.4), t)
         t = np.where((np.abs(band - .6) < .03) & (a > 10), 5.6, t)
@@ -215,6 +219,10 @@ class Wave:
 # behind shows raw on every ledge: keep it in the colour of water
 SKIN = [(N + 'wave_abyss', N + 'black_silt'), (N + 'wave_deep', 'cyan_terracotta'), (N + 'wave_mid', 'prismarine'), (N + 'wave_glass', 'prismarine'),
         (N + 'wave_pale', N + 'plaster_teal'), (N + 'wave_lace', N + 'plaster_teal'), (N + 'wave_foam', 'snow_block')]
+
+
+BLUE = [N + 'black_silt', 'blue_ice', 'blue_ice', 'blue_ice', 'packed_ice', 'snow_block', 'snow_block']     # behind closed glass: only tints it
+CORE = [b for _, b in SKIN] + BLUE
 
 
 def shell(m):
@@ -230,14 +238,16 @@ cell = lambda a: lambda X, Y, Z: a[Y - 32, Z + 120, X + 168]
 def water(w, wave):
     k = np.clip(np.floor(wave.tone + .22 * (noise.white(wave.X, wave.Y, wave.Z, 921) - .5)), 0, len(SKIN) - 1).astype(np.uint8)
     wave.skin = skin = shell(wave.solid)
-    w.put(ALL, cell(wave.solid & ~skin & ~wave.over), By(cell(k), [b for _, b in SKIN]))
-    w.put(ALL, cell(skin), By(cell(k), [a for a, _ in SKIN]))
     # thin water that is seen from below or from above needs a block with all six faces; the sea behind is not seen through at all
     flat = np.zeros_like(skin)
     flat[1:] |= skin[1:] & ~wave.solid[:-1]
     flat[:-1] |= skin[:-1] & ~wave.solid[1:]
+    raw = ndimage.binary_dilation(flat | (wave.over & ~skin), np.ones((3, 3, 3), bool), iterations=2)
+    wave.raw = raw
+    w.put(ALL, cell(wave.solid & ~skin & ~wave.over), By(cell(k + len(SKIN) * ~wave.raw), CORE))
+    w.put(ALL, cell(skin), By(cell(k), [a for a, _ in SKIN]))
     w.put(ALL, cell(flat & wave.over & (k < 5)), 'cyan_stained_glass')
-    w.put(ALL, cell(skin & ~wave.over & (k < 5) & (wave.q > QC + 1.5) & (wave.q + wave.flat(wave.push) > 6)), By(cell(k), ['dark_prismarine', 'dark_prismarine', 'dark_prismarine', 'prismarine', 'prismarine']))
+    w.put(ALL, cell(skin & ~wave.over & (k < 5) & (wave.q > QC + 1.5) & (wave.q + wave.flat(wave.push) > 6)), By(cell(k), ['cyan_terracotta', 'cyan_terracotta', 'cyan_concrete', 'prismarine', 'prismarine']))
 
 
 def spray(w, wave):
@@ -295,22 +305,22 @@ class Art:
 
 
 def three_master():
-    a = Art(56, 46)
-    a.smooth([(6, 13), (5, 9), (9, 4), (18, 2), (34, 2), (43, 5), (49, 11), (40, 9.5), (28, 9), (16, 10), (13, 13.5)])
-    a.line([(46, 10), (55, 15)], .9).line([(9, 13), (9, 19)], .8)
-    for x, top, sails in ((14, 34, 2), (26, 44, 3), (38, 39, 3)):
-        a.line([(x, 8), (x + .6, top)], 1.0)
-        a.line([(x, top - 1), (x - 5, top + .4)], .9)
-        y = 14.5
-        for i in range(sails):
-            hgt, half = (9.5, 5.8) if i == 0 else (8 - i * .9, 5.2 - i * 1.0)
-            a.poly([(x - half, y), (x + half + 1.4, y + .6), (x + half + 2.2, y + hgt * .5), (x + half, y + hgt - 1.6), (x - half + .6, y + hgt - 1.6), (x - half + 1.6, y + hgt * .5)], 'haze')
-            a.line([(x - half - .8, y + hgt - .8), (x + half + 1, y + hgt - .8)], .8)
+    a = Art(56, 38)
+    a.smooth([(5, 14), (4, 9.5), (8, 4), (18, 1.5), (35, 1.5), (45, 5), (51, 12), (41, 10), (28, 9), (16, 10.5), (13, 14.5)])
+    a.line([(47, 11), (55.5, 15)], 1.1).line([(8, 13), (8, 19)], 1.0)
+    for x, top, n in ((15, 27, 1), (28, 37, 2), (41, 31, 2)):
+        a.line([(x, 8), (x + .4, top)], 1.2)
+        a.poly([(x, top), (x, top - 2.4), (x - 6, top - .6)])
+        y = 13.2
+        for i in range(n):
+            hgt, half = (10.5, 5.6) if i == 0 else (8, 4.4)
+            a.poly([(x - half, y), (x + half + 1, y + .6), (x + half + 2, y + hgt * .5), (x + half, y + hgt - 1.6), (x - half + .4, y + hgt - 1.6), (x - half + 1.4, y + hgt * .5)], 'haze')
+            a.line([(x - half - .6, y + hgt - .8), (x + half + .8, y + hgt - .8)], 1.0)
             y += hgt
-    a.poly([(42, 30), (44, 12), (52, 14)], 'haze').line([(38.5, 37), (54, 15)], .5)
-    for x in (9, 17, 22, 27, 32, 37):
-        a.rect(x, 5.6, x + 1, 6.6, 'lamp')
-    return a.rect(8.4, 19, 9.6, 20.4, 'lamp')
+    a.poly([(47, 26), (47.6, 13), (54, 14.6)], 'haze')
+    for x in (9, 16, 21, 26, 31, 36, 41):
+        a.rect(x, 5.6, x + 1.1, 6.8, 'lamp')
+    return a.rect(7.2, 19, 8.8, 20.6, 'lamp')
 
 
 def whale():
@@ -335,8 +345,8 @@ def calf():
 def shoal(rng):
     """They all swim one way, apart from Wiesiek."""
     a = Art(50, 34)
-    for i, (x, y) in enumerate(((6, 17), (13, 24), (14, 11), (21, 18), (23, 28), (24, 6), (31, 23), (32, 12), (40, 17.5), (41, 28), (42, 7))):
-        n, d = 4.0 + 1.1 * (i % 3 == 0), -1 if i == 7 else 1
+    for i, (x, y) in enumerate(((8, 18), (18, 27), (17, 9), (27, 19), (36, 29), (35, 8), (44, 19))):
+        n, d = 5.4 + 1.2 * (i % 3 == 0), -1 if i == 5 else 1
         a.smooth([(x - n * d, y), (x - n * .3 * d, y + n * .42), (x + n * .6 * d, y + n * .12), (x + n * .6 * d, y - n * .12), (x - n * .3 * d, y - n * .42)])
         a.poly([(x + n * .5 * d, y), (x + n * 1.15 * d, y + n * .42), (x + n * 1.15 * d, y - n * .42)])
     return a
@@ -428,7 +438,8 @@ def stamp(w, wave, art, at, y, tilt=0.0, far=0):
         box = ALL if side < 0 else (0, 32, -120, 167, 143, 119)
         c = cell if side < 0 else (lambda a: lambda X, Y, Z: a[Y - 32, Z + 120, 167 - X])
         w.put(box, c(m & wave.skin), By(c(full), [a for a, _ in SKIN] + [lampb]))
-        w.put(box, c(m & ~wave.skin & ~wave.over), By(c(full), [b for _, b in SKIN] + ['shroomlight']))
+        lit = full == len(SKIN)
+        w.put(box, c(m & ~wave.skin & ~wave.over), By(c(np.where(lit, len(CORE), full + len(SKIN) * ~wave.raw * (full < len(SKIN)))), CORE + ['shroomlight']))
 
 
 # ---------------------------------------------------------------- the sea bed ---------------------------------------------
@@ -464,7 +475,7 @@ def kelp(w, rng, spots):
     """Groves of tall kelp that still stand as if there were water around them. Some berries of light are left."""
     for x, z, h in spots:
         y = int(w.top(x, z, x, z, 60)[0, 0]) + 1
-        if not 34 < y < 50 or w.get(x, y, z) != 'minecraft:air' or 'wave' in w.get(x, y - 1, z):
+        if not 34 < y < 50 or w.get(x, y, z) != 'minecraft:air' or not any(q in w.get(x, y - 1, z) for q in ('sand', 'moss', 'turf', 'coral')):
             continue
         h = int(h * rng.uniform(.6, 1.1))
         if rng.random() < .5:
@@ -620,8 +631,12 @@ def road(w, wave):
     y = 40
     w.put((-64, y + 1, -106, -27, y + 9, -79), lambda X, Y, Z: dist(X, Z) < 3.6 + 1.3 * (Y - y), 'air', where='!niskowoda:wave_*')
     w.put((-64, y - 6, -106, -27, y - 1, -79), lambda X, Y, Z: dist(X, Z) < 3.6 + 1.3 * (y - Y), N + 'sea_sand', where='air')
-    w.put((-64, y - 3, -106, -27, y, -79), lambda X, Y, Z: dist(X, Z) < 2.9 + .8 * noise.fbm(X, 0, Z, 4, 1, 81), By(lambda X, Y, Z: np.select([dist(X, Z) > 2.4, np.abs(dist(X, Z) - 1.25) < .4], [1, 2], 0),
-          [Mix({N + 'cobbles': 5, N + 'sea_sand': 1.4}, 4, 82).blocks[0], N + 'paving', N + 'black_silt']))
+    w.put((-64, y - 3, -106, -27, y, -79), lambda X, Y, Z: dist(X, Z) < 2.9 + .8 * noise.fbm(X, 0, Z, 4, 1, 81), By(lambda X, Y, Z: (dist(X, Z) > 2.4).astype(int), [N + 'cobbles', N + 'paving']))
+    t = np.gradient(c, axis=0)
+    t /= np.hypot(*t.T)[:, None]
+    for o in (-1.3, 1.3):                                                       # tram rails
+        for x, z in c + o * np.stack([t[:, 1], -t[:, 0]], 1):
+            w.fill(x, y, z, x, y, z, N + 'black_silt')
     for i, side in ((8, 1), (20, -1), (32, 1), (44, -1), (58, 1)):
         x, z = c[i]
         dx, dz = c[i + 1] - c[i - 1]
@@ -683,7 +698,7 @@ ASYMMETRIC = [(-100, 32, -119, -26, 142, -80), (25, 32, -119, 99, 142, -80), (-6
 def decorate(w, rng):
     wave = WAVE
     wave.sides = {-1: wave.tone.copy(), 1: wave.tone.copy()}
-    for art, at, y, tilt, far in ((three_master(), 0, 71, .05, 0), (shoal(rng), -38, 80, -.08, 0), (jellies(), 39, 76, 0, 0), (whale(), -99, 80, .16, 0), (calf(), -72, 74, .2, 1),
+    for art, at, y, tilt, far in ((three_master(), 0, 78, .05, 0), (shoal(rng), -40, 80, -.08, 0), (jellies(), 39, 76, 0, 0), (whale(), -99, 80, .16, 0), (calf(), -72, 74, .2, 1),
                                   (drowned_street(), 104, 76, 0, 0), (anchor(), -140, 74, .1, 1), (octopus(), 142, 78, 0, 0),
                                   (jellies(), -384, 84, 0, 0), (whale(), 384, 88, -.1, 1), (shoal(rng), 340, 84, 0, 0), (three_master(), -338, 82, .05, 1)):
         stamp(w, wave, art, at, y, tilt, far)

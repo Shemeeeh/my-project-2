@@ -4,8 +4,9 @@ from _budowle import *
 
 RUST = ramp(['#33262a', '#4d342f', '#6b4637', '#8c5f43', '#a97c58'])
 shank_m = mat.iron(IRON, hammered=.5, shine=.35, patina=RUST, patina_share=.10)
-arm_m = mat.iron(IRON, hammered=.5, shine=.3, patina=RUST, patina_share=.20)
-palm_m = mat.iron(IRON, hammered=.6, shine=.45, patina=RUST, patina_share=.12, level=.56)
+arm_m = mat.iron(IRON, hammered=.5, shine=.4, patina=RUST, patina_share=.26, level=.56)
+palm_m = mat.iron(IRON, hammered=.6, shine=.5, patina=RUST, patina_share=.12, level=.66)          # scoured bright by the sand
+bill_m = mat.iron(IRON, hammered=.4, shine=.6, level=.80)
 stock_m = mat.wood(TIMBER, plank=0, knots=0, detail=.8, level=.56)
 
 
@@ -26,7 +27,7 @@ def anchor_iron(b, x, y, z, ring=True, rich=True):
         limb_('a', (1.6, 3.4), (7.4, 5.2), (4.8, 4.6), arm_m, grow=.8)
         limb_('b', (7.0, 5.0), (11.8, 9.6), (4.4, 4.2), arm_m, grow=.7)
         limb_('c', (11.6, 9.2), (13.8, 14.6), (3.4, 3.4), arm_m, grow=.4)
-        limb_('d', (13.7, 14.2), (14.6, 18.0), (2, 2.4), palm_m, grow=.3)            # bill
+        limb_('d', (13.7, 14.2), (14.6, 18.0), (2, 2.4), bill_m, grow=.3)            # bill
         limb_('e', (8.8, 8.8), (11.0, 14.0), (1.8, 10), palm_m, grow=0)               # palm: a spade, three steps
         limb_('f', (10.9, 13.7), (12.4, 17.2), (1.8, 7), palm_m, grow=0)
         if rich:
@@ -44,3 +45,8 @@ def anchor_iron(b, x, y, z, ring=True, rich=True):
         b.box(P(0, 14.2), (5.2, 4, 5.2), rope, rot=(0, 0, 2))
         for dx, dy, dz, s, rx, rz in ((2.6, 11.2, 1.0, 2, 0, -80), (2.6, 9.0, -1.4, 1, 10, -70), (-8.6, 6.4, 2.2, 2, 70, 0), (-6.2, 6.8, 2.6, 1, 80, 0), (5.2, 6.9, -.6, 1, 0, -10)):
             b.box(P(dx, dy, dz), (s + 1, s, s + 1), shellm, rot=(rx, 20 * s, rz))
+
+
+def anchor_rust(m, bone, y):
+    """Rust that crept up from the crown, in patches. y = the same y as in anchor_iron. One call per anchor, so the two anchors match."""
+    m.decal(below(y + 5.0, 6.5, 2.6), ramp=RUST, bones=[bone], mats=[arm_m, shank_m], level=-.03, space='bone', halo=.04)

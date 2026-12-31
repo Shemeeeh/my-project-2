@@ -51,6 +51,8 @@ final class Stone {
 		int lost = 0; for (Iterator<Long> i = mine.iterator(); i.hasNext(); ) { BlockPos p = BlockPos.of(i.next()); if (rock(l.getBlockState(p))) continue; i.remove(); hot.removeIf(h -> h.at.equals(p)); if (lost++ < 10) { burst(Vec3.atCenterOf(p), 0.4, 2, 0.1, 0.3f, ROCK); if (lost % 2 == 0) dust(Vec3.atCenterOf(p), 1); } }
 	}
 
+	int left() { int n = 0; ClientLevel l = Minecraft.getInstance().level; for (Rock.Column c : columns) for (int y = low; y <= high; y++) if (rock(l.getBlockState(new BlockPos(c.x(), y, c.z())))) n++; return n; }
+
 	void draw(Draw d, float pt) {
 		ClientLevel l = Minecraft.getInstance().level;
 		for (Hot h : hot) {
@@ -67,10 +69,15 @@ final class Stone {
 	}
 
 	/** See-through preview of rock that would rise here. */
-	static void ghost(Draw d, List<Rock.Column> columns, double y, ToDoubleFunction<Rock.Column> height, int color) {
+	static void ghost(Draw d, List<Rock.Column> columns, double y, ToDoubleFunction<Rock.Column> height, int color) { ghost(d, columns, floors(d, columns, y), height, color); }
+
+	/** Floor under each column. Look it up once when real rock is about to grow there. */
+	static double[] floors(Draw d, List<Rock.Column> columns, double y) { double[] f = new double[columns.size()]; for (int i = 0; i < f.length; i++) f[i] = d.floor(columns.get(i).x(), y, columns.get(i).z()); return f; }
+
+	static void ghost(Draw d, List<Rock.Column> columns, double[] floors, ToDoubleFunction<Rock.Column> height, int color) {
 		Set<Long> in = new HashSet<>(); for (Rock.Column c : columns) in.add(BlockPos.asLong(c.x(), 0, c.z())); int side = Draw.alpha(color, 0.75f);
-		for (Rock.Column c : columns) {
-			double base = d.floor(c.x(), y, c.z()), h = height.applyAsDouble(c); if (Double.isNaN(base) || h < 0.05) continue; face(d, TOP, c.x(), base, c.z(), h, Direction.UP, 0, 1, color);
+		for (int i = 0; i < floors.length; i++) {
+			Rock.Column c = columns.get(i); double base = floors[i], h = height.applyAsDouble(c); if (Double.isNaN(base) || h < 0.05) continue; face(d, TOP, c.x(), base, c.z(), h, Direction.UP, 0, 1, color);
 			for (Direction k : Direction.Plane.HORIZONTAL) if (!in.contains(BlockPos.asLong(c.x() + k.getStepX(), 0, c.z() + k.getStepZ()))) face(d, SIDE, c.x(), base, c.z(), h, k, 0, 1, side);
 		}
 	}

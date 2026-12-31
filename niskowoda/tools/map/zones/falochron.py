@@ -30,7 +30,6 @@ def N(s):
 SALT = Mix({N('salt_brick'): 14, N('salt_brick_cracked'): 1}, 5, 301)
 SALT_OLD = Mix({N('salt_brick'): 6, N('salt_brick_cracked'): 2, N('salt_brick_mossy'): 1.6, N('salt_brick_shells'): .9}, 4, 302)
 WET = Mix({N('paving'): 6, N('salt_brick_mossy'): 1.6, N('salt_brick_shells'): 1.3, N('sea_moss'): .8}, 4, 303)
-FACE = Grad([WET, 'x'], 0, 1) if False else None
 SLAB, STAIR, WALL = N('salt_brick_slab'), N('salt_brick_stairs'), N('salt_brick_wall')
 FLOOR = Mix({N('paving_large'): 9, N('paving'): .8}, 8, 311)
 FLOOR_F = Fam(FLOOR, N('paving_slab'), N('paving_stairs'), sub=SALT)
@@ -49,10 +48,6 @@ GLOW, FENCE, DARK = N('lamp_lens'), N('timber_fence'), N('cathedral_stone')
 
 def st(name, facing, half='bottom'):
     return f'{name}[facing={facing},half={half}]'
-
-
-def sl(name, t='bottom'):
-    return f'{name}[type={t}]'
 
 
 # -- tilted things: boats, masts, the fallen lantern ----------------------------------------------------------------
@@ -179,13 +174,6 @@ def para(w, a0, a1, line, axis, out, gaps=(), corbel=True, pier=6, off=0, plain=
                 w.fill(xo, FALO + 2, zo, xo, FALO + 2, zo, st(STAIR, into), where='air')
     return piers
 
-
-def lamp(w, x, z, y, h=2, bent=None, kind=None):
-    """Lantern on a pier: h = 1 lamp only, 2 = one length of pole below."""
-    for i in range(h - 1):
-        w.set(x, y + i, z, N('street_lamp_pole') + '[facing=north]')
-    k = kind or ('street_lamp_bent' if bent else 'street_lamp')
-    w.set(x, y + h - 1, z, f'{N(k)}[facing={bent or "north"}]')
 
 
 # -- walls seen from outside --------------------------------------------------------------------------------------------
@@ -326,7 +314,7 @@ def lane_floor(w):
         f = lambda X, Z: noise.fbm(X, 0, Z, 9, 2, 321 + s) - .575 - .055 * np.abs(Z - e) + .22 * (noise.fbm(X, 0, Z, 3, 2, 325) - .5) + .05 * (noise.white(X, 0, Z, 323) - .5)
         w.put((-99, y, z0, -1, y, z1), lambda X, Y, Z: f(X, Z) > -.045, N('paving'))
         w.put((-99, y, z0, -1, y, z1), lambda X, Y, Z: f(X, Z) > -.012, N('wet_sand'))
-        w.put((-99, y, z0, -1, y, z1), lambda X, Y, Z: f(X, Z) > .06 + .02 * noise.white(X, 0, Z, 324), Mix({N('sea_sand'): 5, N('shell_sand'): 1.4}, 4, 322))
+        w.put((-99, y, z0, -1, y, z1), lambda X, Y, Z: f(X, Z) > .125 + .03 * noise.white(X, 0, Z, 324), Mix({N('sea_sand'): 5, N('shell_sand'): 1.4}, 4, 322))
     # salt kerbs with a run of small setts beside them, broken by drains
     for z in (FZ0, FZ1):
         w.fill(-99, y, z, -1, y, z, SALT)
@@ -625,7 +613,7 @@ def kapitanat(w):
     w.fill(-92, Y + 22, -38, -86, Y + 22, -38, f'{BEAM}[axis=x]')
     w.sphere(-88.5, Y + 19.6, -37.5, 1.25, N('bronze_tiles'))
     for x, c in ((-92, 'white'), (-91, 'orange'), (-90, 'white'), (-87, 'black'), (-86, 'white')):
-        w.set(x, Y + 21, -38, f'{c}_wall_banner[facing=north]' if False else f'{c}_wool')
+        w.set(x, Y + 21, -38, f'{c}_wool')
     for a in (x0, x1):
         lantern(w, a, Y + 5, -40)
     for x in (x0 + 1, x0 + 2, x1 - 2, x1 - 1):
@@ -688,7 +676,6 @@ def diving_tower(w):
             w.fill(x1 + 1, y + 1, -72, x1 + 1, y + 1, -70, 'air')
             w.fill(x1 - 1, y + 1, -71, x1 + 1 + L, y + 1, -71, f'{N("timber_slab")}[type=bottom]')
             w.fill(x1 + 2, y, -71, x1 + 2, y, -71, st(N('timber_stairs'), 'west', 'top'))
-    w.fill(x0 + 2, 70, z1 + 2, x0 + 2, 86, z1 + 2, 'ladder[facing=south]') if False else None
     # striped sunroof with a flag, wind-torn
     for i in range(3):
         a, b, c, d = x0 - 1 + i, x1 + 1 - i, z0 - 1 + i, z1 + 1 - i
@@ -737,11 +724,11 @@ def boathouse(w):
     ridge = roof(w, x0, z0, x1, z1, Y + 5, TEALR, 'x', keep=far, hx=(x0 - 1, x1 + 1))
     for x, D in ((x0, Face(w, x0, z0, 'west', 11)), (x1, Face(w, x1, z1, 'east', 11))):
         for i in range(5):
-            D.fill(i, Y + 5 + i, 10 - i, Y + 5 + i, PLANK, where=lambda X, Y_, Z: far(X, Y_, Z) & w._where(np.zeros(1, np.uint16), 'air')[0] if False else far(X, Y_, Z))
+            D.fill(i, Y + 5 + i, 10 - i, Y + 5 + i, PLANK, where=far)
     for x in (x0 + 2, x1 - 2):                                          # rafters that lost their tiles
-        for i in range(6):
+        for i in range(4):
             for z in (z0 - 1 + i, z1 + 1 - i):
-                w.set(x, Y + 4 + i, z, f'{BEAM}[axis=z]') if w.get(x, Y + 4 + i, z) == 'minecraft:air' and i < 4 else None
+                w.fill(x, Y + 4 + i, z, x, Y + 4 + i, z, f'{BEAM}[axis=z]', where='air')
     up = lambda X, Y_, Z: (Y_ >= Y + 5)
     w.put((-72, Y + 5, -47, -56, Y + 9, -37), lambda X, Y_, Z: (np.abs(fr.loc(X, Y_, Z)[2]) < 2.6) & (np.abs(fr.loc(X, Y_, Z)[0]) < 7.4) & (fr.loc(X, Y_, Z)[1] > .4), 'air')
     boat(w, fr, 16, 5.4, 3.3, side=N('hull_planks'), strake=TRIM, bottom=N('tarred_planks'), where=up)
@@ -749,12 +736,10 @@ def boathouse(w):
     tatter = Mix({'white_wool': 5, IVORY: 3, 'keep': 2.4}, 3, 424)
     sail(w, fr, 1.2, 4.2, 16, 7, tatter, 1.4, -1)
     sail(w, fr, 2.2, 3.4, 14, 5, Mix({TEAL: 5, N('plaster_teal_peeled'): 1, 'keep': 2.0}, 3, 425), 1.0, 1)
-    p = fr.pt(-6.5, 4.6)
-    mast(w, fr, 1.6, 4, 4.2)
     w.line(fr.pt(1.2, 4.0), fr.pt(-6.4, 4.6), f'{BEAM}[axis=x]')
     # inside: pots and nets on the walls, a lamp, and the crate pile of the greybox as his trophies
     lantern(w, -66, Y + 4, -40, 0), lantern(w, -62, Y + 4, -45, 0)
-    cover(w, -65, -63, -42, -41, (('cbS', 'nco'), ('kpf', ' u '[0:0] + 'pfB')))
+    cover(w, -65, -63, -42, -41, (('cbS', 'nco'), ('kpf', 'pfB')))
     for x, z, f, q in ((-67, -39, 'east', 'oars'), (-61, -44, 'west', 'oars')):
         w.prop(x, Y, z, N(q), facing=f)
     W_ = Face(w, x0, z0, 'west', 11)
@@ -774,6 +759,14 @@ def bastion_n(w):
     w.put((x0 + 1, LANE_Y, z0 + 1, x0 + 16, LANE_Y, z0 + 6), lambda X, Y_, Z: ((X - x0 - 1) // 2 + (Z - z0 - 1) // 2) % 2 == 0, SALT)
     w.put((x0 + 1, LANE_Y, z0 + 1, x0 + 16, LANE_Y, z0 + 6), lambda X, Y_, Z: ((X - x0 - 1) // 2 + (Z - z0 - 1) // 2) % 2 == 1, N('paving_large'))
     w.fill(x0 + 1, LANE_Y, z0 + 7, x1 - 1, LANE_Y, z0 + 7, N('bronze_trim'))
+
+
+def wind_rose(w, cx, cz, y):
+    """Pale star in the floor of the south bastion; the needle has pointed at the pub since 1911."""
+    ring(w, cx, cz, y, 3.4, N('bronze_trim'), 1.0)
+    ring(w, cx, cz, y, 2.5, N('paving'))
+    w.put((cx - 4, y, cz - 4, cx + 4, y, cz + 4), lambda X, Y_, Z: (np.abs(X + .5 - cx) * 2.6 + np.abs(Z + .5 - cz) < 3.4) | (np.abs(X + .5 - cx) + np.abs(Z + .5 - cz) * 2.6 < 3.4), SALT)
+    w.fill(cx - 1, y, cz - 1, cx, y, cz, N('verdigris_tiles'))
 
 
 def piece(w, x, z, y, kind, m):
@@ -910,7 +903,7 @@ def cabins(w):
     cabin(w, -56, -55, -42, -41, 3, 'west', ROSE, PLUMR)                    # these two wandered off along the lane
     cabin(w, -42, -41, -51, -50, 3, 'west', TEAL, TEALR)
     B = Face(w, x0, z0, 'west', 7)
-    B.prop(3, Y + 2, 'life_ring'), B.prop(1, Y + 2, 'starfish_wall'), B.fill(5, Y + 1, 6, Y + 1, N('fishing_net'), 0) if False else None
+    B.prop(3, Y + 2, 'life_ring'), B.prop(1, Y + 2, 'starfish_wall')
     b.prop(0, Y + 2, 'life_ring')
 
 
@@ -1002,6 +995,10 @@ def lights(w):
                 w.prop(x, FALO + 2, z, N('ship_lantern'), facing='south')
             elif t == 'plant':
                 w.prop(x, FALO + 2, z, N('pot_plant'), facing='south')
+    wind_rose(w, -29, -33, LANE_Y)
+    # the long wall beside the ramps
+    for a in (-20, -24, -78, -82):
+        w.set(a, SHELF + 4 + (2 if a in (-24, -82) else 0), -52, N('lamp_medusa')), w.set(a, SHELF + 3 + (2 if a in (-24, -82) else 0), -52, VTRIM)
     # flag masts on the corners of the south bastion, a line of pennants to the ridge of the tide house
     x0, x1, z0, z1 = F_BASTION_S
     for x in (x0, x1):
@@ -1037,6 +1034,12 @@ def decorate(w, rng):
     w.replace(east((-75, 86, -50, -50, 100, -34)), TEAL, ROSE), w.replace(east((-75, 86, -50, -50, 100, -34)), N('plaster_teal_peeled'), N('plaster_rose_peeled'))
     w.replace(east((-35, FALO + 1, -53, -25, 95, -41)), TEAL, IVORY), w.replace(east((-35, FALO + 1, -53, -25, 95, -41)), N('plaster_teal_peeled'), N('plaster_ivory_peeled'))
     w.replace(east((-35, FALO + 1, -53, -25, 95, -41)), N('plaster_teal_foot'), N('plaster_ivory_foot'))
+    w.replace(east((-53, FALO, -78, -37, 92, -64)), TEAL, ROSE), w.replace(east((-96, 88, -76, -86, 100, -66)), ROSE, TEAL)
+    w.replace(east((-37, 77, -76, -17, 100, -64)), ROSE, TEAL), w.replace(east((-16, 77, -76, -2, 95, -64)), TEAL, ROSE)
+    for x, y, n in ((-22, 71, 'life_ring'), (-19, 70, 'starfish_wall'), (-80, 71, 'starfish_wall'), (-77, 70, 'porthole'), (18, 70, 'porthole'), (21, 71, 'starfish_wall'), (79, 71, 'life_ring'), (76, 70, 'starfish_wall'),
+                    (-58, 70, 'life_ring'), (57, 70, 'life_ring'), (-12, 71, 'porthole'), (13, 71, 'starfish_wall')):
+        if w.get(x, y, -53) == 'minecraft:air' and w.solid(x, y, -52, x, y, -52).all():
+            w.prop(x, y, -53, N(n), facing='north')
     # small life along the foot of the walls, never on the paths of the lamplighters
     foot = lambda X, Y_, Z: (Z <= FZ0) | (Z >= FZ1)
     for sgn, table in ((-1, (('shells_scatter', .05), ('sea_stars', .025), ('rope_coil', .025), ('barnacle_patch', .03))),
@@ -1044,7 +1047,7 @@ def decorate(w, rng):
         for i, (n, d) in enumerate(table):
             for z in (FZ0, FZ1):
                 a, b = (-98, -13) if sgn < 0 else (12, 97)
-                w.scatter((a, FALO, z, b, FALO, z), N(n), d, seed=470 + i + (z == FZ1) * 7, cluster=.3, on=[N('*')] if False else 'solid')
+                w.scatter((a, FALO, z, b, FALO, z), N(n), d, seed=470 + i + (z == FZ1) * 7, cluster=.3)
             w.scatter((-98 if sgn < 0 else 1, SHELF, SZ0, -1 if sgn < 0 else 97, SHELF, SZ0), N(n), d * 2, seed=480 + i, cluster=.3)
             w.scatter((-98 if sgn < 0 else 1, SHELF, SZ1, -1 if sgn < 0 else 97, SHELF, SZ1), N(n), d * 1.4, seed=490 + i, cluster=.3)
     # things that hang on the inside of the parapets

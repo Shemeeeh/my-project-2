@@ -1,0 +1,73 @@
+# towers shooting, gates, damage on buildings, the great crane, the bell breaking and the end of a match
+lobby
+cmd sandbox hopsa
+joined
+wait 20
+cmd tp 38 76 -44.5
+look -90 0
+wait 30
+shot h00_lamp_player
+hud off
+cam 40 80 -36 -130 6
+wait 12
+shot h01_lamp_shoots
+self
+cmd god
+cmd tp 70 76 -44.5
+cam 68 82 -34 -130 8
+wait 40
+shot h02_big_lamp
+cam 88 80 -50 -75 4
+wait 10
+shot h03_gate_closed
+cmd smash b 0 small
+wait 30
+cam 40 78 -36 -130 -2
+wait 10
+shot h04_lamp_broken
+cmd smash b 0 big
+wait 40
+shot h05_after_big
+cam 90 80 -45 -90 0
+wait 60
+shot h06_gate_open
+units structure
+cam 20 66 50 -100 -6
+cmd tp 34 58 43
+wait 40
+shot h07_small_crane
+cam 56 70 52 -110 0
+cmd tp 68 58 43
+wait 30
+shot h08_great_crane
+wait 40
+shot h09_great_crane
+cmd smash b 1 small
+wait 20
+cmd smash b 1 big
+cmd tp 112 68 0
+cam 106 76 -9 -40 2
+wait 60
+shot h10_bell
+cmd smash b 0 gate
+wait 40
+hud on
+cam off
+look -90 -8
+wait 20
+shot h11_bell_player
+hud off
+cam 106 76 -9 -40 2
+cmd sandboxoff
+cmd smash b 0 bell
+wait 8
+shot h12_break
+wait 20
+shot h13_break
+wait 40
+hud on
+shot h14_win
+wait 160
+shot h15_result
+units structure
+score

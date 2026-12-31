@@ -3,9 +3,9 @@
 	"translucent_bones": [],
 	"look": [],
 	"springs": [
-		{"bone": "chain1", "stiffness": 40, "damping": 5, "gravity": 0.5, "drag": 1, "max": 40, "inertia": 0.6, "dir": [0.0037, -1, 0], "len": 6.5179},
-		{"bone": "chain2", "stiffness": 40, "damping": 5, "gravity": 0.5, "drag": 1, "max": 40, "inertia": 0.6, "dir": [-0.0264, -0.9997, 0], "len": 4.6429},
-		{"bone": "chain3", "stiffness": 40, "damping": 5, "gravity": 0.5, "drag": 1, "max": 40, "inertia": 0.6, "dir": [0.03, -0.9995, 0], "len": 2.8937},
+		{"bone": "chain1", "stiffness": 40, "damping": 5, "gravity": 0.5, "drag": 1, "max": 40, "inertia": 0.6, "dir": [-0.0569, -0.9984, 0], "len": 6.4629},
+		{"bone": "chain2", "stiffness": 40, "damping": 5, "gravity": 0.5, "drag": 1, "max": 40, "inertia": 0.6, "dir": [-0.0371, -0.9993, 0], "len": 4.6384},
+		{"bone": "chain3", "stiffness": 40, "damping": 5, "gravity": 0.5, "drag": 1, "max": 40, "inertia": 0.6, "dir": [0.036, -0.9994, 0], "len": 2.8909},
 		{"bone": "chain4", "stiffness": 40, "damping": 5, "gravity": 0.5, "drag": 1, "max": 40, "inertia": 0.6, "dir": [0, -1, 0], "len": 1.5}
 	],
 	"sockets": {"chest": {"bone": "anchor", "pos": [0, 17, 0]}, "head": {"bone": "anchor", "pos": [0, 30, 0]}, "ring": {"bone": "ring", "pos": [0, 33.4, 0]}, "feet": {"bone": "root", "pos": [0, 0, 0]}},

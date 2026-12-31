@@ -1,0 +1,53 @@
+# a walk through the town without interface, for looks and frame rate; put the Sodium jar into /tmp/nk/<name>/run/mods to test with it
+lobby
+wait 60
+built
+shot t0_lobby
+cmd sandbox hopsa
+joined
+wait 40
+hud off
+cmd tp -60 77 -44
+cam -60 80 -44 -90 6
+wait 20
+built
+shot t1_falochron
+fps 4
+cmd tp -46 59 44
+cam -46 62 44 -90 0
+wait 20
+built
+shot t2_kanal
+fps 4
+cmd tp -48 65 -6
+cam -45 68 -6 -70 0
+wait 20
+built
+shot t3_rynek
+fps 4
+cmd tp -2 65 20
+cam 0 70 24 180 -6
+wait 20
+built
+shot t4_katedra
+fps 4
+cmd tp -14 49 0
+cam -14 51 0 -90 -4
+wait 20
+built
+shot t5_krypta
+fps 4
+cmd tp -128 67 0
+cam -140 74 0 -90 8
+wait 20
+built
+shot t6_baza
+fps 4
+cmd tp -6 77 -44
+cam -70 104 -60 -50 24
+wait 20
+built
+shot t7_miasto
+fps 4
+cam off
+hud on

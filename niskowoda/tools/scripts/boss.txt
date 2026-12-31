@@ -1,0 +1,76 @@
+# the crab boss: waking up, roar, all three attacks, the throw, death, then summoned as an ally
+lobby
+cmd sandbox hopsa
+joined
+hud off
+cmd god
+cmd tp 0 64 14
+look 180 0
+wait 10
+cmd spawn pustelnik 13
+cmd slow 3
+cam -9 68 9 -140 8
+wait 6
+shot b00_spawn
+wait 14
+shot b01_spawn
+wait 24
+shot b02_up
+cam around pustelnik 13 2 25
+wait 12
+shot b03_roar
+wait 6
+shot b04_roar
+units neutral
+wait 40
+cam around pustelnik 14 3 60
+wait 6
+shot b05_attack
+wait 6
+shot b06_attack
+wait 8
+shot b07_attack
+wait 20
+shot b08_attack
+wait 12
+shot b09_attack
+wait 12
+shot b10_attack
+cmd tp 0 64 18
+cam around pustelnik 16 4 70
+wait 20
+shot b11_far
+wait 8
+shot b12_far
+wait 8
+shot b13_far
+wait 8
+shot b14_far
+wait 8
+shot b15_far
+units neutral
+cmd slow 20
+cam off
+hud on
+cmd tp 0 64 14
+wait 20
+face pustelnik
+wait 6
+shot b16_player
+hud off
+cmd killboss
+cam around pustelnik 13 3 30
+cmd slow 5
+wait 24
+shot b17_death
+wait 24
+shot b18_death
+wait 28
+shot b19_death
+cmd slow 20
+wait 40
+units neutral
+cam off
+hud on
+wait 20
+shot b20_after

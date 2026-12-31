@@ -109,7 +109,7 @@ public final class KryniaClient extends HeroClient {
 			Fx.later(8, () -> { flare(to.add(0, 0.2, 0), 1.6f); Stone.burst(to, 0.3, 5, 0.18, 0.2f, Stone.EMBER); });
 		});
 		Looks.onFx("krynia.syk", e -> { // a wall of a blocks rises along dir after b ticks
-			int life = (int) e.b(); Vec3 from = e.at().subtract(e.dir().scale(e.a() / 2)); float yaw = yaw(e.dir()); List<Rock.Column> wall = Rock.wall(from, yaw, e.a()); Fx.paint(life + 3, (d, t) -> Stone.ghost(d, wall, e.at().y, c -> Rock.wallHeight(c, e.a()) * Math.min(1, t * 1.4), Draw.mix(0x50FFE0B0, 0xB0FF9A50, t)));
+			int life = (int) e.b(); Vec3 from = e.at().subtract(e.dir().scale(e.a() / 2)); float yaw = yaw(e.dir()); List<Rock.Column> wall = Rock.wall(from, yaw, e.a()); double[][] floors = new double[1][]; Fx.paint(life + 3, (d, t) -> { if (floors[0] == null) floors[0] = Stone.floors(d, wall, e.at().y); Stone.ghost(d, wall, floors[0], c -> Rock.wallHeight(c, e.a()) * Math.min(1, t * 1.4), Draw.mix(0x50FFE0B0, 0xB0FF9A50, t)); });
 			for (int i = 0; i <= e.a() * 2; i++) { Vec3 p = from.add(e.dir().scale(i * 0.5)); Fx.p("puff").frames(4).at(p).spread(0.5).vel(0, 0.13, 0).jitter(0.03).drag(0.05).size(0.6f, 1.9f).color(0xE8F6F3EC, 0x40C8D2D0).fade(0.1f, 0.6f).life(20, 12).delay(i % 5).spawn(2); }
 			Fx.p("spark").at(e.at()).spread(1.5).vel(0, 0.16, 0).jitter(0.08).gravity(0.02).size(0.14f, 0).glow().color(0xFFFFD890, CHERRY).life(12, 8).spawn(12);
 		});
@@ -150,6 +150,7 @@ public final class KryniaClient extends HeroClient {
 		private Stone stone(ZoneView z) { if (z.state == null) z.state = make(z); return (Stone) z.state; }
 		@Override public void tick(ZoneView z) { stone(z).tick(z.age); }
 		@Override public void draw(ZoneView z, Draw d, float pt) { stone(z).draw(d, pt); }
+		@Override public void end(ZoneView z) { Stone s = stone(z); for (int k : new int[]{2, 40}) Fx.later(k, () -> niskowoda.Niskowoda.LOG.info("[nk-script] DEBUG rock left {} ticks after {}: {}", k, z.kind, s.left())); }
 	}
 
 	/** The warning of the ultimate: six footprints from the first tick, then both liquids run in between them. */

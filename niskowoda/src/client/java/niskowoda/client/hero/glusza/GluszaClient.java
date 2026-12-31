@@ -1,5 +1,6 @@
 package niskowoda.client.hero.glusza;
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
@@ -83,8 +84,9 @@ public final class GluszaClient extends HeroClient {
 	@Override public void tick(UnitView u) {
 		if (u.mine()) feel();
 		State s = state(u); boolean unseen = u.has(Status.Type.UNSEEN); double far = CameraRig.pos.distanceTo(u.center(1)); float want = 1;
-		if (unseen) want = u.mine() ? 0.62f : u.ally() ? 0.45f : (float) Math.max(0, 1 - far / 13) * (Math.floorMod(World.tick / 2 * 7 + u.id, 5) < 2 ? 0.12f : 0.3f);
+		if (unseen) want = u.mine() ? 0.72f : u.ally() ? 0.45f : (float) Math.max(0, 1 - far / 13) * (Math.floorMod(World.tick / 2 * 7 + u.id, 5) < 2 ? 0.12f : 0.3f);
 		s.alphaPrev = s.alpha; s.alpha += (want - s.alpha) * (want > s.alpha ? 0.45f : 0.3f);
+		if (u.flag(0) && far < 30 && (!unseen || !u.enemy()) && World.tick % 3 == 0) Fx.p("smoke").frames(4).at(u.socket("head")).spread(0.12).vel(0, 0.05, 0).drag(0.04).size(0.35f, 0.8f).color(0xB0131F1C, 0x20203432).randomRoll().life(16, 6).spawn();
 		// she makes no sound, but she is wet
 		s.walked += (float) u.velocity().horizontalDistance();
 		if (s.walked > 1.1f && u.onGround()) {
@@ -121,10 +123,10 @@ public final class GluszaClient extends HeroClient {
 		Vec3 dir = tip.subtract(a); double len = dir.length(); if (len < 0.15) return; dir = dir.scale(1 / len); Vec3 side = dir.cross(UP); side = side.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : side.normalize(); Vec3 up = side.cross(dir);
 		int n = (int) Math.clamp(Math.round(len / 0.36), 3, 32); Vec3 last = null; double lastW = 0; double whip = slack * Math.min(1.1, len * 0.22);
 		for (int i = 0; i <= n; i++) {
-			double s = i / (double) n, env = Math.sin(s * Math.PI) * whip; Vec3 p = a.lerp(tip, s).add(side.scale(env * Math.sin(s * 10 + t * 1.7))).add(up.scale(env * 0.7 * Math.cos(s * 8 + t * 1.3) - Math.sin(s * Math.PI) * slack * 0.5)); double w = 0.125 - 0.065 * s + 0.03 * Math.max(0, Math.sin(s * 9 - t * 2.4));
+			double s = i / (double) n, env = Math.sin(s * Math.PI) * whip; Vec3 p = a.lerp(tip, s).add(side.scale(env * Math.sin(s * 10 + t * 1.7))).add(up.scale(env * 0.7 * Math.cos(s * 8 + t * 1.3) - Math.sin(s * Math.PI) * slack * 0.5)); double w = 0.165 - 0.085 * s + 0.04 * Math.max(0, Math.sin(s * 9 - t * 2.4));
 			if (last != null) { boolean odd = i % 2 == 0; box(d, last, p, side, up, lastW, w, odd ? FLESH : 0xFF6A3D4B, odd ? 0xFF9C6A70 : 0xFF8A5862, FLESH_DARK); } last = p; lastW = w;
 		}
-		d.mesh("glusza_serce", "idle", t / 20, tip, yaw(dir), 90 + (float) Math.toDegrees(Math.asin(dir.y)), t * 8, 1.25f, -1, 0);
+		d.mesh("glusza_serce", "idle", t / 20, tip, yaw(dir), 90 + (float) Math.toDegrees(Math.asin(dir.y)), t * 8, 1.5f, -1, 0);
 	}
 
 	/** One link: twice as wide as thick. */
@@ -142,6 +144,8 @@ public final class GluszaClient extends HeroClient {
 	@Override public void register() {
 		ClientTickEvents.END_CLIENT_TICK.register(this::hush);
 		HudElementRegistry.addLast(Niskowoda.id("glusza"), this::overlay);
+		// first of all, so that the darkness lies under the bars and the map; the match HUD must be registered by then
+		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> HudElementRegistry.addFirst(Niskowoda.id("glusza_dark"), this::darkness));
 
 		Looks.onFx("glusza.jezyk", e -> {
 			UnitView u = e.on(); if (u == null) return; State s = state(u); s.lashAt = World.tick; s.lashUnit = (int) e.a(); s.wall = e.b() > 0; UnitView v = World.unit(s.lashUnit); s.lashEnd = v == null ? e.at() : e.at().subtract(v.pos);
@@ -216,10 +220,11 @@ public final class GluszaClient extends HeroClient {
 			if (z.age % 2 == 0) { Vec3 rim = z.pos.add(Fx.flat(z.radius * 0.97)); Fx.p("smoke").frames(4).at(rim.add(0, 0.3, 0)).vel(z.pos.subtract(rim).normalize().scale(0.03)).size(0.9f, 1.3f).color(0x90203432, 0x30131A1F).fade(0.25f, 0.4f).randomRoll().life(26, 8).spawn(); }
 		}
 		@Override public void draw(ZoneView z, Draw d, float pt) {
-			float t = z.time(pt), a = Math.min(1, t / 8) * Math.min(1, Math.max(0, z.ticks - t) / 8f); Vec3 at = z.at(pt); int rim = z.enemy() ? 0xE0E88478 : 0xD08BB698;
+			float t = z.time(pt), a = Math.min(1, t / 8) * Math.min(1, Math.max(0, z.ticks - t) / 8f); Vec3 at = z.at(pt); int rim = z.enemy() ? 0xE0E88478 : 0xE0BCD6B4;
 			d.ground(Mat.SOFT, "shadow", at, z.radius * 1.25f, 0, Draw.alpha(0xE00C1614, a)); d.ground(Mat.GLOW, "glusza_cisza", at, z.radius * 1.03f, -t * 0.35f, Draw.alpha(rim, a));
 			// waves run inwards and die
-			float w = t % 24 / 24; d.ground(Mat.GLOW, "ring", at, z.radius * (1 - w * 0.9f), 0, Draw.alpha(0x7061947F, a * (1 - w)));
+			float w = t % 24 / 24; d.ground(Mat.GLOW, "ring", at, z.radius * (1 - w * 0.9f), 0, Draw.alpha(0x9061947F, a * (1 - w)));
+			cup(d, at, z.radius, 3.1 * Math.min(1, t / 6), t, Draw.alpha(rim, 0.75f * a));
 			d.sprite(Mat.GLOW, "status_silence", at.add(0, 2.7 + Math.sin(t * 0.07) * 0.1, 0), 1.15f, 0, Draw.alpha(0xC0EEF6DA, a));
 		}
 	}
@@ -250,6 +255,11 @@ public final class GluszaClient extends HeroClient {
 			float swing = (float) Math.cos(Math.PI * t / every) * 30, struck = (float) Math.exp(-(t % every) * 0.35) * (t > every ? 1 : 0); int glow = Draw.mix(0x62, 0xC8, struck) << 24 | Draw.mix(0x8BB698, 0xEEF6DA, struck) & 0xFFFFFF;
 			d.mesh("glusza_dzwon", null, 0, at.add(Math.sin(Math.toRadians(swing)) * 1.4, HANG, 0), 0, 0, swing, 1.9f, Draw.alpha(glow, in), 0);
 			d.ground(Mat.SOFT, "shadow", at, 5.5f, 0, Draw.alpha(0xC00A1412, in)); d.ground(Mat.GLOW, "glusza_zeby", at, 6.5f - 4.7f * k * k, t * 0.8f, Draw.alpha(k > 0.75f ? 0xE0E88478 : 0x90BCD6B4, in));
+			// the dark opens its eyes one by one and shuts them all when the bell strikes
+			for (int i = 0; i < 11; i++) {
+				float wide = Math.max(Math.clamp((k - 0.08f - i * 0.055f) * 7, 0f, 1f), t > every ? 1 - k * every / 3 : 0) * in; if (wide <= 0.05f) continue; double q = i * 2.4 + z.id, far = 2.6 + i % 4 * 0.85; float size = 0.3f + i % 3 * 0.13f;
+				Vec3 c = at.add(Math.cos(q) * far, 0.9 + i * 5 % 7 * 0.45, Math.sin(q) * far); if (c.distanceToSqr(d.cam) < 9) continue; d.sprite(Mat.SOFT, "shadow", c, size * 2.4f, 0, Draw.alpha(0xC00A1412, wide)); d.sprite(Mat.GLOW, "eye", c, size, size * wide, 0, 0, 1, Draw.alpha(k > 0.75f ? 0xFFF4A090 : 0xF0D8EBC8, Math.min(1, wide * 2)));
+			}
 		}
 	}
 
@@ -261,6 +271,14 @@ public final class GluszaClient extends HeroClient {
 	private static void flight(Draw d, Vec3 a, Vec3 b, float t, double high, float yaw, float pitch, float scale) { d.mesh("glusza_dzwon", arc(a, b, t, high), yaw, pitch, 0, scale); }
 
 	private static void hoop(Draw d, Vec3 c, double r, float w, int color) { if (w < 0.01f || (color >>> 24) < 4) return; int n = 24; Vec3 last = c.add(r, 0, 0); for (int i = 1; i <= n; i++) { double q = i / (double) n * Math.PI * 2; Vec3 p = c.add(Math.cos(q) * r, 0, Math.sin(q) * r); d.beam(Mat.GLOW, "beam_core", last, p, w, 1, 0, color); last = p; } }
+
+	/** The outline of a bell of thin light, r at the mouth; its hoops sink slowly. */
+	private static void cup(Draw d, Vec3 at, double r, double high, float t, int color) {
+		for (int i = 0; i < 3; i++) { double y = 1 - (t * 0.012 + i / 3.0) % 1; hoop(d, at.add(0, 0.1 + y * high, 0), r * bow(y), 0.07f, Draw.alpha(color, (float) Math.sin(y * Math.PI) * 0.8f)); }
+		hoop(d, at.add(0, 0.1 + high, 0), r * bow(1), 0.12f, color);
+		for (int i = 0; i < 8; i++) { double q = i * Math.PI / 4 + t * 0.004, c = Math.cos(q), s = Math.sin(q); Vec3 last = null; for (int k = 0; k <= 4; k++) { double y = k / 4.0; Vec3 p = at.add(c * r * bow(y), 0.1 + y * high, s * r * bow(y)); if (last != null) d.beam(Mat.GLOW, "beam_core", last, p, 0.07f, 1, 0, Draw.alpha(color, 0.35f + (float) y * 0.5f)); last = p; } }
+	}
+	private static double bow(double y) { return y < 0.75 ? 1 - 0.3 * y : 0.775 - (y - 0.75) * (y - 0.75) * 5; }
 
 	/** Two rows of bell teeth facing the camera; close 0..1. */
 	private static void jaws(Draw d, Vec3 c, float size, float close, float alpha) {
@@ -290,15 +308,20 @@ public final class GluszaClient extends HeroClient {
 
 	private void overlay(GuiGraphicsExtractor g) {
 		UnitView me = World.self(); if (!World.joined || me == null || me.dead() || Hud.hidden || Minecraft.getInstance().level == null) return; HudPen p = new HudPen(g, World.partial).begin();
-		if (hearing < 0.95f) edges(p, 0x0A1412, (1 - hearing) * 0.55f); if (me.model.equals("glusza") && hiding > 0.03f) edges(p, 0x0E2C26, hiding * 0.5f);
-		for (ZoneView z : World.zones.values()) if (z.kind.equals("glusza.noc") && !z.ended) { if (inNight(z)) watchOut(p, z, me); else if (World.unit(z.owner) == me) { edges(p, NIGHT, 0.6f); clock(p, z, false, 17); } }
+		for (ZoneView z : World.zones.values()) if (z.kind.equals("glusza.noc") && !z.ended) { if (inNight(z)) watchOut(p, z, me); else if (World.unit(z.owner) == me) clock(p, z, false, 17); }
 		p.end();
+	}
+
+	private void darkness(GuiGraphicsExtractor g) {
+		UnitView me = World.self(); if (!World.joined || me == null || me.dead() || Hud.hidden || Minecraft.getInstance().level == null) return; float night = 0;
+		for (ZoneView z : World.zones.values()) if (z.kind.equals("glusza.noc") && !z.ended && World.unit(z.owner) == me) night = 0.5f; if (me.has(Status.Type.FROZEN) && hearing < 0.9f) night = 0.85f;
+		HudPen p = new HudPen(g, World.partial).begin(); float quiet = (1 - hearing) * 0.4f, hide = me.model.equals("glusza") ? hiding * 0.3f : 0;
+		if (Math.max(night, quiet) > 0.02f) edges(p, NIGHT, Math.max(night, quiet)); else if (hide > 0.02f) edges(p, 0x0E2C26, hide); p.end();
 	}
 
 	/** An eye in the dark where she is, and the clock of the next toll. */
 	private static void watchOut(HudPen p, ZoneView z, UnitView me) {
 		UnitView u = World.unit(z.owner); float t = z.time(p.pt), k = t % z.a / z.a; Vec3 bell = u.at(p.pt).add(0, 2.2, 0), to = bell.subtract(me.at(p.pt).add(0, me.height * 0.9, 0)); boolean caught = to.dot(Vec3.directionFromRotation(me.pitchAt(p.pt), me.yawAt(p.pt))) >= to.length() * LOOK;
-		if (me.has(Status.Type.FROZEN)) edges(p, 0x0A1412, 0.9f);
 		float[] s = Hud.project(bell, p); if (s != null) { float size = (float) Math.clamp(150 / Math.max(5, to.length()), 9, 24); p.push(); p.move(s[0], s[1]); eye(p, size, size * 0.62f * Math.min(1, 0.12f + k * k * 1.1f), caught ? 1 : 0.5f); p.pop(); }
 		p.push(); p.move(p.w / 2f, p.h / 2f); clock(p, z, caught, 26); if (caught && k > 0.45f) p.text(I18n.get("hero.niskowoda.glusza.warn"), 0, 34, 1, Draw.alpha(0xFFFFC0B4, Math.min(1, (k - 0.45f) * 6)), 0.5f, true); p.pop();
 	}

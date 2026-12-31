@@ -18,7 +18,7 @@ public final class CameraRig {
 
 	/** 1 = right shoulder, -1 = left. */
 	public static int side = 1;
-	public static Vec3 pos = Vec3.ZERO; public static float yaw, pitch; private static float sideNow = 1, zoomNow = 1, distNow = 4; private static long last; private static double smoothY = Double.NaN;
+	public static Vec3 pos = Vec3.ZERO; public static float yaw, pitch; private static float sideNow = 1, zoomNow = 1, distNow = 4, frame = 0.016f; private static long last; private static double smoothY = Double.NaN;
 	/** Set by test scripts: fixed camera. */
 	public static Vec3 fixedPos; public static float fixedYaw, fixedPitch;
 
@@ -34,12 +34,12 @@ public final class CameraRig {
 		Vec3 look = Vec3.directionFromRotation(pitch, yaw), r = Vec3.directionFromRotation(0, yaw + 90); Vec3 pivot = feet.add(0, c.y, 0); Vec3 sh = clip(l, p, pivot, pivot.add(r.scale(c.x * (smooth ? sideNow : side))), 0.22);
 		// closer when looking up, a little further when looking down
 		double back = c.z * (pitch < 0 ? 1 + pitch / 90 * 0.45 : 1 + pitch / 90 * 0.15); Vec3 want = sh.subtract(look.scale(back)); Vec3 got = clip(l, p, sh, want, 0.25); Vec3 up = clip(l, p, sh.add(0, 0.18, 0), want.add(0, 0.18, 0), 0.25), dn = clip(l, p, sh.add(0, -0.18, 0), want.add(0, -0.18, 0), 0.25); double d = Math.min(got.distanceTo(sh), Math.min(up.distanceTo(sh.add(0, 0.18, 0)), dn.distanceTo(sh.add(0, -0.18, 0))));
-		if (smooth) { if (d < distNow) distNow = (float) d; else distNow += (float) (d - distNow) * 0.12f; d = Math.min(d, distNow); } return sh.subtract(look.scale(d));
+		if (smooth) { if (d < distNow) distNow = (float) d; else distNow += (float) (d - distNow) * (1 - (float) Math.exp(-frame * 7.5f)); d = Math.min(d, distNow); } return sh.subtract(look.scale(d));
 	}
 
 	/** Called every frame from the camera mixin. */
 	public static void update(float pt) {
-		Minecraft mc = Minecraft.getInstance(); LocalPlayer p = mc.player; long now = System.nanoTime(); float dt = last == 0 ? 0.016f : Math.min(0.1f, (now - last) / 1e9f); last = now;
+		Minecraft mc = Minecraft.getInstance(); LocalPlayer p = mc.player; long now = System.nanoTime(); float dt = last == 0 ? 0.016f : Math.min(0.4f, (now - last) / 1e9f); last = now; frame = dt;
 		if (fixedPos != null) { pos = fixedPos; yaw = fixedYaw; pitch = fixedPitch; return; }
 		if (World.lobby) { double t = now / 1e9; Vec3 d = World.lobbyLook.add(0, 1.15, 0).subtract(World.lobbyCamera); pos = World.lobbyCamera.add(Math.sin(t * 0.23) * 0.12, Math.sin(t * 0.31) * 0.06, 0); yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z)) + (float) Math.sin(t * 0.17) * 0.6f; pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))); return; }
 		UnitView self = World.self(); yaw = p.getViewYRot(pt); pitch = p.getViewXRot(pt); sideNow += (side - sideNow) * (1 - (float) Math.exp(-dt * 12));
@@ -51,6 +51,6 @@ public final class CameraRig {
 	}
 
 	public static float fov(float base) {
-		if (World.lobby || fixedPos != null) return fixedPos != null ? 70 : 50; UnitView u = World.self(); if (u == null) return base; float z = World.def().fov * (u.client() == null ? 1 : u.client().zoom(u)); if (u.has(Status.Type.HASTE)) z *= 1.05f; if (Motion.forced()) z *= 1.04f; zoomNow += (z - zoomNow) * 0.18f; return base * zoomNow;
+		if (World.lobby || fixedPos != null) return fixedPos != null ? 70 : 50; UnitView u = World.self(); if (u == null) return base; float z = World.def().fov * (u.client() == null ? 1 : u.client().zoom(u)); if (u.has(Status.Type.HASTE)) z *= 1.05f; if (Motion.forced()) z *= 1.04f; zoomNow += (z - zoomNow) * (1 - (float) Math.exp(-frame * 12)); return base * zoomNow;
 	}
 }

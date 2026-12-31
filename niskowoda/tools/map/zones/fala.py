@@ -3,7 +3,11 @@ everything beyond it is a picture. y < 44 kills.
 
 The wave is one implicit shape described along the shore: every column gets s (way along the shore: 0 = north, middle of
 the map; 121 = north-west corner; 162-262 = west; 303 = south-west corner; 424 = south, middle) and q (blocks out from the
-foot of the water). KEYS gives crest height, how far the water stands back and how much it curls for every s."""
+foot of the water). KEYS gives crest height, how far the water stands back and how much it curls for every s.
+Wave.tone (0 deep .. 6 foam) picks skin and core from SKIN. The lip is hollow glass: sky light falls through it, there are
+no light blocks. At the north-west corner the crest closes to a ring around the low sun (the Eye), in line with Falochron.
+Drawings (Art) are stamped into the skin as silhouettes, see the list in decorate(): at = blocks along the shore, minus = west.
+The two bays behind Falochron differ: lighthouse, road and tram in the west, steamer and whale bones in the east."""
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
@@ -247,7 +251,7 @@ def water(w, wave):
     w.put(ALL, cell(wave.solid & ~skin & ~wave.over), By(cell(k + len(SKIN) * ~wave.raw), CORE))
     w.put(ALL, cell(skin), By(cell(k), [a for a, _ in SKIN]))
     w.put(ALL, cell(flat & wave.over & (k < 5)), 'cyan_stained_glass')
-    w.put(ALL, cell(skin & ~wave.over & (k < 5) & (wave.q > QC + 1.5) & (wave.q + wave.flat(wave.push) > 6)), By(cell(k), ['cyan_terracotta', 'cyan_terracotta', 'cyan_concrete', 'prismarine', 'prismarine']))
+    w.put(ALL, cell(skin & ~wave.over & (k < 5) & (wave.q > QC + 1.5) & (wave.q + wave.flat(wave.push) > 6)), By(cell(k), ['cyan_concrete', 'cyan_concrete', 'cyan_concrete', 'prismarine', 'prismarine']))
 
 
 def spray(w, wave):

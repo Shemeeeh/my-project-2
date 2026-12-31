@@ -104,6 +104,12 @@ final class Paper {
 		l.sort(Comparator.comparingDouble(Edge::angle)); return l;
 	}
 
+	/** The heavy pencil line of the circle with a thin bright one inside it, and light rising from it. */
+	static void rim(Draw d, Vec3 c, Edge e, double high, int color, float alpha, float light) {
+		boolean alongX = e.a.z == e.b.z; double in = 0.24; Vec3 n = alongX ? new Vec3(0, 0, c.z > e.a.z ? in : -in) : new Vec3(c.x > e.a.x ? in : -in, 0, 0);
+		pencil(d, e.a, e.b, 1.15, 0.05, e.angle * 40, Draw.alpha(LEAD, alpha)); line(d, Mat.GLOW, e.a.add(n), e.b.add(n), 0.14, 0.06, Draw.alpha(color, alpha)); wall(d, e.a.add(n), e.b.add(n), 0.08, high, Draw.alpha(color, alpha * light), Draw.alpha(color, 0));
+	}
+
 	private static boolean in(Vec3 c, int x, int z) { return SirkielKit.inCircle(c, x + 0.5, z + 0.5); }
 	private static Edge edge(Vec3 c, float yaw, double x0, double z0, double x1, double z1, double y) { double a = Math.toDegrees(Math.atan2(-((x0 + x1) / 2 - c.x), (z0 + z1) / 2 - c.z)) - yaw; a = (a % 360 + 360) % 360; return new Edge(new Vec3(x0, y, z0), new Vec3(x1, y, z1), (float) (a / 360)); }
 }

@@ -201,10 +201,10 @@ c.sway('k_body', 'y', .9, .25, phase=.35, channel='pos').sway('k_body', 'z', 5, 
 for s in 'lr':
     c.rot(TAIL[s][0], {0: (-16, 0, 0)}).rot(TAIL[s][1], {0: (-6, 0, 0)}).rot(TAIL[s][2], {0: (-10, 0, 0)}).rot(TAIL[s][3], {0: (-8, 0, 0)})
 c.sway('g_hip', 'y', .7, .125, phase=.2, bias=-.25, channel='pos')
-c.sway('g_body', 'z', 5, .25).sway('g_body', 'y', 7, .25, phase=.2).sway('g_body', 'x', 2.5, .125, phase=.4)
+c.sway('g_body', 'z', 9, .25).sway('g_body', 'y', 10, .25, phase=.2).sway('g_body', 'x', 3, .125, phase=.4)
 c.sway('g_brow', 'x', 3, .125, phase=.6).sway('g_jaw', 'x', 4, .125, phase=.3, bias=3)
 c.sway('k_mouth', 'y', .12, .25, channel='scale')
-gait(c, 'forward', duty=.25, lift=2.4, toe=34)
+gait(c, 'forward', duty=.25, lift=3.6, toe=44)
 
 c = m.clip('run_back', 0.5, loop=True)
 carry(c, .5, (15, 0, 0), hold((0, .6, -2.6), (10, 0, 0)), (0, .5, -5), (13, 0, 0), (26, 18), {**eyes(.6, -.2, 1.05, .8, 10, .8), **mouth(.8, 1.4), **lids(0)},

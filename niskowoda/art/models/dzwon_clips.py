@@ -94,7 +94,7 @@ c.pos('ring', [(0, (0, 0, 0)), (.34, (0, 0, 0)), (.40, (0, 1, 0), 'out_quart')])
 c.rot('hoist', [(0, (0, 0, 0)), (.06, (0, 14, 0), 'out_quart'), (.3, (0, -6, 0))])
 tumble(c, 'bell', .34, .74, (0, 95, 3), (6, 3, 2), power=1, hop=2.5, rock=2)
 tumble(c, 'bell', .86, 1.50, (5, 12.6, 14), (106, 0, -5), mid=(0, 62, 27), hop=2.6, rock=4)
-c.rot('clapper', [(0, (0, 0, 0)), (.9, (0, 0, 0)), (1.5, (-19, 0, 0), 'in_quad'), (1.7, (-14, 0, 0), 'out_quad'), (1.85, (-19, 0, 0), 'in_quad'), (3.2, (-19, 0, 0))])
+c.rot('clapper', [(0, (0, 0, 0)), (.9, (0, 0, 0)), (1.9, (2, 0, 0)), (3.2, (2, 0, 0))])
 tumble(c, 'hoist', .34, 1.02, (-38, 15, -22), (96, 34, 0), mid=(0, 137, 0), hop=4, rock=9)
 tumble(c, 'ring', .50, 1.16, (12, 17, -28), (11, 25, -7), hop=3, rock=6)
 for i, (n, a) in enumerate(NAMES.items()):
@@ -103,7 +103,7 @@ for i, (n, a) in enumerate(NAMES.items()):
     c.pos('rib_' + n, [(0, (0, 0, 0)), (1.30 + d, (0, 0, 0)), (1.75 + d, (0, -(44, 50, 47, 40)[i], 0), 'in_quad')])
     R = rot3((0, a + (6, -9, 4, -5)[i], 0)) @ rot3((0, 0, (84, 96, 97, 83)[i]))
     F = rot3((0, a, 0))
-    tumble(c, 'ribu_' + n, .98 + d, 1.62 + d, tuple(F @ np.array([0, (17, 19, 16, 18)[i], -48])), tuple(eulerb(R[None])[0]), mid=tuple(F @ np.array([0, 104, -44])), hop=2.2, rock=3)
+    tumble(c, 'ribu_' + n, .98 + d, 1.62 + d, tuple(F @ np.array([0, (17, 19, 16, 18)[i], -48])), tuple(eulerb(R[None])[0]), mid=(0, 104, -44), hop=2.2, rock=3)
 for k in (1, 2, 3):                                                     # only seen when somebody destroys an unbroken bell
     for (to, ro), mid, nm, t0, t1 in zip(REST[k], MID[k], ('lo', 'hi'), (.40 + .1 * k, .50 + .1 * k), (1.0 + .1 * k, 1.15 + .1 * k)):
         tumble(c, 'q%d_%s' % (k, nm), t0, t1, to, ro, mid=mid, hop=3, rock=7)

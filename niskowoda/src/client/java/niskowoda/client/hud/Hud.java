@@ -94,7 +94,7 @@ public final class Hud {
 		float ax = p.w - 8 - 4 * 40, by = p.h - 50;
 		for (int i = 0; i < 4; i++) {
 			World.AbilityState a = World.abilities[i]; float x = ax + i * 40 + 2; boolean ok = a.unlocked && a.charges > 0, on = a.active || World.aiming == i; p.rect(x + 2, by + 2, 32, 32, 0xE0141319); p.image("ability/" + def.id + "_" + def.abilities.get(i).id(), x + 3, by + 3, 30, 30, ok ? -1 : 0xFF6A6A72);
-			if (!a.unlocked) p.text(I18n.get("niskowoda.hud.level", 5), x + 18, by + 14, 0.8f, CREAM, 0.5f, true);
+			if (!a.unlocked) { String lv = I18n.get("niskowoda.hud.level", 5); p.text(lv, x + 18, by + 14, Math.min(0.8f, 32f / p.width(lv)), CREAM, 0.5f, true); }
 			else if (a.share > 0) { if (a.charges == 0) { p.rect(x + 3, by + 3 + 30 * (1 - a.share), 30, 30 * a.share, 0xA0101018); p.text(a.left >= 20 ? (a.left + 19) / 20 + "" : "0." + a.left / 2, x + 18, by + 12, 1.4f, -1, 0.5f, true); } else p.rect(x + 3, by + 31, 30 * (1 - a.share), 2, CREAM); }
 			p.image(i == 3 ? "frame_ability_ult" : "frame_ability", x, by, 36, 36, on ? 0xFFFFE08A : ok ? -1 : 0xFF8A8A8A); if (on) p.frame(x - 1, by - 1, 38, 38, 1, AMBER); if (def.abilities.get(i).charges() > 1) { p.rect(x + 25, by + 2, 9, 10, INK); p.text(a.charges + "", x + 29.5f, by + 3, 1, AMBER, 0.5f, true); }
 			String k = Keys.name(Keys.ABILITIES[i]); float w = Math.max(12, p.width(k) + 5); p.rect(x + 18 - w / 2, by + 34, w, 11, 0xFF26222C); p.frame(x + 18 - w / 2, by + 34, w, 11, 1, 0xFF5A5058); p.text(k, x + 18, by + 36, 1, CREAM, 0.5f, false);

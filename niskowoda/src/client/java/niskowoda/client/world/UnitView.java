@@ -52,10 +52,10 @@ public final class UnitView {
 	public float top() { HeroClient c = client(); return c == null ? height : c.top(this); }
 
 	void tick() {
-		prev = pos; yawPrev = yaw; pitchPrev = pitch; LocalPlayer p = Minecraft.getInstance().player;
+		if (flash > 0) flash -= 0.05f; prev = pos; yawPrev = yaw; pitchPrev = pitch; LocalPlayer p = Minecraft.getInstance().player;
 		if (mine() && p != null && !dead()) { prev = new Vec3(p.xo, p.yo, p.zo); pos = p.position(); yaw = p.getYRot(); pitch = p.getXRot(); yawPrev = p.yRotO; pitchPrev = p.xRotO; return; }
 		if (fresh || pos.distanceToSqr(target) > 64) { pos = prev = target; yaw = yawPrev = yawTarget; pitch = pitchPrev = pitchTarget; bodyYaw = yaw; fresh = false; return; }
-		pos = pos.lerp(target, 0.55); yaw = yaw + Mth.wrapDegrees(yawTarget - yaw) * 0.6f; pitch += (pitchTarget - pitch) * 0.6f; if (flash > 0) flash -= 0.05f;
+		pos = pos.lerp(target, 0.55); yaw = yaw + Mth.wrapDegrees(yawTarget - yaw) * 0.6f; pitch += (pitchTarget - pitch) * 0.6f;
 	}
 
 	/** Position this frame. */

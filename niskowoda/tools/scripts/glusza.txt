@@ -4,135 +4,153 @@ cmd sandbox glusza kafel
 joined
 wait 45
 cmd levels 6
-cmd tp -20 77 -44
+cmd tp -20 77 -45
+cmd put 5 133 71 -1
+cmd put 6 133 71 -4
+cmd put 7 133 71 3
 wait 10
-look -90 5
+look 0 5
 # nobody looks: the enemy is turned away
-cmd put 4 -12 77 -44 -90
+cmd put 4 -20 77 -38 0
 wait 30
 units hero
 self
-shot g01_unseen_owner
-cmd slow 4
-cam around me 6 1.2 60
-wait 1
-shot g02_unseen_model
+shot h01_unseen_owner
+cmd slow 3
+cam around me 5 0.8 150
 move 1 0
-wait 5
-shot g03_stalk
-wait 1
-shot g04_stalk
+wait 4
+shot h02_stalk
+wait 2
+shot h03_stalk
+wait 2
+shot h04_stalk
 move off
 cam off
-cmd tp -20 77 -44
-wait 3
+cmd slow 20
+cmd tp -20 77 -45
+wait 24
 # first strike out of hiding
 face 4
-wait 1
+wait 2
+units hero
+cmd slow 1
 tap p
-shot g05_lash
-shot g06_lash
-shot g07_lash
-shot g08_lash
-shot g09_lash
-shot g10_lash
+wait 1
+shot h05_lash
+shot h06_lash
+shot h07_lash
+shot h08_lash
+shot h09_lash
+shot h10_lash
+cmd slow 4
+wait 4
+units hero
+# he turns round; three in a row pull him
+cmd put 4 -20 77 -37 180
 wait 6
 units hero
-# he turns round
-cmd slow 20
-cmd put 4 -12 77 -44 90
-wait 30
 self
-shot g11_watched
-cmd slow 4
-cam around me 7 1 100
-hold p 34
+cam around me 7 1 80
+wait 1
+hold p 44
 wait 3
-shot g12_side
-shot g13_side
-shot g14_side
-shot g15_side
-shot g16_side
-wait 24
-shot g17_third
-shot g18_third
+shot h11_side
+shot h12_side
+shot h13_side
+shot h14_side
+wait 14
+shot h15_side
+shot h16_side
+wait 14
+shot h17_third
+shot h18_third
+shot h19_third
 cam off
 wait 3
 units hero
 self
 cmd heal
 # beat
-cmd put 4 -13 77 -44 90
-cmd put 5 -14 77 -40 90
+cmd put 4 -20 77 -41 180
+cmd put 5 -17 77 -42 180
 wait 3
 units hero
-tap s
+cam around me 8 2.5 40
 wait 2
-shot g19_beat
-shot g20_beat
-shot g21_beat
-shot g22_beat
-wait 8
+cmd slow 1
+tap s
+shot h20_beat
+shot h21_beat
+shot h22_beat
+shot h23_beat
+shot h24_beat
+shot h25_beat
+shot h26_beat
+cam off
+cmd slow 4
+wait 6
 units hero
 # silence, an enemy casts inside
+cmd put 4 -20 77 -37 180
+cmd put 5 133 71 -1
 face 4
 hold 1 6
 wait 3
-shot g23_aim_silence
-wait 7
-shot g24_silence
-shot g25_silence
-wait 8
+shot h27_aim_silence
+wait 9
+shot h28_silence
+wait 6
 cmd press 4 0
-wait 2
-shot g26_punished
-shot g27_punished
-shot g28_punished
+wait 1
+shot h29_punished
+shot h30_punished
+shot h31_punished
 wait 3
 units hero
-cam around me 14 7 200
+cam around me 13 5 200
 wait 2
-shot g29_silence_high
+shot h32_silence_high
 cam off
 cmd slow 20
 wait 60
 # bell on an enemy
 cmd heal
-cmd put 4 -11 77 -44 90
-cmd put 5 133 71 -1
+cmd put 4 -20 77 -37 180
 wait 6
 face 4
-cmd slow 4
+cmd slow 2
 hold 2 4
 wait 3
-shot g30_aim_bell
-wait 5
-shot g31_tear
-shot g32_tear
-shot g33_flies
-wait 1
-shot g34_flies
-wait 1
-shot g35_flies
-wait 1
-shot g36_falls
-shot g37_slam
-shot g38_slam
-shot g39_slam
+shot h33_aim_bell
+wait 4
+shot h34_tear
+shot h35_tear
+wait 2
+shot h36_flies
+wait 2
+shot h37_flies
+wait 2
+shot h38_flies
+shot h39_falls
+shot h40_slam
+shot h41_slam
+shot h42_slam
+cam around 4 7 1.5 60
+wait 3
+shot h43_trapped
 cam around me 6 1 30
-wait 3
-move 1 0
-wait 3
-shot g40_headless
-wait 1
-shot g41_headless
+move 0 1
+wait 4
+shot h44_headless
 move off
 cam off
 units hero
-wait 7
-shot g42_bell_back
+cmd slow 5
+wait 6
+shot h45_bell_back
 wait 3
-shot g43_bell_back
+shot h46_bell_back
 wait 6
 units hero
 self
@@ -143,56 +161,60 @@ cmd put 4 133 71 -1
 wait 30
 look -90 12
 wait 2
-cmd slow 4
 cam around me 9 1 100
+cmd slow 2
 hold 3 3
 wait 5
-shot g44_coil
+shot h47_coil
 wait 1
-shot g45_leap
+shot h48_leap
 wait 2
-shot g46_leap
+shot h49_leap
 wait 2
-shot g47_leap
+shot h50_leap
 cam off
 wait 3
-shot g48_land
+shot h51_land
 self
 # ultimate
+cmd slow 20
 cmd ready
 cmd tp -20 77 -44
-look -90 5
-cmd put 4 -10 77 -44 90
-cmd put 5 -9 77 -40 -90
+look 0 5
+cmd put 4 -20 77 -34 180
+cmd put 5 -14 77 -36 0
 wait 3
-cam around me 9 1.5 40
+cam around me 10 2 30
 wait 1
+cmd slow 4
 tap 4
-wait 6
-shot g49_rise
 wait 8
-shot g50_rise
+shot h52_rise
 wait 8
-shot g51_night
+shot h53_rise
+wait 8
+shot h54_night
+wait 14
+shot h55_eyes
+wait 10
+shot h56_eyes
 cam off
-wait 14
-shot g52_night_owner
-wait 14
-shot g53_before_toll
-wait 5
-shot g54_toll
-shot g55_toll
-shot g56_toll
+wait 4
+shot h57_before_toll
+cam around me 12 3 -150
+cmd slow 1
+shot h58_toll
+shot h59_toll
+shot h60_toll
 units hero
-cam around me 13 4 160
-wait 30
-shot g57_second
-wait 5
-shot g58_second
-shot g59_second
+cmd slow 5
+wait 26
+shot h61_second
 cam off
+wait 3
+shot h62_owner
 cmd slow 20
-wait 50
+wait 60
 units hero
 self
 # ================ as her prey
@@ -202,96 +224,100 @@ joined
 wait 45
 cmd levels 6
 cmd tp -20 77 -44
+cmd put 5 133 71 -1
+cmd put 6 133 71 -4
+cmd put 7 133 71 3
 wait 10
 # at the edge of the view: shimmer
-cmd put 4 -20 77 -34 180
-look 50 5
+cmd put 4 -17 77 -39 150
+look 40 5
 wait 26
-units hero
-shot f01_shimmer_far
-cmd put 4 -21 77 -40 180
-look 60 5
-wait 24
-shot f02_shimmer_near
-look 0 5
+shot p01_shimmer
+look -29 5
 wait 8
-shot f03_seen
+shot p02_seen
 # ambush from behind
-look -90 5
-cmd put 4 -28 77 -44 -90
+cmd heal
+look 0 5
+cmd put 4 -20 77 -49 0
 wait 24
 units hero
-cmd slow 4
-cam around me 5 1 40
+cam around me 6 1 50
+wait 2
+cmd slow 1
 cmd press 4 p
-shot f04_ambush
-shot f05_ambush
-shot f06_ambush
-shot f07_ambush
-shot f08_ambush
-shot f09_ambush
+shot p03_ambush
+shot p04_ambush
+shot p05_ambush
+shot p06_ambush
+shot p07_ambush
+shot p08_ambush
+shot p09_ambush
+shot p10_ambush
 cam off
+cmd slow 20
 wait 4
 units hero
 # silence on me, I cast inside
 cmd heal
-cmd slow 20
-wait 60
+cmd put 4 -20 77 -35 180
+wait 40
 cmd press 4 0
 wait 25
-shot f10_in_silence
+shot p11_in_silence
 tap 1
-wait 5
-shot f11_punished
+wait 4
+shot p12_punished
 wait 10
 units hero
 wait 70
 # her bell on me
 cmd heal
-cmd put 4 -20 77 -34 180
-look 0 5
+cmd put 4 -20 77 -35 180
 wait 4
-cmd slow 4
+cmd slow 3
 cmd press 4 1
 wait 10
-shot f12_shadow
-wait 5
-shot f13_shadow
-wait 5
-shot f14_under
+shot p13_shadow
+wait 6
+shot p14_shadow
+wait 4
+shot p15_under
 cam around me 7 1.5 60
 wait 3
-shot f15_under_side
+shot p16_under_side
 cam off
 cmd slow 20
 wait 50
 units hero
 # her ultimate: I look at her first, away later
 cmd heal
-cmd put 4 -20 77 -32 180
+cmd put 4 -20 77 -34 180
 look 0 5
 wait 10
-cmd slow 8
+cmd slow 6
 cmd press 4 3
 wait 14
-shot f16_rise
-wait 20
-shot f17_night
-wait 18
-shot f18_clock
+shot p17_rise
+wait 14
+shot p18_night
+wait 14
+shot p19_eyes
+wait 8
+shot p20_eyes
 wait 6
-shot f19_late
+shot p21_late
 wait 6
-shot f20_frozen
+shot p22_frozen
 units hero
 wait 16
 look 150 5
-wait 18
-shot f21_away
+wait 16
+shot p23_away
 wait 6
-shot f22_away_toll
+shot p24_away_toll
 units hero
 cmd slow 20
 wait 60
-shot f23_day
+shot p25_day
 fps 4

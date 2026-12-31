@@ -292,7 +292,7 @@ public final class SirkielClient extends HeroClient {
 			double slack = t < tight ? 1.1 * (1 - t / tight) : 0.12 * Math.exp(-(t - tight) * 0.3) * Math.cos((t - tight) * 2), ring = tw < 14 ? 0.28 * Math.exp(-tw * 0.22) * Math.sin(tw * 3.1) : 0; Vec3 last = a;
 			for (int i = 1; i <= n; i++) { double s = i / (double) n, h = Math.sin(Math.PI * s); Vec3 p = a.lerp(b, s).add(0, -h * slack * 0.45, 0).add(side.scale(ring * Math.sin(Math.PI * 3 * s))); Paper.rope(d, last, p, 0.09, 0.04, Draw.alpha(color, out), Draw.alpha(LEAD, out)); last = p; }
 			// ruler ticks above it and its shadow line on the floor, so that the height can be read
-			Paper.Walker w = new Paper.Walker(d, u.at(pt).y); Vec3 g = null; for (int i = 0; i <= (int) len; i++) { Vec3 p = a.add(f.scale(i)), q = w.at(p.x, p.z); if (i > 0 && t > tight) d.beam(Mat.GLOW, "dot", p, p.add(0, i % 5 == 0 ? 0.3 : 0.15, 0), 0.05f, 1, 0, Draw.alpha(color, out)); if (g != null) { Paper.inked(d, g, q, 0.42, 0.06, 0.04, Draw.alpha(0x6027252E, out), Draw.alpha(color, out * (t < tight ? 1 : 0.6f))); } g = q; }
+			Paper.Walker w = new Paper.Walker(d, u.at(pt).y); Vec3 g = null; for (int i = 0; i <= (int) len; i++) { Vec3 p = a.add(f.scale(i)), q = w.at(p.x, p.z); if (i > 0 && t > tight) d.beam(Mat.GLOW, "dot", p, p.add(0, i % 5 == 0 ? 0.3 : 0.15, 0), 0.05f, 1, 0, Draw.alpha(color, out)); if (g != null) { Paper.inked(d, g, q, 0.34, 0.06, 0.04, Draw.alpha(0x7027252E, out), Draw.alpha(color, out * (t < tight ? 0.9f : 0.18f))); } g = q; }
 			for (int e = 0; e < 2; e++) { Vec3 p = e == 0 ? a : b, back = f.scale(e == 0 ? 0.8 : -0.8); for (int i = -1; i <= 1; i += 2) d.beam(Mat.GLOW, "dot", p, p.add(back).add(0, 0.22 * i, 0), 0.08f, 1, 0, Draw.alpha(color, out)); }
 			if (o == null) pin(d, z.pos, t, 1.3f * out); else d.sprite(Mat.GLOW, "ring", b, 0.5f, t * 4, Draw.alpha(color, out));
 		}
@@ -327,18 +327,15 @@ public final class SirkielClient extends HeroClient {
 	private static final class DrawingLook implements ZoneLook {
 		@Override public void draw(ZoneView z, Draw d, float pt) {
 			float t = z.progress(pt), k = t * t * (3 - 2 * t); int color = z.enemy() ? WARM : BONE; Vec3 pen = null; d.ground(Mat.SOFT, "circle", z.pos, z.radius, 0, 0x4027252E);
-			for (Paper.Edge e : outline(z, d)) { if (e.angle() <= k) { Paper.pencil(d, e.a(), e.b(), 1.1, 0.05, e.angle() * 40, LEAD); Paper.line(d, Mat.GLOW, e.a(), e.b(), 0.1, 0.07, color); Paper.wall(d, e.a(), e.b(), 0.08, 0.9, Draw.alpha(color, 0.6f), Draw.alpha(color, 0)); pen = e.a().lerp(e.b(), 0.5); } else Paper.line(d, Mat.GLOW, e.a(), e.b(), 0.07, 0.06, Draw.alpha(color, 0.45f)); }
+			for (Paper.Edge e : outline(z, d)) { if (e.angle() <= k) { Paper.rim(d, z.pos, e, 1.1, color, 1, 0.65f); pen = e.a().lerp(e.b(), 0.5); } else Paper.line(d, Mat.GLOW, e.a(), e.b(), 0.07, 0.06, Draw.alpha(color, 0.45f)); }
 			if (pen == null) return; Vec3 hub = z.pos.add(0, 2.3, 0); Paper.rope(d, hub, pen, 0.06, 0.05, color, LEAD); d.sprite(Mat.GLOW, "flash", pen.add(0, 0.15, 0), 0.9f, z.time(pt) * 20, 0xFFF4FFFB); if (!Minecraft.getInstance().isPaused() && Fx.random.nextFloat() < 0.35f) Fx.p("dot").at(pen.add(0, 0.1, 0)).vel(0, 0.09, 0).jitter(0.07).gravity(0.02).size(0.13f, 0.04f).color(LEAD, LEAD_LIGHT).life(12, 6).spawn();
 		}
 	}
 
 	private static final class CircleLook implements ZoneLook {
 		@Override public void draw(ZoneView z, Draw d, float pt) {
-			float t = z.time(pt), out = Math.clamp((z.ticks - t) / 16f, 0, 1), wall = t < 8 ? 0.5f + 2.6f * (1 - t / 8) : 0.5f + 0.06f * (float) Math.sin(t * 0.3); int color = z.enemy() ? WARM : BONE;
-			for (Paper.Edge e : outline(z, d)) {
-				Paper.pencil(d, e.a(), e.b(), 1.15, 0.05, e.angle() * 40, Draw.alpha(LEAD, out)); Paper.line(d, Mat.GLOW, e.a(), e.b(), 0.1, 0.07, Draw.alpha(color, out)); Vec3 up = new Vec3(0, wall, 0);
-				Paper.fill(d, Mat.GLOW, e.a(), e.b(), e.b().add(up), e.a().add(up), Draw.alpha(color, out * (t < 8 ? 0.75f - t * 0.05f : 0.34f)), Draw.alpha(color, 0));
-			}
+			float t = z.time(pt), out = Math.clamp((z.ticks - t) / 16f, 0, 1), wall = t < 8 ? 0.8f + 2.8f * (1 - t / 8) : 0.8f + 0.1f * (float) Math.sin(t * 0.3), light = t < 8 ? 0.9f - t * 0.05f : 0.5f; int color = z.enemy() ? WARM : BONE;
+			for (Paper.Edge e : outline(z, d)) Paper.rim(d, z.pos, e, wall, color, out, light);
 			square(z, d, out, Math.min(1, t / 10));
 			for (int i = 0; i < 12; i++) { double a = Math.PI * 2 * i / 12, r = 6 + (t * 0.05 + i * 0.37) % 1 * 3; float f = (float) Math.sin((r - 6) / 3 * Math.PI) * out; d.ground(Mat.GLOW, "arrow_up", z.pos.add(Math.cos(a) * r, 0, Math.sin(a) * r), 0.45f, (float) Math.toDegrees(a) + 90, Draw.alpha(color, f * 0.6f)); }
 		}
@@ -385,7 +382,8 @@ public final class SirkielClient extends HeroClient {
 		if (s.found > 5 && s.found < 38) { float a = turn(s.found + 1.5f), e = turn(s.found - 1.5f); p.arc(0, 0, q + 2.6f, 3, a / 360, Math.max(2, e - a) / 360, Draw.alpha(hot ? TICK : BRASS, s.enemy ? 1 : 0.3f)); }
 		// the set distance
 		p.push(); p.rotate(turn(r)); p.rect(-1.5f, -q - 6.2f, 3, 10.4f, Draw.alpha(back, dim)); p.rect(-0.8f, -q - 5.5f, 1.6f, 9, Draw.alpha(main, on ? 1 : 0.7f)); p.pop(); double at = Math.toRadians(turn(r)); float size = 1.15f + ping * 0.5f, tx = (float) Math.sin(at) * (q + 11), ty = (float) -Math.cos(at) * (q + 11) - 4 * size;
-		p.text(Math.round(r) + "", tx, ty, size, Draw.alpha(main, on || ping > 0 ? 1 : 0.7f), 0, true);
+		String number = Math.round(r) + ""; p.rect(tx - 2, ty - 1.5f, p.width(number) * size + 3, 8 * size + 2.5f, Draw.alpha(back, on || ping > 0 ? 0.9f : 0.5f));
+		p.text(number, tx, ty, size, Draw.alpha(main, on || ping > 0 ? 1 : 0.7f), 0, true);
 		// five leads on the left
 		int max = Math.max(1, World.ammoMax); float re = World.charge; for (int i = 0; i < max; i++) { p.push(); p.rotate(270 + (i - (max - 1) / 2f) * 9); boolean full = re > 0 ? i < re * max : i < World.ammo; p.rect(-1.3f, -q - 2, 2.6f, 6, Draw.alpha(0xFF15131A, 0.55f)); p.rect(-0.8f, -q - 1.5f, 1.6f, 5, full ? re > 0 ? Draw.alpha(BRASS, 0.8f) : BONE : Draw.alpha(BONE, 0.2f)); p.pop(); }
 		float old = World.gauges[4]; if (old < 50 && World.gauges[3] > 0) p.text(I18n.get("hero.niskowoda.sirkiel.area", number(World.gauges[3])), 0, 30 - Math.min(1, old / 6) * 4, 1, Draw.alpha(BONE, old > 38 ? (50 - old) / 12 : 1), 0.5f, true);

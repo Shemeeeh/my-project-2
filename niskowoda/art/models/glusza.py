@@ -450,7 +450,7 @@ arms(c, l=[(0, (-24, 26, -4)), (.3, (-27, 19, -7))], r=[(0, (15, 20, 4)), (.3, (
 claw(c, 'l', [(0, (-10, 6, 0)), (.3, (12, 20, 26))]), claw(c, 'r', [(0, (12, 24, 20)), (.3, (-8, 0, 8))])
 m.clip_from('strafe_r', 'strafe_l', mirror=True)
 
-# stalk: nobody is looking. Belly to the floor, rump high, the heart held between the teeth so that it cannot ring, four stilts working like a spider's
+# stalk: nobody is looking. Belly to the floor, rump high, the tongue half reeled in so that the heart cannot ring, four stilts working like a spider's
 STALK = {'hips': dict(rot=(-78, 0, 0), pos=(0, -10, 9)), 'spine': (-20, 0, 0), 'chest': (2, 0, 0), 'neck': (52, 0, 0), 'bell': (74, 0, -8)}
 
 
@@ -469,7 +469,7 @@ c = m.clip('stalk', 0.46, loop=True)
 c.key(0, STALK)
 c.sway('hips', 'y', .5, .23, channel='pos').sway('hips', 'y', 9, .46).sway('spine', 'z', 7, .46, phase=.05).sway('chest', 'y', 7, .46, phase=.2).sway('neck', 'z', 5, .46, phase=.1)
 c.sway('bell', 'z', 4, .23, phase=.1).sway('bell', 'x', 2, .23, phase=.3)
-pull(c, [(0, 1)])
+pull(c, [(0, .6)])        # it dangles in front of the lip: further in it would swing through the bronze
 c.rot('teeth_in', [(0, (0, 0, 0)), (.115, (0, 12, 0), 'linear'), (.23, (0, 0, 0), 'linear'), (.345, (0, -12, 0), 'linear')])
 for s, ph in (('l', .06), ('r', .56)):
     k = SG[s]

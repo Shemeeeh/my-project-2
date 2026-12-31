@@ -46,6 +46,8 @@ public final class SirkielKit extends Kit {
 	private static final int SHOT_RANGE = 40, TURN = 12, NEEDLE_WAIT = 26, FIGURE = 100;
 	/** Ticks until the cord is tight. */
 	public static final int TIGHT = 11;
+	/** How near he must come to his own line to close it. */
+	private static final double GAP = 1.4;
 	private static final double MIN_AREA = 12, MAX_AREA = 150;
 	/** Zones that somebody has put on the floor and that a rubber takes away. Other zones only show a state or a warning. */
 	private static final Set<String> SMALL = Set.of("kafel.dym", "kafel.kromka", "glusza.cisza", "krynia.pas_wody", "krynia.pas_zaru.strip", "pomalu.dol", "sirkiel.figura", "sirkiel.cieciwa");
@@ -171,7 +173,7 @@ public final class SirkielKit extends Kit {
 		Vec3 a = line.get(n - 2).p, b = line.get(n - 1).p; List<Vec3> best = null; double most = MIN_AREA; int from = 0;
 		for (int i = start; i < n - 6; i++) {
 			Vec3 p = line.get(i).p, q = line.get(i + 1).p, x = cross(a, b, p, q); int first = i + 1;
-			if (x == null) { if (flat(p, b) > 0.9) continue; x = b; first = i; }
+			if (x == null) { if (flat(p, b) > GAP) continue; x = b; first = i; }
 			List<Vec3> poly = new ArrayList<>(); for (int k = first; k < n - 1; k++) poly.add(line.get(k).p); poly.add(x);
 			double s = area(poly); if (s >= most && s <= MAX_AREA) { most = s; best = poly; from = first; }
 		}

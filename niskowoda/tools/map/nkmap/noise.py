@@ -4,7 +4,7 @@ import numpy as np
 
 def _hash(ix, iy, iz, seed):
     h = (ix.astype(np.int64) * 374761393 + iy.astype(np.int64) * 668265263 + iz.astype(np.int64) * 2147483647
-         + int(seed) * 1274126177) & 0xFFFFFFFF
+         + np.asarray(seed, dtype=np.int64) * 1274126177) & 0xFFFFFFFF
     h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
     h = ((h ^ (h >> 16)) * 2246822519) & 0xFFFFFFFF
     return (h ^ (h >> 15)) & 0xFFFFFFFF

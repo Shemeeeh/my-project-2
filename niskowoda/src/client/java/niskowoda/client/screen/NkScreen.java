@@ -6,6 +6,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import niskowoda.client.fx.CommonLooks;
 import niskowoda.client.hud.HudPen;
@@ -29,7 +30,8 @@ public abstract class NkScreen extends Screen {
 
 	protected abstract void draw(HudPen p);
 
-	public static String tr(String key, Object... args) { return I18n.get(key, args); }
+	/** Plain texts may hold a single "%"; only texts with arguments go through the formatter. */
+	public static String tr(String key, Object... args) { return args.length == 0 ? Language.getInstance().getOrDefault(key) : I18n.get(key, args); }
 
 	protected boolean over(float x, float y, float w, float h) { return mx >= x && my >= y && mx < x + w && my < y + h; }
 	protected boolean spot(float x, float y, float w, float h, Runnable click) { return spot(x, y, w, h, click, null); }
@@ -46,7 +48,7 @@ public abstract class NkScreen extends Screen {
 
 	/** Card with a heading and text next to the mouse, drawn above everything. */
 	protected void tip(HudPen p, String icon, String title, int color, String line, String text) {
-		float width = 170, tall = 0; for (var l : p.font.split(Component.literal(text), Math.round((width - 16) / 0.85f))) tall += 8.1f; float height = tall + (line.isEmpty() ? 26 : 36); float x = mx + 12 + width > p.w ? mx - width - 8 : mx + 12, y = Math.max(4, Math.min(p.h - height - 4, my - 10));
+		float width = Math.max(170, p.width(line) * 0.8f + (icon == null ? 18 : 38)), tall = 0; for (var l : p.font.split(Component.literal(text), Math.round((width - 16) / 0.85f))) tall += 8.1f; float height = tall + (line.isEmpty() ? 26 : 36); float x = mx + 12 + width > p.w ? mx - width - 8 : mx + 12, y = Math.max(4, Math.min(p.h - height - 4, my - 10));
 		tooltip = () -> { board(p, x, y, width, height); float in = 8; if (icon != null) { p.image(icon, x + 8, y + 8, 16, 16, -1); in = 28; } p.text(title, x + in, y + (line.isEmpty() ? 11 : 8), 1, color, 0, true); if (!line.isEmpty()) p.text(line, x + in, y + 18, 0.8f, DIM, 0, true); p.paragraph(text, x + 8, y + (line.isEmpty() ? 24 : 32), width - 16, 0.85f, CREAM, 20); };
 	}
 

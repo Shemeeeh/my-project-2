@@ -106,6 +106,79 @@ def big_ball(bone, c, R, spin=None):
     return ball_shell(bone, c, R, lambda k, y, q: pane(k, glint={(-45 % 360, 0): 5, (180, 45): 4}.get((y, q), 0), window={(45, 0): 1, (0, 45): 2, (225, 0): 3}.get((y, q), 0)))
 
 
+ROSE = Ramp(['#6b4a63', '#94657f', '#bd8a9b', '#dcb3b6', '#f3dcd6'])
+SKY = Ramp(['#36586f', '#4d7c94', '#72a5b4', '#a3cdd2', '#d8f0ee'])
+STRAW = Ramp(['#7c6a4c', '#a69064', '#cdb988', '#ebdcb2', '#fbf4da'])
+WARM = Ramp(['#7a5a5c', '#b07f74', '#dba78d', '#f3cdaa', '#fdeccf'])
+
+
+def gore(bone, c, low, high, sides, i, mt, **kw):
+    """Pane number i of `sides` between two rings (radius, height) of a round wall. Its material cuts the slanted sides, see facet()."""
+    (r0, y0), (r1, y1) = low, high
+    yaw = 360 / sides * i
+    q = np.array(c, float) + rot3((0, yaw, 0)) @ np.array([0, y0, -r0])
+    w, L = 2 * r0 * np.tan(np.pi / sides) + .06, float(np.hypot(r0 - r1, y1 - y0))
+    return bone.cube(q - (w / 2, 0, 0), (w, L, 0), mt, rot=euler(yaw_pitch(yaw, np.degrees(np.arctan2(r0 - r1, y1 - y0)))), pivot=q, solid=False, **kw)
+
+
+def facet(top=1., alpha=.14, rim=.5, seam=.24, ramp=SEA, level=.62, art=None, art_alpha=.8, art_at=None, glint=0, swirl=0, extra=None):
+    """Pane for gore(): top = its width above against below. Bright upper edge, quiet seams, sometimes a streak or a drawing in frosted glass."""
+    def fn(t):
+        w, h = t.w, t.h
+        half = (top + (1 - top) * (t.v + .5) / h) * w / 2
+        x = np.abs(t.u + .5 - w / 2)
+        inside = x <= half + .02
+        t.lvl[:] = level + .10 * (1 - (t.v + .5) / h)
+        t.alpha[:] = alpha
+        t.alpha = np.where(t.v >= h - 2, alpha * 1.7, t.alpha)
+        side = inside & (x > half - 1)
+        t.set(side, level=.86)
+        t.alpha = np.where(side, seam, t.alpha)
+        t.set(t.v == 0, level=.95)
+        t.alpha = np.where(t.v == 0, rim, t.alpha)
+        if swirl:
+            p = t.pos / swirl
+            k = 2.6 * p[..., 1] + .9 * np.sin(2.2 * p[..., 0] + 1.3 * p[..., 1]) + .8 * np.sin(2.6 * p[..., 2] - 1.1 * p[..., 0])
+            k = (k * .8) % 3
+            for lo, hi, r in ((.1, .28, ROSE), (.28, .4, STRAW), (1.5, 1.7, SKY)):
+                z = inside & ~side & (t.v > 0) & (k > lo) & (k < hi)
+                t.set(z, ramp=r, level=.8, lock=True)
+                t.alpha = np.where(z, alpha + .12, t.alpha)
+        if glint:
+            d = t.u + t.v
+            for a, b, q in ((glint, glint + 2, .5), (glint + 4, glint + 4, .32)):
+                z = inside & ~side & (d >= a) & (d <= b) & (t.v > 1) & (t.v < h * .82)
+                t.set(z, ramp=SEA, level=.98, lock=True)
+                t.alpha = np.where(z, q, t.alpha)
+        if art:
+            rows = art.strip('\n').split('\n')
+            ox, oy = art_at or ((w - len(rows[0])) // 2, (h - len(rows)) // 2)
+            for j, row in enumerate(rows):
+                for i, ch in enumerate(row):
+                    if ch != '.':
+                        z = (t.u == i + ox) & (t.v == j + oy) & inside
+                        t.set(z, ramp=SEA, level=.99 if ch == 'w' else .8, lock=True)
+                        t.alpha = np.where(z, art_alpha if ch == 'w' else art_alpha * .6, t.alpha)
+        if extra:
+            extra(t)
+        t.cut(~inside)
+        t.lock[:] = True
+    k = mat.custom(ramp, fn=fn, level=.6, ao=0, contact=0, edge=0, grad=0, face=0)
+    k.opaque = False
+    return k
+
+
+def curl(bone, at, k=1.):
+    """The scar where the glass came off the pipe: a stub that ends in a little curl, still warm."""
+    x, y, z = at
+    gl = mat.glass(SEA, alpha=.72, rim=.95)
+    P = lambda a, b: (x + a * k, y + b * k, z)
+    bone.cube((x - 1.5 * k, y - .1, z - 1.5 * k), (3 * k, 1.6 * k, 3 * k), gl)
+    bone.limb(P(0, 1.4), P(.9, 3.6), 1.6 * k, gl, grow=.2 * k)
+    bone.limb(P(.9, 3.4), P(2.8, 4.2), 1.3 * k, mat.plain(WARM, level=.72, ao=0, contact=0), grow=.2 * k)
+    bone.limb(P(2.7, 4.2), P(3.2, 3.0), 1.0 * k, mat.plain(WARM, level=.86, ao=0, contact=0), grow=.2 * k)
+
+
 # ------------------------------------------------------------------------------------------------ hands
 def unit(v):
     v = np.asarray(v, float)

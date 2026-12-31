@@ -1,0 +1,10 @@
+{
+	"scale": 1,
+	"translucent_bones": ["szklo"],
+	"look": [],
+	"springs": [],
+	"sockets": {"mid": {"bone": "szklo", "pos": [0, 14, 0]}, "rim": {"bone": "szklo", "pos": [14, 14, 0]}},
+	"aim_bones": [],
+	"hidden": [],
+	"stride": 1.6
+}

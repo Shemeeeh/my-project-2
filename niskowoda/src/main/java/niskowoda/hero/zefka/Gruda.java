@@ -45,7 +45,7 @@ final class Gruda extends Unit {
 		for (Hero h : owner.allies()) if (h.alive() && h.dist(this) < best) { best = h.dist(this); host = h; }
 		if (host == null) { state = SITS; return; }
 		if (best > 1.7 && match.tick < runUntil) { state = RUNS; return; }
-		state = CLINGS; match.fx("zefka.cling", host, host.pos); match.sound("zefka.cling", host.center(), 1, 1);
+		state = CLINGS; match.fx("zefka.cling", host, host.pos); match.sound("zefka.step", host.center(), 1, 0.8f);
 		kit.clung(host);
 	}
 

@@ -1,0 +1,8 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.pomalu_bryla.idle": {"animation_length": 2.0, "loop": true, "bones": {
+				"bryla": {"rotation":{"0.0":[0.38,0,0],"0.3":[0.32,0,0.4],"0.5333":[0.08,0,0.5],"1.1":[-0.4,0,-0.15],"1.5333":[-0.08,0,-0.5],"2.0":[0.38,0,0]}}
+			}}
+	}
+}

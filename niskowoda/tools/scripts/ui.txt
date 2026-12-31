@@ -25,10 +25,11 @@ screen map
 wait 5
 shot u4_map
 screen none
+wait 3
 cmd kill krynia
 wait 12
 shot u5_feed
-cmd smash b south small
+cmd smash b 1 small
 wait 12
 shot u6_event
 cmd hurt 700

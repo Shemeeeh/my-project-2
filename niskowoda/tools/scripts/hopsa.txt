@@ -1,6 +1,8 @@
 lobby
-shot h0_lobby
-cmd sandbox hopsa
+pick hopsa
+wait 34
+shot h00_select
+cmd sandbox hopsa krynia
 joined
 wait 45
 cmd tp -20 77 -44
@@ -9,49 +11,200 @@ look -90 5
 units hero
 cam around me 5 0.6 30
 wait 10
-shot h1_idle
+shot h01_idle
 cam off
-move 1 0
-wait 14
-hold p 60
 wait 6
-shot h2_run_shoot
-wait 6
-shot h3_run_shoot
-move off
-units hero
-cmd bring 1 0 0 5
-wait 10
-face 1
-hold 2 20
-wait 10
-shot h4_aim_leap
-wait 16
-shot h5_leap
-wait 20
-shot h6_landed
-tap 3
-wait 6
-shot h7_cap
-wait 20
-tap 1
-wait 12
-cam around me 5 1 40
-wait 3
-shot h8_umbrella
-cam off
-wait 40
-cmd levels 6
-hold 4 12
+shot h02_view
+wait 4
+shot h02_view_b
+log weapon: 5 seeds a landing, target at 8 blocks
+cmd bring 4 0 0 9
 wait 8
-shot h9_aim_ult
-wait 12
-shot h10_ult_up
-wait 14
-shot h11_ult_sky
-wait 12
-shot h12_ult_land
-wait 6
-shot h13_moon
-self
+face 4
 units hero
+hold p 60
+wait 9
+shot h03_spit
+wait 5
+shot h03_spit_b
+wait 48
+units hero
+move 1 0
+wait 7
+shot h04_run
+wait 6
+shot h04_run_b
+move off
+cmd heal
+log stomp next to the enemy, 35 each
+cmd tp -20 77 -44
+cmd bring 4 0 0 1.6
+look -90 25
+wait 9
+cam around me 6 0.8 60
+units hero
+hold s 30
+wait 8
+shot h05_stomp
+wait 2
+shot h05_stomp_b
+wait 3
+shot h05_stomp_c
+wait 20
+units hero
+cam off
+cmd heal
+log bounce chain on one head
+cmd bring 4 0 0 0.8
+look -90 20
+wait 30
+self
+shot h06_chain
+wait 5
+shot h06_chain_b
+wait 12
+self
+cam around me 7 1.2 60
+wait 6
+shot h07_bounce_side
+wait 2
+shot h07_bounce_side_b
+wait 2
+shot h07_bounce_side_c
+wait 2
+shot h07_bounce_side_d
+wait 20
+units hero
+cam off
+cmd put 4 40 77 -44
+wait 20
+self
+wait 14
+self
+log long leap
+look -90 8
+hold j 15
+wait 10
+self
+shot h08_squat
+wait 9
+self
+shot h08_leap
+wait 4
+self
+wait 3
+self
+wait 3
+self
+cmd tp -20 77 -44
+look -90 8
+cam around me 7 1 70
+wait 6
+hold j 15
+wait 12
+shot h08_squat_side
+wait 6
+shot h08_leap_side
+wait 5
+shot h08_leap_side_b
+cam off
+wait 20
+log umbrella: enemy in front shoots, friend jumps on the foot
+cmd tp -20 77 -44
+cmd bring 4 0 0 9
+cmd ready
+look -90 8
+wait 14
+tap 1
+wait 5
+cmd press 4 p
+wait 3
+shot h09_umbrella_own
+wait 4
+cam around me 5 1.2 40
+shot h09_umbrella_front
+wait 3
+shot h09_umbrella_front_b
+wait 6
+shot h09_umbrella_front_c
+units hero
+wait 26
+cam off
+cmd ready
+cmd tp -20 77 -44
+cmd bring 4 0 0 14
+cmd bring 1 1.2 0 -1.6
+cmd brain 1 2
+wait 14
+tap 1
+wait 7
+cam around me 8 2 100
+wait 3
+shot h10_kick
+wait 3
+shot h10_kick_b
+wait 3
+shot h10_kick_c
+wait 4
+shot h10_kick_d
+wait 6
+shot h10_kick_e
+units hero
+cmd brain 1 off
+cmd put 1 -40 77 -44
+cam off
+wait 20
+log peek
+cmd heal
+cmd ready
+cmd tp -20 77 -44
+cmd bring 4 0 0 11
+wait 14
+look -90 14
+hold 2 16
+wait 11
+shot h11_aim_leap
+wait 9
+shot h11_leap
+wait 6
+shot h11_leap_b
+wait 7
+shot h12_land
+wait 3
+shot h12_peek
+wait 5
+face 4
+wait 14
+shot h12_pocket
+units hero
+log cap on the head
+cmd tp -20 77 -44
+cmd bring 4 0 0 7
+wait 14
+face 4
+wait 2
+tap 3
+wait 3
+shot h13_cap_flight
+wait 6
+shot h13_cap_worn
+wait 10
+shot h13_cap_worn_b
+units hero
+self
+cmd bring 4 0 0 0.8
+wait 34
+units hero
+self
+shot h13_cap_used
+log cap on the floor: a step
+cmd put 4 40 77 -44
+cmd ready
+look -90 35
+wait 12
+tap 3
+wait 14
+shot h14_step
+units deployable
+wait 4
+quit

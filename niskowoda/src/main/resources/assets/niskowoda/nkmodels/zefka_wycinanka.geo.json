@@ -1,0 +1,41 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {"identifier": "geometry.zefka_wycinanka", "texture_width": 32, "texture_height": 32, "visible_bounds_width": 2, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.5, 0]},
+			"bones": [
+					{"name": "root", "pivot": [0, 0, 0]},
+					{"name": "kwiat", "parent": "root", "pivot": [0, 0, 0], "cubes": [
+						{"origin": [-3, -3, 0.194], "size": [6, 6, 0], "pivot": [0, 0, 0], "rotation": [0, 0, 22], "uv": {"north": {"uv": [0, 0], "uv_size": [6, 6]}}},
+						{"origin": [-3, -3, 0.284], "size": [6, 6, 0], "pivot": [0, 0, 0], "rotation": [0, 0, 67], "uv": {"north": {"uv": [7, 0], "uv_size": [6, 6]}}},
+						{"origin": [-1.2, -1.2, -0.7], "size": [2.4, 2.4, 1.2], "pivot": [0, 0, -0.1], "rotation": [0, 0, 45], "uv": {"north": {"uv": [14.3, 12.3], "uv_size": [2.4, 2.4]}, "south": {"uv": [18.3, 12.3], "uv_size": [2.4, 2.4]}, "east": {"uv": [12, 7.3], "uv_size": [1, 2.4]}, "west": {"uv": [12, 11.3], "uv_size": [1, 2.4]}, "up": {"uv": [28.7, 13], "uv_size": [-2.4, -1]}, "down": {"uv": [24.7, 13], "uv_size": [-2.4, -1]}}},
+						{"origin": [-0.6, -0.6, -1.1], "size": [1.2, 1.2, 2], "uv": {"north": {"uv": [30, 12], "uv_size": [1, 1]}, "south": {"uv": [30, 12], "uv_size": [1, 1]}}}
+					]},
+					{"name": "lisc1", "parent": "kwiat", "pivot": [0, 0, 0], "rotation": [0, 0, 45], "cubes": [
+						{"origin": [-2.5, 0.8, 0.2], "size": [5, 5, 0], "pivot": [0, 0.8, 0.2], "rotation": [-13, 0, 0], "uv": {"north": {"uv": [14, 0], "uv_size": [5, 5]}}}
+					]},
+					{"name": "platek1", "parent": "kwiat", "pivot": [0, 0, 0], "cubes": [
+						{"origin": [-2.5, 0.3, -0.3], "size": [5, 5, 0], "pivot": [0, 0.3, -0.3], "rotation": [17, 0, 0], "uv": {"north": {"uv": [20, 0], "uv_size": [5, 5]}}}
+					]},
+					{"name": "lisc2", "parent": "kwiat", "pivot": [0, 0, 0], "rotation": [0, 0, 135], "cubes": [
+						{"origin": [-2.5, 0.8, 0.2], "size": [5, 5, 0], "pivot": [0, 0.8, 0.2], "rotation": [-13, 0, 0], "uv": {"north": {"uv": [26, 0], "uv_size": [5, 5]}}}
+					]},
+					{"name": "platek2", "parent": "kwiat", "pivot": [0, 0, 0], "rotation": [0, 0, 90], "cubes": [
+						{"origin": [-2.5, 0.3, -0.3], "size": [5, 5, 0], "pivot": [0, 0.3, -0.3], "rotation": [17, 0, 0], "uv": {"north": {"uv": [14, 6], "uv_size": [5, 5]}}}
+					]},
+					{"name": "lisc3", "parent": "kwiat", "pivot": [0, 0, 0], "rotation": [0, 0, 225], "cubes": [
+						{"origin": [-2.5, 0.8, 0.2], "size": [5, 5, 0], "pivot": [0, 0.8, 0.2], "rotation": [-13, 0, 0], "uv": {"north": {"uv": [20, 6], "uv_size": [5, 5]}}}
+					]},
+					{"name": "platek3", "parent": "kwiat", "pivot": [0, 0, 0], "rotation": [0, 0, 180], "cubes": [
+						{"origin": [-2.5, 0.3, -0.3], "size": [5, 5, 0], "pivot": [0, 0.3, -0.3], "rotation": [17, 0, 0], "uv": {"north": {"uv": [26, 6], "uv_size": [5, 5]}}}
+					]},
+					{"name": "lisc4", "parent": "kwiat", "pivot": [0, 0, 0], "rotation": [0, 0, 315], "cubes": [
+						{"origin": [-2.5, 0.8, 0.2], "size": [5, 5, 0], "pivot": [0, 0.8, 0.2], "rotation": [-13, 0, 0], "uv": {"north": {"uv": [0, 7], "uv_size": [5, 5]}}}
+					]},
+					{"name": "platek4", "parent": "kwiat", "pivot": [0, 0, 0], "rotation": [0, 0, 270], "cubes": [
+						{"origin": [-2.5, 0.3, -0.3], "size": [5, 5, 0], "pivot": [0, 0.3, -0.3], "rotation": [17, 0, 0], "uv": {"north": {"uv": [6, 7], "uv_size": [5, 5]}}}
+					]}
+			]
+		}
+	]
+}

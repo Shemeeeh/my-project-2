@@ -65,7 +65,7 @@ public final class Script {
 			// cam x y z yaw pitch | cam around <unit> dist height yaw | cam off
 			case "cam" -> { if (a[1].equals("off")) CameraRig.fixedPos = null; else if (a[1].equals("around")) { UnitView u = find(a[2]); float dist = f(a[3]), h = f(a[4]), yaw = u.yaw + 180 + f(a[5]); Vec3 c = u.center(1), p = c.subtract(Vec3.directionFromRotation(0, yaw).scale(dist)).add(0, h, 0), d = c.subtract(p); CameraRig.fixedPos = p; CameraRig.fixedYaw = yaw; CameraRig.fixedPitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))); } else { CameraRig.fixedPos = new Vec3(f(a[1]), f(a[2]), f(a[3])); CameraRig.fixedYaw = f(a[4]); CameraRig.fixedPitch = f(a[5]); } }
 			case "hud" -> { Hud.hidden = a[1].equals("off"); }
-			case "screen" -> { switch (a[1]) { case "shop" -> niskowoda.client.screen.Screens.shop(); case "none" -> mc.gui.setScreen(null); case "map" -> niskowoda.client.screen.Screens.bigMap = !niskowoda.client.screen.Screens.bigMap; default -> say("no screen " + a[1]); } }
+			case "screen" -> { switch (a[1]) { case "shop" -> niskowoda.client.screen.Screens.shop(); case "none" -> { mc.gui.setScreen(null); niskowoda.client.screen.Screens.bigMap = false; } case "map" -> niskowoda.client.screen.Screens.bigMap = !niskowoda.client.screen.Screens.bigMap; default -> say("no screen " + a[1]); } }
 			case "pick" -> { if (mc.gui.screen() instanceof niskowoda.client.screen.LobbyScreen s) s.show(a[1]); }
 			// play <unit> <clip>: only on this screen
 			case "play" -> { UnitView u = find(a[1]); if (u != null) u.playLocal(a[2], 1); }

@@ -1,0 +1,8 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.bolko_kulka.idle": {"animation_length": 0.6, "loop": true, "bones": {
+				"kula": {"rotation":{"0.0":[0,0,0],"0.5999":[-360,0,0],"0.6":[0,0,0]}}
+			}}
+	}
+}

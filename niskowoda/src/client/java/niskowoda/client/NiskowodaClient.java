@@ -18,6 +18,7 @@ import niskowoda.client.dev.Script;
 import niskowoda.client.fx.CommonLooks;
 import niskowoda.client.fx.Fx;
 import niskowoda.client.fx.Mat;
+import niskowoda.client.fx.Soundscape;
 import niskowoda.client.fx.StatusFx;
 import niskowoda.client.hero.HeroClient;
 import niskowoda.client.hero.HeroClients;
@@ -47,6 +48,7 @@ public final class NiskowodaClient implements ClientModInitializer {
 	}
 
 	private static void tick(Minecraft mc) {
+		Soundscape.tick(mc);
 		if (mc.level == null || mc.isPaused()) return; if (World.arena) { World.clientTick(); for (UnitView u : World.units.values()) { StatusFx.tick(u); HeroClient h = u.client(); if (h != null && !u.dead()) h.tick(u); } CommonLooks.tick(); Fx.tick(); } Screens.tick(mc);
 	}
 }

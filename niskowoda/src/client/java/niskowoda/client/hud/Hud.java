@@ -79,7 +79,7 @@ public final class Hud {
 	private static final Status.Type[] SHOWN = {Status.Type.STUN, Status.Type.ROOT, Status.Type.SILENCE, Status.Type.SLOW}; private static final String[] SHOWN_TEX = {"status_stun", "status_root", "status_silence", "status_slow"};
 
 	private static void hero(HudPen p, UnitView u, HeroDef def) {
-		float x = 8, y = p.h - 52; p.rect(x + 5, y + 5, 34, 34, 0xFF1C2230); p.image("portrait/" + def.id, x + 6, y + 6, 32, 32, u.dead() ? 0xFF606060 : -1); p.image("frame_portrait", x, y); p.rect(x + 30, y + 31, 13, 11, INK); p.text(u.level + "", x + 36.5f, y + 33, 1, AMBER, 0.5f, true);
+		float x = 8, y = p.h - 52; p.rect(x + 5, y + 5, 34, 34, 0xFF1C2230); p.image("portrait/" + def.id, x + 6, y + 6, 32, 32, u.dead() ? 0xFF606060 : -1); p.image("frame_portrait", x, y); p.text(u.level + "", x + 34.5f, y + 32.5f, 1, AMBER, 0.5f, true);
 		float hp = u.hp / u.maxHp, bx = x + 48, by = y + 25; u.hpShown = u.hpShown < 0 ? hp : u.hpShown + (hp - u.hpShown) * 0.08f; p.rect(bx + 2, by + 3, 180, 10, 0xE0141319); p.rect(bx + 2, by + 3, 180 * u.hpShown, 10, 0xFFF0D8B0);
 		p.image(HudPen.gui("bar_fill"), bx + 2, by + 3, 180 * hp, 10, 0, 0, hp, 1, hp < 0.35f ? 0xFFE0643C : 0xFF7CC46A); if (u.shield > 0) p.rect(bx + 2, by + 3, Math.min(180, 180 * u.shield / u.maxHp), 3.5f, 0xFFBFE6FF); p.image("bar_health", bx, by); p.text(Math.round(u.hp) + " / " + Math.round(u.maxHp), bx + 92, by + 4, 1, -1, 0.5f, true);
 		p.image("icon_amber", bx, by - 18, 14, 14, -1); p.text(World.amber + "", bx + 17, by - 15, 1, AMBER, 0, true);
@@ -108,7 +108,7 @@ public final class Hud {
 		World.MatchInfo m = World.match; int a = World.team.ordinal(), b = 1 - a; int s = Math.max(0, m.time) / 20; float x = p.w / 2f - 80, y = 3; p.image("panel_top", x, y);
 		p.text(m.phase == 0 ? (m.time + 19) / 20 + "" : String.format("%d:%02d", s / 60, s % 60), x + 80, y + 14, 1, m.time > 20 * 60 * 17 ? 0xFF9CE0E8 : CREAM, 0.5f, true);
 		p.text(m.kills[a] + "", x + 21, y + 9, 1.2f, ALLY_TEXT, 0.5f, true); p.text(m.kills[b] + "", x + 139, y + 9, 1.2f, FOE_TEXT, 0.5f, true); p.text(m.levels[a] + "", x + 47, y + 10, 1, AMBER, 0.5f, true); p.text(m.levels[b] + "", x + 113, y + 10, 1, AMBER, 0.5f, true);
-		p.rect(x + 12, y + 22, 44, 2, 0xC0141319); p.rect(x + 12, y + 22, 44 * m.xp[a], 2, ALLY); p.rect(x + 104, y + 22, 44, 2, 0xC0141319); p.rect(x + 148 - 44 * m.xp[b], y + 22, 44 * m.xp[b], 2, FOE);
+		p.rect(x + 6, y + 24, 52 * m.xp[a], 2, ALLY); p.rect(x + 154 - 52 * m.xp[b], y + 24, 52 * m.xp[b], 2, FOE);
 		// who is alive
 		int l = 0, r = 0; for (World.Row q : World.score) { boolean mine = q.team == World.team; float px = mine ? x - 22 - l++ * 21 : x + 163 + r++ * 21; p.rect(px, y + 5, 19, 19, mine ? ALLY : FOE); p.rect(px + 1, y + 6, 17, 17, 0xFF1C2230); p.image("portrait/" + q.hero, px + 1, y + 6, 17, 17, q.respawn > 0 ? 0xFF505058 : -1); if (q.respawn > 0) p.text((q.respawn + 19) / 20 + "", px + 9.5f, y + 11, 1, -1, 0.5f, true); else { UnitView u = World.unit(q.id); if (u != null) { p.rect(px, y + 25, 19, 2, 0xC0141319); p.rect(px, y + 25, 19 * u.hp / u.maxHp, 2, mine ? 0xFF7CC46A : FOE); } if (q.ult && mine) p.rect(px + 14, y + 4, 5, 5, AMBER); } }
 	}

@@ -83,8 +83,10 @@ public final class Game {
 
 	// ================================================================ messages from clients
 
-	public void receive(ServerPlayer p, byte[] data) {
-		FriendlyByteBuf b = new FriendlyByteBuf(Unpooled.wrappedBuffer(data));
+	/** A message that makes no sense is dropped; it must never throw the player or the server out. */
+	public void receive(ServerPlayer p, byte[] data) { try { read(p, new FriendlyByteBuf(Unpooled.wrappedBuffer(data))); } catch (RuntimeException e) { Niskowoda.LOG.warn("Bad message from {}", p.getScoreboardName(), e); } }
+
+	private void read(ServerPlayer p, FriendlyByteBuf b) {
 		while (b.isReadable()) {
 			int op = b.readByte(); Hero h = hero(p); Seat s = seat(p);
 			switch (op) {

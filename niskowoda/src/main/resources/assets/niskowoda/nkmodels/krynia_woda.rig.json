@@ -1,0 +1,10 @@
+{
+	"scale": 1,
+	"translucent_bones": ["czolo", "srodek", "ogon", "krople"],
+	"look": [],
+	"springs": [],
+	"sockets": {"trail": {"bone": "ogon", "pos": [0, 0, 15]}},
+	"aim_bones": [],
+	"hidden": [],
+	"stride": 1.6
+}

@@ -1,0 +1,10 @@
+{
+	"scale": 1,
+	"translucent_bones": [],
+	"look": [],
+	"springs": [],
+	"sockets": {"chest": {"bone": "bryla", "pos": [0, 16, 0]}, "top": {"bone": "bryla", "pos": [0, 32, 0]}},
+	"aim_bones": [],
+	"hidden": [],
+	"stride": 1.6
+}

@@ -40,7 +40,7 @@ public final class LobbyScreen extends NkScreen {
 			AbilityDef a = d.abilities.get(i); float ay = y + 46 + i * 34; String ak = k + "." + a.id(); p.image("ability/" + d.id + "_" + a.id(), x + 10, ay, 28, 28, -1); p.text(tr(ak), x + 45, ay, 0.9f, i == 3 ? AMBER : CREAM, 0, true); p.paragraph(tr(ak + ".desc"), x + 45, ay + 10, 158, 0.66f, DIM, 3);
 			if (over(x + 8, ay - 2, 196, 32)) tip(p, "ability/" + d.id + "_" + a.id(), tr(ak), i == 3 ? AMBER : CREAM, tr("niskowoda.cooldown", Math.round(a.cooldown())) + (a.duet() ? "  ·  " + tr("niskowoda.duet") : ""), tr(ak + ".desc"));
 		}
-		String[] extra = {"primary", "secondary", "passive"}; for (int i = 0; i < 3; i++) { float ex = x + 4 + i * 68; String ek = k + "." + extra[i]; board(p, ex, y + 186, 66, 38); p.image("ability/" + d.id + "_" + extra[i], ex + 7, y + 193, 24, 24, -1); p.paragraph(tr("niskowoda." + extra[i]), ex + 34, y + 201, 30, 0.6f, DIM, 1); if (over(ex, y + 186, 66, 38)) tip(p, "ability/" + d.id + "_" + extra[i], tr(ek), CREAM, tr("niskowoda." + extra[i]), tr(ek + ".desc")); }
+		String[] extra = {"primary", "secondary", "passive"}; for (int i = 0; i < 3; i++) { float ex = x + 4 + i * 68; String ek = k + "." + extra[i]; board(p, ex, y + 186, 66, 38); p.image("ability/" + d.id + "_" + extra[i], ex + 7, y + 193, 24, 24, -1); p.paragraph(tr("niskowoda." + extra[i]), ex + 34, y + 199, 28, 0.6f, DIM, 2); if (over(ex, y + 186, 66, 38)) tip(p, "ability/" + d.id + "_" + extra[i], tr(ek), CREAM, tr("niskowoda." + extra[i]), tr(ek + ".desc")); }
 	}
 
 	private static String roles(HeroDef d) { StringBuilder b = new StringBuilder(); for (String r : d.roles) b.append(b.isEmpty() ? "" : ", ").append(tr("niskowoda.role." + r)); return b + "  ·  " + tr("niskowoda.lane." + d.lane); }

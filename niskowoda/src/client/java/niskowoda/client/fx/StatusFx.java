@@ -21,8 +21,8 @@ public final class StatusFx {
 		if (u.has(Type.SLEEP)) for (int i = 0; i < 2; i++) { float k = (t * 0.028f + i * 0.5f) % 1; d.sprite(Mat.GLOW, "zzz", head.add(d.right.scale(0.25 + k * 0.5 + Math.sin(k * 9) * 0.08)).add(0, k * 1.1, 0), 0.35f + k * 0.4f, -12 + k * 20, Draw.alpha(0xFFE8E4FF, Math.min(1, Math.min(k * 5, (1 - k) * 3)))); }
 		if (u.has(Type.SILENCE)) d.sprite(Mat.GLOW, "status_silence", head.add(0, 0.15, 0), 0.42f, 0, 0xFFE8E0F8);
 		if (u.has(Type.ROOT) || u.has(Type.TRAPPED)) d.ground(Mat.GLOW, "status_root", at, u.width * 0.9f + 0.3f, 0, 0xD0D8C890);
-		if (u.shield > 0.5f && u.hero()) { float k = Math.clamp(u.shield / 160, 0.35f, 1f); d.sprite(Mat.GLOW, "shield", at.add(0, u.height * 0.52, 0), u.height * 1.45f, 0, Draw.alpha(0x60C8E8FF, k)); }
-		if (u.has(Type.INVULNERABLE)) d.sprite(Mat.GLOW, "shield", at.add(0, u.height * 0.52, 0), u.height * 1.6f, t * 2, 0x80FFE8B0);
+		if (u.shield > 0.5f && u.hero()) { float k = Math.clamp(u.shield / 160, 0.35f, 1f); d.sprite(Mat.GLOW, "shield", at.add(0, u.height * 0.52, 0), u.height * 1.45f, 0, Draw.alpha(u.mine() ? 0x28C8E8FF : 0x60C8E8FF, k)); }
+		if (u.has(Type.INVULNERABLE)) d.sprite(Mat.GLOW, "shield", at.add(0, u.height * 0.52, 0), u.height * 1.6f, t * 2, u.mine() ? 0x20FFE8B0 : 0x80FFE8B0);
 	}
 
 	/** Particles, 20 times a second. */

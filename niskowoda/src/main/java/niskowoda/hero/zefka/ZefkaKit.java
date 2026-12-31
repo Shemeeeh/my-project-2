@@ -125,7 +125,7 @@ public final class ZefkaKit extends Kit {
 		return h.in.held(Input.SNEAK) ? -1 : h.in.held(Input.JUMP) ? 1 : 0;
 	}
 
-	private void scare() { fear = 100; panicUntil = m.tick + PANIC; h.play("panic"); h.sound("zefka.panic"); m.fx("zefka.panic", h, sail()); }
+	private void scare() { fear = 100; panicUntil = m.tick + PANIC; h.play("panic"); h.sound("zefka.scared"); m.fx("zefka.panic", h, sail()); }
 
 	/** The hit shapes follow the kite: a cross in the sail, the stone at the bottom, and the glowing knot of a very frightened kite as the weak spot. */
 	private void shapes() {
@@ -192,7 +192,7 @@ public final class ZefkaKit extends Kit {
 
 	private void unhitch() {
 		if (mode != Mode.RIDE) return; boolean fell = !friend.alive(); Vec3 at = fell ? m.ground(h.pos) : friend.pos;
-		settle(); h.teleport(at); h.sound("zefka.a1_end");
+		settle(); h.teleport(at); h.sound("zefka.flap", 1, 0.9f);
 		if (fell) scare();
 	}
 
@@ -202,7 +202,7 @@ public final class ZefkaKit extends Kit {
 	private void settle() {
 		mode(Mode.LINE, 1); seat = 0; if (lift != null) { lift.end(); lift = null; } h.abilities[0].active = h.abilities[3].active = false; roofs[0] = roofs[1] = roofs[2] = 99;
 		if (gruda == null) return;
-		if (gruda.spot().distanceToSqr(h.pos) > 4) { m.fx("zefka.yank", h, gruda.pos); h.sound("zefka.yank"); }
+		if (gruda.spot().distanceToSqr(h.pos) > 4) { m.fx("zefka.yank", h, gruda.pos); h.sound("zefka.secondary", 0.8f, 1.1f); }
 		drop();
 	}
 
@@ -213,7 +213,7 @@ public final class ZefkaKit extends Kit {
 		Vec3 to = h.aimGround(12); int all = WINDUP + LEAP; mode(Mode.LEAP, all); h.busy(all + 2); h.hold(WINDUP); h.play("a2"); h.sound("zefka.a2");
 		mark = m.zone(h, "zefka.lece.mark", to, 2.5f, all).data(h.id, WINDUP).spawn();
 		h.afterUnlessStunned(WINDUP, () -> h.leap(to, LEAP, 2.4 + to.distanceTo(h.pos) * 0.12, () -> {
-			mode(Mode.LINE, 1); mark = null; h.play("a2_end"); h.sound("zefka.a2_end"); m.fx("zefka.crash", h, h.pos, Vec3.ZERO, 2.5f, 0);
+			mode(Mode.LINE, 1); mark = null; h.play("a2_end"); h.sound("common.land", 1, 0.8f); h.sound("zefka.step", 1, 0.7f); m.fx("zefka.crash", h, h.pos, Vec3.ZERO, 2.5f, 0);
 			combat.blast(h, h.pos.add(0, 0.5, 0), 2.6, FLING, 1, "zefka.lece", u -> { if (u.kind != UnitKind.STRUCTURE) Hero.knock(u, h.pos, 1, 0.34); });
 		}));
 		return true;
@@ -257,14 +257,14 @@ public final class ZefkaKit extends Kit {
 	/** A swoop instead of the ordinary dodge. */
 	@Override protected boolean dodge() {
 		if (mode == Mode.LINE || mode == Mode.RIDE) return false;
-		if (mode == Mode.FLY) { Vec3 v = h.look().scale(0.55); if (h.player != null) Net.force(h, Net.FORCE_ADD, 0, v); else h.vel = h.vel.add(v); h.play("dodge"); h.sound("zefka.swoop"); m.fx("zefka.swoop", h, h.pos); }
+		if (mode == Mode.FLY) { Vec3 v = h.look().scale(0.55); if (h.player != null) Net.force(h, Net.FORCE_ADD, 0, v); else h.vel = h.vel.add(v); h.play("dodge"); h.sound("zefka.flap", 1, 1.25f); m.fx("zefka.swoop", h, h.pos); }
 		return true;
 	}
 
 	void clung(Hero to) { h.giveShield(to, "zefka.gruda", SHIELD, Math.max(60, RISE + FLY - age() + 40)); }
 
 	private void stamp() {
-		bombs--; nextBomb = m.tick + 7; h.play("ult_drop"); h.sound("zefka.drop"); double g = 0.05;
+		bombs--; nextBomb = m.tick + 7; h.play("ult_drop"); h.sound("zefka.flap", 1, 0.8f); double g = 0.05;
 		Vec3 from = h.pos.add(0, 0.2, 0), v = h.vel.multiply(0.75, 0.4, 0.75).add(0, -0.3, 0), p = from, s = v; int t = 0;
 		for (; t < 70; t++) { s = s.add(0, -g, 0); BlockHitResult b = combat.clip(p, p.add(s)); if (b != null) { p = b.getLocation(); break; } p = p.add(s); }
 		Zone z = m.zone(h, "zefka.stamp.mark", p, 2, t + 2).spawn();
@@ -273,7 +273,7 @@ public final class ZefkaKit extends Kit {
 	}
 
 	private void burst(Vec3 at, Zone z) {
-		z.cancel(); m.fx("zefka.stamp", h, at, Vec3.ZERO, 2, 0); m.sound("zefka.stamp", at, 1, 1);
+		z.cancel(); m.fx("zefka.stamp", h, at, Vec3.ZERO, 2, 0); m.sound("zefka.impact", at, 1, 0.6f); m.sound("common.land", at, 1, 0.9f);
 		combat.blast(h, at.add(0, 0.3, 0), 2, STAMP, 1, "zefka.duza", null);
 	}
 
@@ -283,7 +283,7 @@ public final class ZefkaKit extends Kit {
 		Vec3 from = h.pos, to = gruda.spot(); int n = (int) Math.clamp(Math.ceil(from.distanceTo(to) / 1.15), 9, 60); mode(Mode.HOME, n); h.busy(n); h.play("ult_end"); h.sound("zefka.ult_end"); m.fx("zefka.home", h, from, to, n, 0);
 		h.path(n, i -> from.lerp(to, (i + 1.0) / n), 0, () -> {
 			Vec3 spot = gruda == null ? h.pos : gruda.spot(); if (spot.distanceToSqr(h.pos) > 2) h.teleport(spot);
-			settle(); height = rel = LOW; h.play("land"); m.fx("zefka.back", h, h.pos); h.sound("zefka.back");
+			settle(); height = rel = LOW; h.play("land"); m.fx("zefka.back", h, h.pos); h.sound("common.land", 0.8f, 1.2f);
 		});
 	}
 

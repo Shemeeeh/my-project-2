@@ -244,10 +244,9 @@ def dial(t):
     r, a = np.hypot(x, y), np.degrees(np.arctan2(x, y)) % 360
     d = np.abs((a + 15) % 30 - 15) * np.pi / 180 * r                                         # distance to the next hour line
     big = np.abs((a + 45) % 90 - 45) * np.pi / 180 * r
-    t.set((r > 6.1) & (r < 8.7) & ((d < .55) | (big < 1.05)), color=None, level=.10, lock=True)
+    t.set((r > 6.1) & (r < 8.7) & ((d < .55) | (big < 1.05)), ramp=INNER, level=.10, lock=True)
     t.set((r > 9.1), ramp=BRONZE, level=.5, lock=True)
     t.add((r < 5.2) & (r > 4.4), -.14)
-    t.set(line([(-9, 98.5, 0), (-4, 96, 0), (-2.6, 99, 0), (.6, 101.6, 0)], .5)(t) if False else np.zeros_like(r, bool), level=.2)
 
 
 frame_ = tw.cylinder((CX, 94.5, CZ - 17.6), 11.4, 3, trim, axis='z')

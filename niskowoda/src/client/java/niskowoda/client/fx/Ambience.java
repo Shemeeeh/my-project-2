@@ -52,5 +52,7 @@ final class Ambience {
 		if (every(2)) Fx.p("paper").frames(4).at(near(c, 16, 4).add(0, 0, -dir * 10)).vel(0.04, 0.02, dir * 0.5).jitter(0.08).size(0.22f).color(0xE0F4EAD0).randomRoll().spin(17).life(40, 16).spawn(); if (every(2)) Fx.p("sand_spray").at(near(c, 14, 1).add(0, -2, -dir * 6)).vel(0, 0.02, dir * 0.4).size(0.6f, 1.2f).color(0x70F0E0BC, 0x20F0E0BC).life(14, 6).spawn();
 	}
 
+	/** Name of the part of the town the camera is in, "" outside. */
+	static String here() { return arena == null ? "" : zone(Minecraft.getInstance().gameRenderer.mainCamera().position()); }
 	private static String zone(Vec3 c) { for (Arena.Area a : arena.areas) if (a.box().contains(c)) return a.zone(); return ""; }
 }

@@ -60,7 +60,7 @@ public final class KafelKit extends Kit {
 
 	@Override protected void tick() {
 		Zone tide = m.director.tide(); boolean drowned = tide != null && tide.inStrip(h.pos, 2.5);
-		if (loaves < LOAVES && !drowned && (bake += h.stats.reload / BAKE) >= 1) { bake = 0; loaves++; h.sound("kafel.reload", 0.8f, 1.1f); if (corn == 0 && !h.isBusy() && m.tick > nextCorn + 16 && m.tick > nextLoaf) h.play("reload"); m.fx("kafel.gotowe", h, h.pos); }
+		if (loaves < LOAVES && !drowned && (bake += h.stats.reload / BAKE) >= 1) { bake = 0; loaves++; h.sound("kafel.clack", 0.35f, 1.5f); if (corn == 0 && !h.isBusy() && m.tick > nextCorn + 16 && m.tick > nextLoaf) h.play("reload"); m.fx("kafel.gotowe", h, h.pos); }
 		if (loaves == LOAVES) bake = 0;
 		if (m.tick % 5 == 0) { near = 0; for (Hero o : m.heroes) if (o != h && o.alive() && o.dist(h) < 5.5) near++; near = Math.min(4, near); }
 		erupt(); bench(); if (m.tick < shoveUntil) shove();
@@ -79,7 +79,7 @@ public final class KafelKit extends Kit {
 		if (burst > 0 || m.tick < nextCorn) return;
 		if (h.in.held(Input.PRIMARY)) {
 			if (corn >= pot()) return;
-			if (corn == 0) { corn = 1; h.sound("kafel.charge", 0.7f, 1); }
+			if (corn == 0) { corn = 1; h.sound("kafel.reload", 0.8f, 1.15f); }
 			corn++; nextCorn = m.tick + h.fireDelay(0.1f);
 			if (corn >= pot()) m.fx("kafel.pelny", h, h.muzzle());
 		} else if (corn > 0) {
@@ -94,7 +94,7 @@ public final class KafelKit extends Kit {
 			v = v.add((m.random.nextGaussian()) * 0.055, m.random.nextGaussian() * 0.045, m.random.nextGaussian() * 0.055);
 			m.projectile(h, "kafel.ziarno", from, v).radius(0.24).gravity(0.045).life(Math.round(17 * h.stats.range)).data(m.random.nextInt(360))
 				.onUnit((p, hit) -> { combat.weapon(h, hit.unit(), KERNEL, "kafel.prazona", hit.at(), hit.weak()); keepFull(hit.unit()); }).spawn();
-			if (burst % 3 == 0) h.sound("kafel.pop", 0.6f, 0.9f + m.random.nextFloat() * 0.3f);
+			if (burst % 3 == 0) h.sound("kafel.popcorn", 0.6f, 0.9f + m.random.nextFloat() * 0.3f);
 		}
 		if (burst == 0) popped = 0;
 	}
@@ -143,7 +143,7 @@ public final class KafelKit extends Kit {
 		if (n >= 4) {
 			if (z != null) z.end(); else o.status.clearMark(FED);
 			o.status.mark(SLEPT, 1, 1, 200 + NAP); o.status.add(Status.Type.SLEEP, "kafel.nap", 1, NAP, h);
-			if (o.status.has(Status.Type.SLEEP)) { m.sound("kafel.sjesta", o.center(), 1, 1); m.zone(h, "kafel.drzemka", o.pos, 1, NAP).data(o.id, 0).onTick(q -> { if (!o.status.has(Status.Type.SLEEP)) q.end(); }).spawn(); }
+			if (o.status.has(Status.Type.SLEEP)) { m.sound("kafel.a2", o.center(), 1, 0.75f); m.zone(h, "kafel.drzemka", o.pos, 1, NAP).data(o.id, 0).onTick(q -> { if (!o.status.has(Status.Type.SLEEP)) q.end(); }).spawn(); }
 		} else if (z != null) z.ticks = z.age + FED_TICKS;
 		else { double[] ran = {0}; m.zone(h, "kafel.syty", o.pos, 1, FED_TICKS).data(o.id, n).onTick(q -> digest(q, o, ran)).onEnd(q -> { o.status.clearMark(FED); o.status.remove(Status.Type.SLOW, FED); }).spawn(); }
 	}
@@ -190,7 +190,7 @@ public final class KafelKit extends Kit {
 	}
 
 	private void bloom(Vec3 at) {
-		Vec3 c = m.ground(at).add(0, 1, 0); m.sound("kafel.dym", c, 1.2f, 1); int[] wind = {0};
+		Vec3 c = m.ground(at).add(0, 1, 0); m.sound("kafel.a1", c, 0.8f, 0.7f); int[] wind = {0};
 		m.zone(h, "kafel.dym", c, 5, 110).opaque().onTick(z -> {
 			if (m.director.windy() && m.arena.inZone("falochron", z.pos) && ++wind[0] > 25) { z.end(); return; }
 			if (z.age % 5 != 0) return;
@@ -243,7 +243,7 @@ public final class KafelKit extends Kit {
 
 	/** Creak, then the oven door bites. */
 	private boolean snap() {
-		snapUntil = m.tick + 8; h.busy(15); corn = burst = 0; h.play("a3"); h.sound("kafel.a3");
+		snapUntil = m.tick + 8; h.busy(15); corn = burst = 0; h.play("a3"); h.sound("kafel.creak");
 		m.zone(h, "kafel.trzask.warn", h.pos.add(h.lookFlat().scale(1.7)), 2, 8).onTick(z -> { z.pos = h.pos.add(h.lookFlat().scale(1.7)); if (h.status.stunned()) z.end(); }).spawn();
 		h.afterUnlessStunned(8, () -> {
 			boolean bit = false;
@@ -251,7 +251,7 @@ public final class KafelKit extends Kit {
 				bit = true; combat.ability(h, u, SLAM, "kafel.trzask");
 				if (u.alive()) u.status.add(Status.Type.ROOT, "kafel.trzask", 1, Math.min(30, 18 + 4 * u.status.marks(FED)), h);
 			}
-			m.fx("kafel.trzask", h, h.offset(0, 0.9, 1.3), h.lookFlat(), bit ? 1 : 0, 0); h.sound("kafel.trzask", 1.2f, bit ? 0.95f : 1.1f);
+			m.fx("kafel.trzask", h, h.offset(0, 0.9, 1.3), h.lookFlat(), bit ? 1 : 0, 0); h.sound("kafel.clack", bit ? 1.3f : 0.9f, bit ? 0.9f : 1.15f);
 		});
 		return true;
 	}
@@ -279,7 +279,7 @@ public final class KafelKit extends Kit {
 
 	/** No real dodge: he shoves himself a short way and whoever stands there gives way. */
 	@Override protected boolean dodge() {
-		h.play("dodge"); h.sound("kafel.dodge"); m.fx("kafel.szur", h, h.pos);
+		h.play("dodge"); h.sound("kafel.step", 1.6f, 0.75f); m.fx("kafel.szur", h, h.pos);
 		h.dash(h.in.move.lengthSqr() > 0.01 ? h.in.move : h.lookFlat(), 3.2, 9, 0.1f); shoveUntil = m.tick + 9; shoved.clear();
 		return true;
 	}

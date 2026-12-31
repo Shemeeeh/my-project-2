@@ -1,0 +1,10 @@
+{
+	"scale": 1,
+	"translucent_bones": [],
+	"look": [],
+	"springs": [],
+	"sockets": {"trail": {"bone": "koniec", "pos": [0, 0, 12]}},
+	"aim_bones": [],
+	"hidden": [],
+	"stride": 1.6
+}

@@ -67,6 +67,6 @@ final class Table extends Deployable {
 
 	private void clear() {
 		match.blocks.remove(wall); match.nav.setBlocked(box(), false); feast.end();
-		match.fx("kafel.stol_koniec", this, pos, lookFlat(), dead ? 1 : 0, alongX ? 1 : 0); match.sound(dead ? "kafel.stol_pekl" : "kafel.step", center(), 1.4f, 0.8f);
+		match.fx("kafel.stol_koniec", this, pos, lookFlat(), dead ? 1 : 0, alongX ? 1 : 0); match.sound(dead ? "kafel.clack" : "kafel.ult_end", center(), dead ? 1.5f : 0.8f, dead ? 0.75f : 1);
 	}
 }

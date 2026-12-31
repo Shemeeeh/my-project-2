@@ -5,46 +5,56 @@ import net.minecraft.world.phys.Vec3;
 import niskowoda.client.fx.Draw;
 import niskowoda.client.fx.Fx;
 import niskowoda.client.fx.Mat;
+import niskowoda.client.model.Animator;
 import niskowoda.client.model.Models;
 import niskowoda.client.model.NkModel;
 import niskowoda.client.model.Pose;
 
-/** Everything of glass that Bolko's effects share: balls with a wobble, bursts, flat panes. */
+/** Everything of glass that Bolko's effects share: blown things with a wobble, the light on them, bursts, flat panes. */
 final class Glass {
 	private Glass() {}
 
 	static final int LIGHT = 0xFFE4FBF0, SEA = 0xFF9ADBC6, DEEP = 0xFF3F8F8A, HOT = 0xFFFFB394, WARM_RIM = 0xFFFFC2A6;
 
-	/** One ball: keeps its pose between frames. */
-	static final class Ball {
+	/** One blown thing. Keeps its pose between frames; the model's sockets "mid" and "rim" say where its middle and its wall are. */
+	static final class Blown {
 		private Pose pose; private int generation = -1;
 
-		/** @param stretch height against width, 1 = round; @param alpha 0..1 of rim and reflections; @param tint colour of the panes */
-		void draw(Draw d, String model, Vec3 mid, float r, float stretch, float yaw, float tilt, int tint, int rim, float alpha) {
-			NkModel m = Models.get(model); float wide = 1 / (float) Math.sqrt(stretch);
-			if (m != null) {
-				if (pose == null || pose.model != m || generation != Models.generation) { pose = new Pose(m); generation = Models.generation; }
-				float s = r / Math.max(0.05f, m.radius), up = (m.height - m.radius) * s; pose.clear();
-				for (int i = 0; i < m.bones.length; i++) if (m.bones[i].parent < 0) { pose.scl[i * 3] = pose.scl[i * 3 + 2] = wide; pose.scl[i * 3 + 1] = stretch; }
-				Vec3 at = mid.subtract(0, up * stretch, 0); pose.build(at, yaw, tilt, 0, s, 0); d.submit(pose, at, tint, d.light(mid), OverlayTexture.NO_OVERLAY);
-			}
-			// what makes it glass: a rim that is bright from every side, a window reflection above and its echo below
-			float w = r * 2.14f * wide, h = r * 2.14f * stretch; Vec3 near = mid.subtract(d.fwd.scale(r * 0.2));
-			d.sprite(Mat.GLOW, "shield", near, w, h, 0, 0, 1, Draw.alpha(rim, 0.55f * alpha));
-			d.sprite(Mat.GLOW, "bubble", near, w * 0.97f, h * 0.97f, 0, 0, 1, Draw.alpha(LIGHT, 0.4f * alpha));
-			Vec3 front = mid.subtract(d.fwd.scale(r * 0.9));
-			d.sprite(Mat.GLOW, "dot", front.add(d.up.scale(h * 0.24)).subtract(d.right.scale(w * 0.22)), r * 0.34f, r * 0.2f, 40, 0, 1, Draw.alpha(0xFFFFFFFF, 0.75f * alpha));
-			d.sprite(Mat.GLOW, "dot", front.subtract(d.up.scale(h * 0.25)).add(d.right.scale(w * 0.23)), r * 0.2f, r * 0.11f, 40, 0, 1, Draw.alpha(0xFFFFFFFF, 0.4f * alpha));
+		/** The pose in a clip at a time in seconds (null = at rest), free to be changed; null while there is no such model. */
+		Pose pose(String model, String clip, float time) {
+			NkModel m = Models.get(model); if (m == null) return null; if (pose == null || pose.model != m || generation != Models.generation) { pose = new Pose(m); generation = Models.generation; }
+			pose.clear(); if (clip != null && m.clips.containsKey(clip)) Animator.sampleClip(pose, m.clips.get(clip), time); return pose;
+		}
+
+		/** Draws the pose so that its middle is at a point and its wall r away. */
+		void submit(Draw d, Vec3 mid, float r, float wide, float high, float yaw, float tilt, int tint, int light) {
+			NkModel m = pose.model; NkModel.Socket c = m.sockets.get("mid"), w = m.sockets.get("rim"); float s = r * 16 / w.x; for (int i = 0; i < m.bones.length; i++) if (m.bones[i].parent < 0) { pose.scl[i * 3] = pose.scl[i * 3 + 2] = wide; pose.scl[i * 3 + 1] = high; }
+			Vec3 at = mid.subtract(0, c.y / 16 * s * high, 0); pose.build(at, yaw, tilt, 0, s, 0); d.submit(pose, at, tint, light, OverlayTexture.NO_OVERLAY);
+		}
+
+		/** A ball. @param stretch height against width, 1 = round */
+		void ball(Draw d, Vec3 mid, float r, float stretch, float yaw, float tilt, int tint, int rim, float alpha, float t) {
+			float wide = 1 / (float) Math.sqrt(stretch); if (pose("bolko_banka", "idle", t / 20) != null) submit(d, mid, r, wide, stretch, yaw, tilt, tint, d.light(mid)); shine(d, mid, r * 1.05f, wide, stretch, rim, alpha);
 		}
 	}
 
-	/** Glass breaks: flash, the skin of the bubble, bits of glass, sparks to the edge of the danger, glitter that hangs a while. */
+	/** The light on a ball: always turned to the viewer, in front of the wall. */
+	static void shine(Draw d, Vec3 mid, float r, float wide, float high, int rim, float alpha) {
+		double far = mid.distanceTo(d.cam); if (far < r * 1.4) return; double k = (far - r * 1.03) / far; float size = 2 * r * (float) (k / Math.sqrt(1 - r * r / (far * far)));
+		d.sprite(Mat.GLOW, "bolko_szklo", d.cam.lerp(mid, k), size * wide, size * high, 0, 0, 1, Draw.alpha(rim, alpha));
+	}
+
+	/** Something flat on the near side of a round thing, for cracks. */
+	static void onFront(Draw d, String tex, Vec3 mid, float r, float size, float roll, int color) { double far = mid.distanceTo(d.cam); if (far < r * 1.4) return; double k = (far - r * 1.06) / far; d.sprite(Mat.GLOW, tex, d.cam.lerp(mid, k), size * (float) k, roll, color); }
+
+	/** Glass breaks: flash, the wall that falls apart, bits of glass, sparks to the edge of the danger, glitter that hangs a while. */
 	static void burst(Vec3 at, float reach, float r, int bits) {
-		Fx.p("flash").at(at).size(r * 2.4f, r * 4).color(0xF0F2FFF8).glow().life(3).spawn();
-		Fx.paint(5, (d, t) -> d.sprite(Mat.GLOW, "bubble_pop", at, r * 2.7f, r * 2.7f, 20, Math.min(2, (int) (t * 3)), 3, Draw.alpha(LIGHT, 1 - t * 0.5f)));
-		Fx.paint(9, (d, t) -> { float k = 1 - (1 - t) * (1 - t); d.sprite(Mat.GLOW, "ring", at, 2 * (r + (reach - r) * k), 0, Draw.alpha(0xC0C8F4E4, (1 - t) * (1 - t))); });
-		Fx.p("dot").mesh("bolko_odlamek").at(at).spread(r * 0.7).vel(0, 0.1, 0).jitter(0.1 + reach * 0.075).gravity(0.045).collide().size(0.9f).sizeVar(0.45f).spin(24).life(24, 16).spawn(bits);
-		for (int i = 0; i < bits; i++) { Vec3 v = Fx.ball(1); if (v.lengthSqr() < 0.05) continue; v = v.normalize(); Fx.p("spark").at(at.add(v.scale(r * 0.8))).vel(v.scale(reach * 0.2)).drag(0.2).stretch(1.7f).size(0.26f, 0.05f).glow().color(0xFFFFFFFF, SEA).life(7, 4).spawn(); }
+		float turn = Fx.random.nextInt(8) * 45;
+		Fx.p("flash").at(at).size(r * 2.6f, r * 4.2f).color(0xF0F2FFF8).glow().life(3).spawn();
+		Fx.paint(9, (d, t) -> { int f = Math.min(3, (int) (t * 4)); float s = r * 3.5f * (1 + 0.35f * t * reach / 2.5f); d.sprite(Mat.GLOW, "bolko_pek", at.subtract(0, t * t * 0.5, 0), s, s, turn, f, 4, Draw.alpha(0xFFFFFFFF, t < 0.7f ? 1 : (1 - t) / 0.3f)); });
+		Fx.paint(9, (d, t) -> { float k = ease(t); d.sprite(Mat.GLOW, "ring", at, 2 * (r + (reach - r) * k), 0, Draw.alpha(0xB0C8F4E4, (1 - t) * (1 - t))); });
+		Fx.p("dot").mesh("bolko_odlamek").at(at).spread(r * 0.7).vel(0, 0.1, 0).jitter(0.1 + reach * 0.075).gravity(0.045).collide().size(1).sizeVar(0.45f).spin(24).life(26, 18).spawn(bits);
+		for (int i = 0; i < bits; i++) { Vec3 v = Fx.ball(1); if (v.lengthSqr() < 0.05) continue; v = v.normalize(); Fx.p("spark").at(at.add(v.scale(r * 0.8))).vel(v.scale(reach * 0.2)).drag(0.2).stretch(1.7f).size(0.24f, 0.05f).glow().color(0xFFFFFFFF, SEA).life(7, 4).spawn(); }
 		Fx.p("glint").at(at).spread(reach * 0.6).vel(0, -0.015, 0).size(0.26f, 0.02f).glow().color(0xD0FFFFFF, 0x80A8E8D4).fade(0.25f, 0.5f).randomRoll().life(18, 18).spawn(8);
 	}
 

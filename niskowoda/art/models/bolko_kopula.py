@@ -1,5 +1,5 @@
 """The Aquarium: a dome of glass 7 blocks in radius. Rings of panes in lead, some stained, fish and weed drawn on the lowest ring in frosted glass.
-Bones ring0 (ground) .. ring4 (top) and `galka` move on their own; code scales the whole thing, tints it and hides nothing."""
+Bones ring0 (ground) .. ring4 (top) and `galka` move on their own: code rattles them when the dome is hit and before it caves in."""
 from bolko_lib import *
 
 m = Model('bolko_kopula', gradient=.2)
@@ -73,7 +73,7 @@ stain = {'rose': (ROSE, .26), 'sky': (SKY, .26), 'straw': (STRAW, .22), 'deep': 
 TINT = {(0, 3): 'deep', (0, 11): 'deep', (0, 19): 'deep', (1, 1): 'rose', (1, 6): 'sky', (1, 9): 'straw', (1, 14): 'rose', (1, 17): 'sky', (1, 22): 'straw', (2, 2): 'sky', (2, 5): 'straw', (2, 8): 'rose', (2, 11): 'deep', (3, 1): 'rose', (3, 4): 'deep', (3, 7): 'sky', (3, 10): 'straw'}
 DRAW = {(0, 0): FISH, (0, 5): WEED, (0, 8): SMALL, (0, 13): JELLY, (0, 16): SHELL, (0, 21): WEED, (0, 23): SMALL, (0, 10): FISH}
 rim_cube, made = {}, {}
-LEADY = mat.custom(LEAD, fn=lambda t: (t.lvl.__setitem__(slice(None), .46), t.set(t.v == 0, level=.86), t.set(t.v == t.h - 1, level=.2)), level=.5, ao=0, contact=0, edge=0, grad=0, face=.6)
+LEADY = mat.custom(LEAD, fn=lambda t: (t.lvl.__setitem__(slice(None), .62), t.set(t.v == 0, level=.98), t.set(t.v == t.h - 1, level=.2)), level=.5, ao=0, contact=0, edge=0, grad=0, face=.6)
 for k, name in enumerate(NEAR):
     n, a, b = NEAR[name], RING[k], RING[k + 1]
     ring = dome.bone(name, (0, a[1], 0))
@@ -88,9 +88,9 @@ for k, name in enumerate(NEAR):
     # lead: a hoop under every ring and a rib between the panes. Vertices of the polygon lie half a pane away
     ph = np.pi / n
     pt = lambda r, y, i, f=1.0: (np.sin(2 * ph * i + ph) * r / np.cos(ph) * f, y, -np.cos(2 * ph * i + ph) * r / np.cos(ph) * f)
-    w = (3.4, 2.4, 2.6, 2.4, 2.2)[k]
+    w = (3.2, 2.0, 2.4, 2.0, 1.8)[k]
     for i in range(n):
-        ring.limb(pt(*a, i), pt(*b, i), 2.0 if k < 4 else 1.6, LEADY, grow=.4)
+        ring.limb(pt(*a, i), pt(*b, i), 1.7 if k < 4 else 1.4, LEADY, grow=.4)
         ring.limb(pt(*a, i - 1), pt(*a, i), w, LEADY, grow=.5)
 # cap: a round eye of thick glass with the same warm curl on it as on all his work
 cap = dome.bone('galka', (0, RING[-1][1], 0))
@@ -115,10 +115,6 @@ c.mark('stand', .26)
 c = m.clip('idle', 6, loop=True)
 c.scale('kopula', [(0, (1.003, .997, 1.003)), (3, (.997, 1.004, .997))])
 c.sway('galka', 'z', 2, 3)
-# a blow from outside or the last second: every ring rattles in its own time
-c = m.clip('groan', .4, loop=True)
-for k, b in enumerate(RINGS):
-    c.sway(b, 'y', .5, .2, phase=.17 * k).sway(b, 'x', .22, .1, phase=.31 * k)
 # caves in: the top falls first, the walls turn after it into one point
 c = m.clip('death', .3)
 for k, b in enumerate(RINGS):

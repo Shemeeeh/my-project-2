@@ -21,7 +21,7 @@ import niskowoda.client.world.UnitView;
 import niskowoda.client.world.Vision;
 import niskowoda.client.world.World;
 import niskowoda.client.world.ZoneView;
-import niskowoda.core.Status;
+import niskowoda.hero.kafel.KafelKit;
 
 public final class KafelClient extends HeroClient {
 	static final int CREAM = 0xFFF6ECD8, STEAM = 0xD0F4EEE4, CRUST = 0xFFC98A4B, CRUMB = 0xFF8E5A34, FIRE = 0xFF93ECC9, FIRE_DARK = 0xFF2F9A80, SOOT = 0xFF4A4350, PLUM = 0xFF774861, WARM = 0xFFFFC98A;
@@ -67,7 +67,7 @@ public final class KafelClient extends HeroClient {
 	/** Right, up, forward in the unit's space. */
 	private static Vec3 offset(UnitView u, double r, double up, double f) { double a = Math.toRadians(u.bodyYaw()), c = Math.cos(a), s = Math.sin(a); return new Vec3(-c * r - s * f, up, -s * r + c * f); }
 
-	private static float yaw(Vec3 v) { return (float) Math.toDegrees(Math.atan2(-v.x, v.z)); }
+	static float yaw(Vec3 v) { return (float) Math.toDegrees(Math.atan2(-v.x, v.z)); }
 
 	// ---------------------------------------------------------------- looks
 
@@ -100,7 +100,7 @@ public final class KafelClient extends HeroClient {
 
 	private static void bread() {
 		Looks.onProjectile("kafel.bochenek", new ProjectileLook() {
-			@Override public void draw(ProjectileView p, Draw d, float pt) { d.mesh("kafel_bochenek", p.at(pt), yaw(p.vel), (p.age + pt) * -26, 0, 1); }
+			@Override public void draw(ProjectileView p, Draw d, float pt) { d.mesh("kafel_bochenek", "idle", 0.4f, p.at(pt), yaw(p.vel), (p.age + pt) * -26, 0, 1, -1, 0); }
 			@Override public void tick(ProjectileView p) { Fx.p("puff").frames(4).at(p.pos).jitter(0.015).size(0.28f, 0.55f).color(0xA0F8F0E4, 0x20E8DCD0).randomRoll().life(12, 4).spawn(); if (p.age % 2 == 0) Fx.p("dot").at(p.pos).size(0.13f, 0.02f).glow().color(WARM, 0x80FF9C5A).spread(0.2).life(9).spawn(); }
 			@Override public void end(ProjectileView p, Vec3 at, int how) { if (how == 2) { crumbs(at, 5); dust(at, 4, 0.06f); } }
 		});
@@ -115,7 +115,7 @@ public final class KafelClient extends HeroClient {
 		Looks.onZone("kafel.kromka", new ZoneLook() {
 			@Override public void draw(ZoneView z, Draw d, float pt) {
 				float t = z.time(pt), in = Math.min(1, t / 5), left = z.ticks - t; if (left < 30 && (int) (t / 3) % 2 == 0) return; Vec3 at = z.at(pt); float hop = Math.max(0, Mth.sin(t * 0.21f)) * 0.07f;
-				d.mesh("kafel_bochenek", at.add(0, 0.16 + hop, 0), z.yaw + t * 1.2f, 0, 0, in * (1.05f + hop));
+				d.mesh("kafel_bochenek", "idle", t * 0.05f, at.add(0, 0.27 + hop, 0), z.yaw + t * 1.2f, 0, 0, in * (1.2f + hop), -1, 0);
 				d.ground(Mat.GLOW, "ring_dashed", at, z.radius * in, t * 2, z.enemy() ? 0xC0FF9A6A : 0xB093ECC9); d.ground(Mat.SOFT, "shadow", at, 0.6f, 0, 0x60101828);
 			}
 			@Override public void tick(ZoneView z) { if (z.age % 8 == 0) Fx.p("puff").frames(4).at(z.pos.add(0, 0.4, 0)).vel(0, 0.03, 0).jitter(0.006).size(0.16f, 0.34f).color(0xA0F8F0E4, 0x10F0E4D8).randomRoll().life(22, 6).spawn(); }
@@ -126,7 +126,7 @@ public final class KafelClient extends HeroClient {
 			@Override public void draw(ZoneView z, Draw d, float pt) {
 				UnitView u = World.unit((int) z.a); if (u == null || u.dead() || u.enemy() && Vision.smoky(d.cam, u.center(pt))) return;
 				int n = (int) Math.ceil(z.b - 0.01f); float t = z.time(pt), left = z.ticks - t; if (left < 24 && (int) (t / 3) % 2 == 0) return; Vec3 at = u.at(pt).add(0, u.height + 1.05, 0);
-				for (int i = 0; i < n; i++) { float k = Math.min(1, z.b - i), x = (i - (n - 1) / 2f) * 0.5f; d.mesh("kafel_bochenek", at.add(d.right.scale(x)).add(0, Mth.sin(t * 0.15f + i) * 0.04, 0), t * 3 + i * 50, 20, 0, 0.32f + 0.26f * k); }
+				for (int i = 0; i < n; i++) { float k = Math.min(1, z.b - i), x = (i - (n - 1) / 2f) * 0.5f; d.mesh("kafel_bochenek", "idle", 0, at.add(d.right.scale(x)).add(0, Mth.sin(t * 0.15f + i) * 0.04, 0), t * 3 + i * 50, 20, 0, 0.32f + 0.26f * k, -1, 0); }
 			}
 			@Override public void end(ZoneView z) { UnitView u = World.unit((int) z.a); if (u != null) u.girth = 1; }
 		});
@@ -184,8 +184,9 @@ public final class KafelClient extends HeroClient {
 
 	@Override public boolean aim(int slot, UnitView u, Draw d, float pt) {
 		if (slot != 3) return false;
-		float yaw = Math.round(u.yawAt(pt) / 90) * 90f; Vec3 at = AimMarker.ground(9, pt);
+		float yaw = Math.round(u.yawAt(pt) / 90) * 90f; Vec3 at = KafelKit.tableSpot(AimMarker.ground(9, pt), yaw);
 		d.ground(Mat.GLOW, "aim_range", u.at(pt), 9.4f, 0, 0x50FFFFFF); d.ground(Mat.GLOW, "ring_dashed", at, KafelTable.RADIUS, World.tick + pt, 0x90FFD8A0); d.ground(Mat.GLOW, "aim_line", at, 0.75f, 4, yaw + 90, 0, 1, 0xE0FFF0C0);
+		d.mesh("kafel_stol", "idle", 0, at, yaw, 0, 0, 1, 0x90FFFFFF, 0);
 		return true;
 	}
 

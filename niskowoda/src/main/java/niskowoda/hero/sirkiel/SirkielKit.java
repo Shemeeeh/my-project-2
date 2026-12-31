@@ -38,8 +38,8 @@ public final class SirkielKit extends Kit {
 		.ability("ult", 115, AbilityDef.Aim.SELF, 10, 10);
 
 	public static final float NEAR = 8, FAR = 36, TOLERANCE = 1.5f, RIM = 10;
-	/** Ticks from the nearest to the farthest distance. */
-	public static final int SWEEP = 24;
+	/** Ticks from the nearest to the farthest distance: one block a tick, so a set distance is always a whole number. */
+	public static final int SWEEP = 28;
 	/** The drawn line: longest length in blocks, life in ticks. */
 	public static final double LINE = 46; public static final int LINE_LIFE = 200;
 	private static final float EXACT = 84, MISSED = 30, FIXED_EXACT = 50, FIXED_MISSED = 18;
@@ -56,7 +56,8 @@ public final class SirkielKit extends Kit {
 	private final Clip leads = new Clip(h, 5, 36);
 	private final List<Dot> line = new ArrayList<>();
 	private float radius = 14;
-	private int openAt = -1, nextShot, lastShot = -999, nextFigure, figureAt = -999, dotIds;
+	/** Value of {@link Input#firePackets} when the legs began to open, -1 = closed. */
+	private int openAt = -1; private int nextShot, lastShot = -999, nextFigure, figureAt = -999, dotIds;
 	private double area;
 	private Vec3 needle; private int needleUntil, penUntil; private double spin = -1;
 	private Zone needleZone, chord, circle;
@@ -70,7 +71,10 @@ public final class SirkielKit extends Kit {
 	@Override public int ammoMax() { return leads.size(); }
 	@Override public float charge() { return leads.progress(); }
 
-	/** Distance after the legs have been opening for some ticks: out in 1.2 s, then back. */
+	/** How long the legs have been opening, in ticks of the one who holds the button. */
+	private int opened() { return h.in.firePackets - openAt; }
+
+	/** Distance after the legs have been opening for some ticks: out in 1.4 s, then back. */
 	public static float sweep(float ticks) { float k = ticks / SWEEP % 2; return NEAR + (FAR - NEAR) * (k <= 1 ? k : 2 - k); }
 
 	/** The circle of the ultimate is made of whole blocks. */
@@ -86,7 +90,7 @@ public final class SirkielKit extends Kit {
 		boolean fixed = openAt < 0 && h.in.held(Input.SECONDARY) && !leads.reloading() && !h.status.stunned();
 		h.flags = (openAt >= 0 ? 1 : 0) | (fixed ? 2 : 0) | (pen ? 4 : 0);
 		h.aux[0] = radius; h.aux[1] = leads.reloading() ? leads.progress() : leads.left / (float) leads.size();
-		hud[0] = radius; hud[1] = openAt < 0 ? -1 : m.tick - openAt; hud[2] = Math.max(0, nextFigure - m.tick) / 120f; hud[3] = (float) area; hud[4] = m.tick - figureAt;
+		hud[0] = radius; hud[1] = openAt < 0 ? -1 : opened(); hud[2] = Math.max(0, nextFigure - m.tick) / 120f; hud[3] = (float) area; hud[4] = m.tick - figureAt;
 		hud[5] = needle != null && h.abilities[0].charges > 0 ? needleUntil - m.tick : 0; hud[6] = Math.max(0, nextShot - m.tick);
 		h.abilities[1].active = chord != null && !chord.dead;
 	}
@@ -96,7 +100,7 @@ public final class SirkielKit extends Kit {
 	@Override protected void weapon() {
 		boolean first = h.in.held(Input.PRIMARY), second = h.in.held(Input.SECONDARY);
 		if (openAt >= 0) {
-			radius = sweep(m.tick - openAt);
+			radius = sweep(opened());
 			if (second) { openAt = -1; lock(); }
 			else if (!first) { openAt = -1; nextShot = m.tick + h.fireDelay(0.35f); shoot(EXACT, MISSED); }
 			return;
@@ -104,7 +108,7 @@ public final class SirkielKit extends Kit {
 		if (m.tick < nextShot || !leads.has()) return;
 		if (h.in.pressed(Input.SECONDARY)) lock();
 		else if (second) { nextShot = m.tick + h.fireDelay(0.75f); shoot(FIXED_EXACT, FIXED_MISSED); }
-		else if (first) { openAt = m.tick; radius = NEAR; }
+		else if (first) { openAt = h.in.pressed(Input.PRIMARY) ? 0 : h.in.firePackets; radius = sweep(opened()); }
 	}
 
 	/** Tightens the screw: the distance stays as it is. */
@@ -119,7 +123,7 @@ public final class SirkielKit extends Kit {
 			Unit u = x.unit(); double far = Math.hypot(x.at().x - h.pos.x, x.at().z - h.pos.z) + (u.kind == UnitKind.STRUCTURE ? 0 : u.width * 0.35);
 			hit = Math.abs(far - radius) <= TOLERANCE;
 			combat.weapon(h, u, hit ? exact / Combat.WEAK_MULT : missed, "sirkiel.promien", x.at(), hit);
-			if (hit) { m.fx("sirkiel.exact", u, x.at(), Vec3.ZERO, (float) far, 0); m.sound("sirkiel.impact", x.at(), 1.2f, 1); }
+			if (hit) { m.fx("sirkiel.exact", u, x.at(), Vec3.ZERO, (float) far, 0); m.sound("sirkiel.exact", x.at(), 1, 1); } else m.sound("sirkiel.impact", x.at(), 1, 1);
 			if (hit || u.kind != UnitKind.MINION) { end = x.at(); break; }
 		}
 		m.fx("sirkiel.ray", h, end, r.from(), hit ? 1 : 0, radius);
@@ -335,7 +339,7 @@ public final class SirkielKit extends Kit {
 		b.aimAt(b.target, 0); b.wantRange = b.foe != null ? 17 : 14;
 		double far = b.target.kind == UnitKind.STRUCTURE ? b.dist : flat(h.pos, b.target.pos);
 		if (openAt >= 0) { // lets go when the arc runs over the target, a little early or late
-			boolean now = far < NEAR - TOLERANCE || Math.abs(sweep(m.tick + 1 - openAt) - far - botError) < 0.65 || m.tick - openAt > SWEEP * 3;
+			boolean now = far < NEAR - TOLERANCE || Math.abs(sweep(opened() + 1) - far - botError) < 0.6 || opened() > SWEEP * 3;
 			if (!now || !b.onTarget(4)) b.hold(Input.PRIMARY);
 		} else if (leads.has() && b.sees && b.dist < 37 && m.tick >= nextShot) {
 			botError = (float) (m.random.nextGaussian() * (b.skill == 0 ? 2.4 : b.skill == 1 ? 1.4 : 0.8));

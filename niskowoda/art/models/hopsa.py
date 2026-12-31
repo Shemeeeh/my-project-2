@@ -918,8 +918,8 @@ spread(c, [(0, 12, 24), (.25, 12, 24), (.29, 28, 14, 'out_quad'), (.38, 26, 8), 
 c.mark('hit', .26)
 leg(c, [lambda t: c.value('root', 'pos', t)], [[(0, (6, 0, 0)), (.24, (4, 0, 0)), (.26, 0), (1.3, 0)]])
 
-# ================================================================ select: is anybody in there? (starts and ends in the rest pose; prop_ksiezyc is shown for the whole clip)
-c = m.clip('select', 7.4)
+# ================================================================ select: is anybody in there? (starts and ends in the rest pose; prop_ksiezyc is shown from the first frame on)
+c = m.clip('select', 7.4, loop=True)
 UPLOOK = {'torso': (8, 0, 0), 'chest': (16, 0, 0), 'neck': (12, 0, 0), 'head': (22, 0, 0)}
 Z = (0, 0, 0)
 REST = {'torso': Z, 'chest': Z, 'neck': Z, 'head': Z}
@@ -987,7 +987,7 @@ c.pos('ks_maly', [(0, 0), (3.565, 0), (3.90, (0, 14, 1), 'out_cubic'), (4.30, (0
                   (5.72, (0, 13, 3.5), 'out_quad'), (5.96, (0, 0, 0), 'in_quad'), (7.4, 0)])
 c.rot('ks_maly', [(0, 0), (3.565, 0), (3.9, (0, 200, 0), 'out_cubic'), (5.06, (0, 330, 10)), (5.32, (0, 360, 20)), (5.72, (-180, 360, 0), 'linear'), (5.96, (-360, 360, 0), 'linear'), (7.4, (-360, 360, 0))])
 c.scale('ks_maly', [(0, 1), (5.32, 1), (5.36, (1.3, .6, 1.3), 'out_quad'), (5.46, (.9, 1.15, .9)), (5.6, 1), (7.4, 1)])
-c.mark('show prop_ksiezyc', 0).mark('knock', 1.43).mark('knock', 1.63).mark('knock', 2.39).mark('knock', 2.51).mark('hit', 3.57).mark('step', 3.92).mark('hit', 5.35).mark('lid', 6.0).mark('hide prop_ksiezyc', 7.4)
+c.mark('show prop_ksiezyc', 0).mark('knock', 1.43).mark('knock', 1.63).mark('knock', 2.39).mark('knock', 2.51).mark('hit', 3.57).mark('step', 3.92).mark('hit', 5.35).mark('lid', 6.0)
 leg(c, hop, [[(0, 0), (3.32, 0), (3.42, (-58, 0, 0), 'in_quad'), (3.62, (-30, 0, 0)), (3.84, (12, 0, 0)), (3.92, 0), (6.96, 0), (7.04, (-11, 0, 0)), (7.14, 0), (7.4, 0)]])
 
 # ================================================================ victory: please stand still for the photo

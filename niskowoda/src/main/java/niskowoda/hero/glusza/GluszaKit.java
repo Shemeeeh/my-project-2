@@ -38,7 +38,9 @@ public final class GluszaKit extends Kit {
 
 	private static final List<HitShape> HEADLESS = List.of(HitShape.body(0, 2.3, 0.34));
 	private static final double LOOK = Math.cos(Math.toRadians(30)), SIGHT = 40, NIGHT = 30, NIGHT_SIGHT = 9;
-	private static final int HIDE = 12, TEAR = 7, FALL = 14, TRAP = 30, FLY_BACK = 10, TOLL = 40, RISE = 16;
+	private static final int HIDE = 12, TEAR = 7, FALL = 14, TRAP = 30, FLY_BACK = 10, TOLL = 40, RISE = 22;
+	/** The sound of a toll begins with a breath of this many ticks. */
+	private static final int BREATH = 7;
 	private static final float LASH = 48, AMBUSH = 45;
 
 	private final List<Hero> watchers = new ArrayList<>();
@@ -159,14 +161,14 @@ public final class GluszaKit extends Kit {
 		Vec3 to = h.aimGround(14); h.play("a2", 1.17f); h.busy(TEAR + 2); h.sound("glusza.a2");
 		h.afterUnlessStunned(TEAR, () -> {
 			headless = true; bellBackAt = 0; h.flags |= 1; h.shapes = HEADLESS; h.abilities[1].active = true;
-			m.fx("glusza.rzut", h, to, Vec3.ZERO, FALL, 0); m.zone(h, "glusza.dzwon.warn", to, DEF.abilities.get(1).size(), FALL).onEnd(z -> cover(to)).spawn();
+			m.fx("glusza.rzut", h, to, Vec3.ZERO, FALL, 0); m.zone(h, "glusza.dzwon.warn", to, DEF.abilities.get(1).size(), FALL).onTick(z -> { if (z.age == FALL - BREATH) m.sound("glusza.toll", to, 0.8f, 1.1f); }).onEnd(z -> cover(to)).spawn();
 		});
 		return true;
 	}
 
 	/** The bell comes down over everybody there: a cage for enemies, a shelter for friends. */
 	private void cover(Vec3 at) {
-		float r = DEF.abilities.get(1).size(); Vec3 mid = at.add(0, 1, 0); m.sound("glusza.impact", at, 1.4f, 0.55f); boolean caught = false;
+		float r = DEF.abilities.get(1).size(); Vec3 mid = at.add(0, 1, 0); m.sound("glusza.impact", at, 1.4f, 0.5f); boolean caught = false;
 		for (Unit u : combat.enemiesIn(h, mid, r)) {
 			combat.ability(h, u, 70, "glusza.dzwon"); if (!u.alive() || u.isBoss() || u.kind == UnitKind.STRUCTURE || u.status.has(Status.Type.UNSTOPPABLE) || u.status.has(Status.Type.INVULNERABLE)) continue;
 			u.status.add(Status.Type.STUN, "glusza.dzwon", 1, TRAP, h); u.status.add(Status.Type.TRAPPED, "glusza.dzwon", 1, TRAP, h); caught |= u instanceof Hero;
@@ -188,7 +190,7 @@ public final class GluszaKit extends Kit {
 
 	/** She rises, strikes, and it is night for six seconds with three more tolls; whoever looks towards her on a toll freezes. */
 	private boolean threeTolls() {
-		h.play("ult"); h.busy(RISE); h.hold(RISE); h.sound("glusza.ult", 1.6f, 1); h.status.add(Status.Type.UNSTOPPABLE, "glusza.noc", 1, RISE); h.abilities[3].active = true;
+		h.play("ult", 16f / RISE); h.busy(RISE); h.hold(RISE); h.sound("glusza.ult", 1.6f, 1.36f); h.status.add(Status.Type.UNSTOPPABLE, "glusza.noc", 1, RISE); h.abilities[3].active = true;
 		m.fx("glusza.wstaje", h, h.pos, Vec3.ZERO, RISE, 0); h.after(RISE, this::nightFalls);
 		return true;
 	}
@@ -199,13 +201,14 @@ public final class GluszaKit extends Kit {
 			z.pos = h.pos; List<Hero> in = combat.enemyHeroesIn(h, h.pos, NIGHT); int age = z.age + 1; if (age > 3 * TOLL) return;
 			for (Hero o : in) o.status.mark("sight", (int) NIGHT_SIGHT, (int) NIGHT_SIGHT, 6);
 			if (age % TOLL == TOLL - 9) for (Hero o : in) if (o.brain != null && m.random.nextFloat() < 0.25f + 0.3f * o.brain.skill) o.brain.avert(h.center(), 13);
+			if (age % TOLL == TOLL - BREATH) m.sound("glusza.toll", h.center(), 2, 1);
 			if (age % TOLL == TOLL - 6 && !h.isBusy() && h.vel.horizontalDistance() > 0.05) h.play("secondary");
 			if (age % TOLL == 0) toll(in);
-		}).onEnd(z -> h.abilities[3].active = false).spawn();
+		}).onEnd(z -> { h.abilities[3].active = false; h.sound("glusza.ult_end", 1.3f, 1); }).spawn();
 	}
 
 	private void toll(List<Hero> in) {
-		if (!h.isBusy() && h.vel.horizontalDistance() <= 0.05) h.play("ult_loop"); m.sound("glusza.ult_end", h.center(), 2, 0.8f); m.fx("glusza.uderzenie", h, h.pos); Vec3 bell = h.pos.add(0, 2.2, 0);
+		if (!h.isBusy() && h.vel.horizontalDistance() <= 0.05) h.play("ult_loop"); m.fx("glusza.uderzenie", h, h.pos); Vec3 bell = h.pos.add(0, 2.2, 0);
 		for (Hero o : in) {
 			Vec3 to = bell.subtract(o.eye()); if (to.dot(o.look()) < to.length() * LOOK) continue;
 			o.status.add(Status.Type.FROZEN, "glusza.uderzenie", 1, 16, h); if (o.status.has(Status.Type.FROZEN, "glusza.uderzenie")) m.fx("glusza.zastygl", o, o.pos, Vec3.ZERO, 16, 0);

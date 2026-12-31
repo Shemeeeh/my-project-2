@@ -9,6 +9,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import niskowoda.Niskowoda;
+import niskowoda.client.fx.CommonLooks;
 import niskowoda.client.fx.Draw;
 import niskowoda.client.fx.Fx;
 import niskowoda.client.fx.Looks;
@@ -17,6 +18,7 @@ import niskowoda.client.fx.ZoneLook;
 import niskowoda.client.hero.HeroClient;
 import niskowoda.client.hud.Hud;
 import niskowoda.client.hud.HudPen;
+import niskowoda.client.hud.Minimap;
 import niskowoda.client.model.Animator;
 import niskowoda.client.model.Pose;
 import niskowoda.client.world.CameraRig;
@@ -44,6 +46,10 @@ public final class GluszaClient extends HeroClient {
 
 	/** What this player still hears, 1 = everything. */
 	private float hearing = 1, applied = 1;
+	/** Ticks until the own heartbeat sounds again inside the silence. */
+	private int heart;
+	/** Own Glusza: how deep in hiding, 0..1, and when she may sigh about it again. */
+	private float hiding; private int vanishAt, noticeAt; private boolean seen;
 
 	// ---------------------------------------------------------------- body
 
@@ -63,14 +69,24 @@ public final class GluszaClient extends HeroClient {
 
 	@Override public float alpha(UnitView u, float common) { State s = state(u); return Mth.lerp(World.partial, s.alphaPrev, s.alpha); }
 
+	/** A little wider and faster while nobody looks. */
+	@Override public float zoom(UnitView u) { return 1 + 0.07f * hiding; }
+
+	/** The moment she drops out of everybody's sight, and the moment somebody finds her, only for her own player. */
+	private void feel() {
+		boolean hidden = World.gauges[1] >= 1, watched = World.gauges[0] > 0.5f; if (hidden && hiding < 0.05f && World.tick > vanishAt) { vanishAt = World.tick + 80; CommonLooks.ui("glusza.silence", 1.15f, 0.55f); }
+		if (watched && !seen && World.tick > noticeAt) { noticeAt = World.tick + 30; CommonLooks.ui("glusza.impact", 0.55f, 0.4f); } seen = watched; hiding += ((hidden ? 1 : 0) - hiding) * (hidden ? 0.12f : 0.35f);
+	}
+
 	@Override public void tick(UnitView u) {
+		if (u.mine()) feel();
 		State s = state(u); boolean unseen = u.has(Status.Type.UNSEEN); double far = CameraRig.pos.distanceTo(u.center(1)); float want = 1;
 		if (unseen) want = u.mine() ? 0.62f : u.ally() ? 0.45f : (float) Math.max(0, 1 - far / 13) * (Math.floorMod(World.tick / 2 * 7 + u.id, 5) < 2 ? 0.12f : 0.3f);
 		s.alphaPrev = s.alpha; s.alpha += (want - s.alpha) * (want > s.alpha ? 0.45f : 0.3f);
 		// she makes no sound, but she is wet
 		s.walked += (float) u.velocity().horizontalDistance();
 		if (s.walked > 1.1f && u.onGround()) {
-			s.walked = 0; s.left = !s.left; if (far < 24) { double r = Math.toRadians(u.yaw), k = s.left ? -0.38 : 0.38; Fx.mark("shadow", u.pos.add(-Math.cos(r) * k, 0, -Math.sin(r) * k), 0.3f, 0, 44, 0x8810201E); }
+			s.walked = 0; s.left = !s.left; if (far < 24) { double r = Math.toRadians(u.yaw), k = s.left ? -0.34 : 0.34; Fx.mark("glusza_slad", u.pos.add(-Math.cos(r) * k, 0, -Math.sin(r) * k), 0.34f, u.yaw + 180 + (s.left ? -14 : 14), 60, 0xB0162826); }
 		}
 		if (World.tick < s.trailUntil && (!unseen || !u.enemy())) { ink(u.center(1), 2, 0.05f, 0.9f); Fx.p("drop").at(u.center(1)).spread(0.7).gravity(0.03).size(0.16f).color(0xE02C5450).life(14, 6).spawn(2); }
 	}
@@ -92,7 +108,7 @@ public final class GluszaClient extends HeroClient {
 	private static void looks(UnitView u, Draw d, float pt) {
 		for (UnitView v : World.all()) {
 			if (!v.hero() || !v.enemy() || v.dead() || !v.visible || v.has(Status.Type.TRAPPED)) continue; Vec3 at = v.at(pt); double far = at.distanceTo(u.pos); if (far > 32) continue;
-			boolean on = watching(v.id); d.ground(Mat.GLOW, "aim_cone_60", at, 6.5f, v.yawAt(pt) + 180, Draw.alpha(on ? 0xB0E88478 : 0x70BCD6B4, (float) Math.min(1, (32 - far) / 6)));
+			boolean on = watching(v.id); float yaw = v.yawAt(pt); d.ground(Mat.GLOW, "glusza_wzrok", at.add(Vec3.directionFromRotation(0, yaw).scale(3.6)), 3.6f, 3.6f, yaw + 180, 0, 1, Draw.alpha(on ? 0xD0F0A090 : 0x90DDEED2, (float) Math.min(1, (32 - far) / 6)));
 		}
 	}
 
@@ -156,8 +172,8 @@ public final class GluszaClient extends HeroClient {
 
 		Looks.onZone("glusza.dzwon.warn", new ZoneLook() {
 			@Override public void draw(ZoneView z, Draw d, float pt) {
-				float t = z.progress(pt); Vec3 at = z.at(pt); int rim = z.enemy() ? 0xE0E88478 : 0xD0BCD6B4; d.ground(Mat.SOFT, "shadow", at, z.radius * (0.5f + t * 0.95f), 0, Draw.alpha(0xF00A1412, 0.35f + t * 0.65f)); d.ground(Mat.GLOW, "ring", at, z.radius, 0, rim);
-				d.ground(Mat.GLOW, "ring_dashed", at, z.radius * (2.4f - t * 1.4f), z.time(pt) * 5, Draw.alpha(rim, t * 0.9f));
+				float t = z.progress(pt); Vec3 at = z.at(pt); int rim = z.enemy() ? 0xE0E88478 : 0xD0BCD6B4; d.ground(Mat.SOFT, "shadow", at, z.radius * (0.5f + t * 0.95f), 0, Draw.alpha(0xF00A1412, 0.35f + t * 0.65f)); d.ground(Mat.GLOW, "glusza_zeby", at, z.radius * (1.9f - 0.8f * t), z.time(pt) * 3, rim);
+				d.ground(Mat.GLOW, "ring", at, z.radius, 0, Draw.alpha(rim, 0.5f));
 			}
 		});
 		Looks.onFx("glusza.rzut", e -> {
@@ -195,7 +211,7 @@ public final class GluszaClient extends HeroClient {
 		}
 		@Override public void draw(ZoneView z, Draw d, float pt) {
 			float t = z.time(pt), a = Math.min(1, t / 8) * Math.min(1, Math.max(0, z.ticks - t) / 8f); Vec3 at = z.at(pt); int rim = z.enemy() ? 0xE0E88478 : 0xD08BB698;
-			d.ground(Mat.SOFT, "shadow", at, z.radius * 1.25f, 0, Draw.alpha(0xE00C1614, a)); d.ground(Mat.GLOW, "ring", at, z.radius, 0, Draw.alpha(rim, a)); d.ground(Mat.GLOW, "ring_dashed", at, z.radius * 0.72f, -t * 0.7f, Draw.alpha(0x6061947F, a));
+			d.ground(Mat.SOFT, "shadow", at, z.radius * 1.25f, 0, Draw.alpha(0xE00C1614, a)); d.ground(Mat.GLOW, "glusza_cisza", at, z.radius * 1.03f, -t * 0.35f, Draw.alpha(rim, a));
 			// waves run inwards and die
 			float w = t % 24 / 24; d.ground(Mat.GLOW, "ring", at, z.radius * (1 - w * 0.9f), 0, Draw.alpha(0x7061947F, a * (1 - w)));
 			d.sprite(Mat.GLOW, "status_silence", at.add(0, 2.7 + Math.sin(t * 0.07) * 0.1, 0), 1.15f, 0, Draw.alpha(0xC0EEF6DA, a));
@@ -220,14 +236,14 @@ public final class GluszaClient extends HeroClient {
 	private static final class Night implements ZoneLook {
 		@Override public void start(ZoneView z) { UnitView u = World.unit(z.owner); if (u != null) { ink(u.center(1), 16, 0.22f, 1.8f); Fx.shake(u.pos, 0.5f); } }
 		@Override public void tick(ZoneView z) {
-			UnitView u = World.unit(z.owner); if (u == null || u.dead()) return; if (inNight(z)) Vision.limit("glusza.noc", 9, NIGHT);
+			UnitView u = World.unit(z.owner); if (u == null || u.dead()) return;
 			if (z.age % 3 == 0) Fx.p("smoke").frames(4).at(u.pos.add(Fx.flat(1.6)).add(0, 0.4, 0)).vel(0, 0.05, 0).size(1.1f, 1.8f).color(0xA0131F1C, 0x200A1412).fade(0.2f, 0.5f).randomRoll().life(26, 10).spawn();
 		}
 		@Override public void draw(ZoneView z, Draw d, float pt) {
-			UnitView u = World.unit(z.owner); if (u == null || u.dead()) return; float every = z.a, t = z.time(pt), in = Math.min(1, t / 10) * Math.min(1, Math.max(0, z.ticks - t) / 6f), k = t % every / every; Vec3 at = u.at(pt);
+			UnitView u = World.unit(z.owner); if (u == null || u.dead()) return; if (inNight(z)) Vision.limit("glusza.noc", 9 + d.cam.distanceTo(World.self().center(pt)), NIGHT); float every = z.a, t = z.time(pt), in = Math.min(1, t / 10) * Math.min(1, Math.max(0, z.ticks - t) / 6f), k = t % every / every; Vec3 at = u.at(pt);
 			float swing = (float) Math.cos(Math.PI * t / every) * 30, struck = (float) Math.exp(-(t % every) * 0.35) * (t > every ? 1 : 0); int glow = Draw.mix(0x62, 0xC8, struck) << 24 | Draw.mix(0x8BB698, 0xEEF6DA, struck) & 0xFFFFFF;
 			d.mesh("glusza_dzwon", null, 0, at.add(Math.sin(Math.toRadians(swing)) * 1.4, 4.4 + (1 - in) * 2, 0), 0, 0, swing, 1.9f, Draw.alpha(glow, in), 0);
-			d.ground(Mat.SOFT, "shadow", at, 5.5f, 0, Draw.alpha(0xC00A1412, in)); d.ground(Mat.GLOW, "ring", at, 6.5f - 5.5f * k, 0, Draw.alpha(k > 0.75f ? 0xE0E88478 : 0x90BCD6B4, in));
+			d.ground(Mat.SOFT, "shadow", at, 5.5f, 0, Draw.alpha(0xC00A1412, in)); d.ground(Mat.GLOW, "glusza_zeby", at, 6.5f - 4.7f * k * k, t * 0.8f, Draw.alpha(k > 0.75f ? 0xE0E88478 : 0x90BCD6B4, in));
 		}
 	}
 
@@ -258,6 +274,7 @@ public final class GluszaClient extends HeroClient {
 	/** Near her the world of her enemies goes quiet; under her silence nothing is left of it. */
 	private void hush(Minecraft mc) {
 		float want = 1; UnitView me = World.self();
+		if (me != null && !me.dead() && me.has(Status.Type.MUFFLED)) { Minimap.blindUntil = World.tick + 2; if (heart-- <= 0) { heart = 38; CommonLooks.ui("glusza.silence", 1, 1); } } else heart = 0;
 		if (mc.level != null && World.joined && me != null && !me.dead()) { if (me.has(Status.Type.MUFFLED)) want = 0.02f; else for (UnitView u : World.all()) if (u.hero() && u.enemy() && !u.dead() && u.model.equals("glusza")) want = Math.min(want, (float) Math.clamp(u.pos.distanceTo(me.pos) / 14 - 0.1, 0.15, 1)); }
 		hearing += (want - hearing) * 0.14f; if (Math.abs(want - hearing) < 0.01f) hearing = want; if (Math.abs(hearing - applied) < 0.02f && hearing != want || hearing == applied) return;
 		applied = hearing; for (SoundSource s : HUSHED) mc.getSoundManager().updateCategoryVolume(s, hearing);
@@ -266,9 +283,10 @@ public final class GluszaClient extends HeroClient {
 	// ---------------------------------------------------------------- what her enemies see on their screens
 
 	private void overlay(GuiGraphicsExtractor g) {
-		UnitView me = World.self(); if (!World.joined || me == null || me.dead() || Hud.hidden || Minecraft.getInstance().level == null) return; HudPen p = new HudPen(g, World.partial);
-		if (hearing < 0.95f) edges(p, 0x0A1412, (1 - hearing) * 0.55f);
+		UnitView me = World.self(); if (!World.joined || me == null || me.dead() || Hud.hidden || Minecraft.getInstance().level == null) return; HudPen p = new HudPen(g, World.partial).begin();
+		if (hearing < 0.95f) edges(p, 0x0A1412, (1 - hearing) * 0.55f); if (me.model.equals("glusza") && hiding > 0.03f) edges(p, 0x0E2C26, hiding * 0.5f);
 		for (ZoneView z : World.zones.values()) if (z.kind.equals("glusza.noc") && !z.ended) { if (inNight(z)) watchOut(p, z, me); else if (World.unit(z.owner) == me) clock(p, z, false, 17); }
+		p.end();
 	}
 
 	/** An eye in the dark where she is, and the clock of the next toll. */

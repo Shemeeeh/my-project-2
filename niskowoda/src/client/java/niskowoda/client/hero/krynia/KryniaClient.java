@@ -20,7 +20,6 @@ import niskowoda.client.world.World;
 import niskowoda.client.world.ZoneView;
 import niskowoda.core.Unit;
 import niskowoda.hero.krynia.Rock;
-import org.joml.Quaternionf;
 
 public final class KryniaClient extends HeroClient {
 	private static final int GOLD = 0xFFFFD98A, AQUA = 0xFF8FDCD2, AQUA_DARK = 0xFF4C9594, HOT = 0xFFFF7A3A, CHERRY = 0xFFA8182A, DANGER = 0xFFFF5A4F, LINEN = 0xFFDFCEA9;
@@ -72,7 +71,7 @@ public final class KryniaClient extends HeroClient {
 	@Override public void register() {
 		Looks.onProjectile("krynia.woda", new ProjectileLook() {
 			@Override public void draw(ProjectileView p, Draw d, float pt) {
-				float t = p.age + pt; Vec3 at = p.at(pt); for (int i = 0; i < 4; i++) Liquid.lump(d, at.subtract(p.vel.scale(i * 0.34)).add(0, Mth.sin(t * 1.3f + i * 2) * 0.07, 0), new Quaternionf().rotationYXZ(t * 0.35f + i, t * 0.5f + i, i), (0.5f - i * 0.1f) * p.size, i == 0 ? 0xF0C4F2E8 : Liquid.WATER);
+				float t = p.age + pt; Vec3 at = p.at(pt); fly(d, "krynia_woda", p, at, t); d.beam(Mat.SOFT, "streak", at.subtract(p.vel.scale(1.7)), at, 0.05f, 0.42f * p.size, 1, 0, 0x008FDCD2, 0xA08FDCD2);
 				if ((p.data & 1) != 0) d.beam(Mat.GLOW, "streak", at.subtract(p.vel.scale(2.2)), at, 0.05f, 0.4f, 1, 0, 0x00FFD98A, 0xC0FFD98A);
 			}
 			@Override public void tick(ProjectileView p) { Fx.p("drop").at(p.pos).spread(0.15).vel(p.vel.scale(0.25)).jitter(0.04).gravity(0.035).size(0.17f, 0.1f).color(0xF0B8EEE4).life(9, 4).spawn(2); }
@@ -80,8 +79,7 @@ public final class KryniaClient extends HeroClient {
 		});
 		Looks.onProjectile("krynia.zar", new ProjectileLook() {
 			@Override public void draw(ProjectileView p, Draw d, float pt) {
-				float t = p.age + pt; Vec3 at = p.at(pt); d.sprite(Mat.GLOW, "dot", at, 0.95f * p.size, 0, 0x60FF6A30);
-				for (int i = 0; i < 4; i++) d.block(Stone.EMBER[0], at.subtract(p.vel.scale(i * 0.32)).add(Mth.sin(t + i * 2.1f) * 0.08, Mth.cos(t * 1.2f + i) * 0.08, 0), new Quaternionf().rotationYXZ(t * 0.4f + i, t * 0.55f + i, i), (0.4f - i * 0.08f) * p.size, 63, 0xF000F0, 0xFFFFD8B8);
+				float t = p.age + pt; Vec3 at = p.at(pt); d.sprite(Mat.GLOW, "dot", at, 1.3f * p.size, 0, 0x50FF6A30); fly(d, "krynia_zar", p, at, t); d.beam(Mat.GLOW, "streak", at.subtract(p.vel.scale(1.7)), at, 0.05f, 0.42f * p.size, 1, 0, 0x00A8182A, 0xA0FF7A3A);
 				if ((p.data & 1) != 0) d.beam(Mat.GLOW, "streak", at.subtract(p.vel.scale(2.2)), at, 0.05f, 0.4f, 1, 0, 0x00FFD98A, 0xC0FFD98A);
 			}
 			@Override public void tick(ProjectileView p) { Fx.p("flame").frames(4).at(p.pos).spread(0.12).vel(p.vel.scale(0.15)).jitter(0.02).size(0.42f, 0.1f).glow().color(0xFFFFE0B0, 0xFFD8471F).life(7, 3).spawn(2); Fx.p("smoke").frames(4).at(p.pos).vel(0, 0.02, 0).size(0.3f, 0.6f).color(0x80504248, 0x30403840).life(12, 5).spawn(); }
@@ -93,14 +91,19 @@ public final class KryniaClient extends HeroClient {
 		Looks.onZone("krynia.wylewka.warn", new Pool());
 		// rock on somebody's body; a = unit id, b = 1 when it protects
 		Looks.onZone("krynia.skorupa", new ZoneLook() {
-			@Override public void draw(ZoneView z, Draw d, float pt) { UnitView u = World.unit((int) z.a); if (u == null || u.dead() || !u.visible && u.enemy()) return; float t = z.time(pt), left = z.ticks - t; Stone.crust(d, u, z.b > 0.5f, Math.min(1, t / 4) * (left < 24 && (int) left / 3 % 2 == 0 ? 0.88f : 1), pt); }
+			@Override public void draw(ZoneView z, Draw d, float pt) {
+				UnitView u = World.unit((int) z.a); if (u == null || u.dead() || !u.visible && u.enemy()) return; if (z.state == null && (z.state = Stone.slabs()) == null) return; float t = z.time(pt), left = z.ticks - t; Vec3 at = u.at(pt); if (left < 24 && (int) left / 3 % 2 == 0) at = at.add(0.04, 0, 0.03); // it works loose before it falls off
+				if (t < 7) Stone.crust(d, (Pose) z.state, u, at, "spawn", t / 20, z.b > 0.5f); else Stone.crust(d, (Pose) z.state, u, at, "idle", t / 20 % 2, z.b > 0.5f);
+			}
 			@Override public void tick(ZoneView z) { UnitView u = World.unit((int) z.a); if (u != null && z.b < 0.5f && z.age % 6 == 0) Stone.steam(u.center(1).add(0, 0.4, 0), 1, 0.05); }
+			@Override public void end(ZoneView z) { UnitView u = World.unit((int) z.a); if (u != null && z.age >= z.ticks - 2) { Stone.burst(u.center(1), 0.4, 6, 0.08, 0.26f, Stone.ROCK); Stone.dust(u.center(1), 3); } }
 		});
 
 		Looks.onFx("krynia.rzut", e -> { boolean hot = e.a() > 0.5f; Fx.p(hot ? "spark" : "drop").at(e.at()).spread(0.25).vel(e.dir().scale(0.34)).jitter(0.12).gravity(0.035).size(hot ? 0.2f : 0.24f, 0.05f).glow().color(hot ? 0xFFFFC070 : 0xFFD3F1E6, hot ? CHERRY : AQUA_DARK).life(9, 5).spawn(9); if (e.b() > 0.5f) { Fx.p("flash").at(e.at()).size(0.4f, 1.3f).glow().color(0xE0FFF0C8).life(3).spawn(); Fx.p("glint").at(e.at()).spread(0.3).size(0.5f, 0).glow().color(GOLD).life(9, 3).spawn(3); } });
 		Looks.onFx("krynia.pusto", e -> { Fx.p("drop").at(e.socket("muzzle")).vel(0, 0.05, 0).gravity(0.03).size(0.14f).color(0xE0A8E8DE).life(14).spawn(); Fx.p("smoke").frames(4).at(e.socket("muzzle_r")).vel(0, 0.03, 0).size(0.25f, 0.5f).color(0xA0605058).life(14).spawn(); });
 		Looks.onFx("krynia.krzepnie", e -> { Stone.steam(e.at(), 9, 0.07); Fx.p("flash").at(e.at()).size(1.6f, 0.4f).glow().color(0xC0FFD0A0).life(4).spawn(); });
-		Looks.onFx("krynia.pek", e -> { boolean armour = e.a() > 0.5f; Stone.burst(e.at(), 0.35, armour ? 7 : 12, 0.22, 0.3f, Stone.ROCK); if (armour) return; Stone.burst(e.at(), 0.2, 5, 0.26, 0.2f, Stone.EMBER); Fx.p("flash").at(e.at()).size(1.2f, 2.6f).glow().color(0xF0FFE8C0).life(4).spawn(); Fx.p("slash").at(e.at()).size(1.6f, 2.2f).randomRoll().glow().color(GOLD).life(5).spawn(); Fx.p("spark").at(e.at()).jitter(0.3).stretch(2.2f).size(0.12f, 0).glow().color(0xFFFFF0C8, HOT).life(8, 4).spawn(12); Fx.shake(e.at(), 0.25f); });
+		Looks.onFx("krynia.pek", e -> {
+			boolean armour = e.a() > 0.5f; UnitView u = e.on(); Pose slabs = Stone.slabs(); if (u != null && slabs != null) { Vec3 feet = u.at(1); Fx.paint(11, (d, t) -> Stone.crust(d, slabs, u, feet, "death", t * 0.55f, armour)); } Stone.burst(e.at(), 0.35, armour ? 5 : 8, 0.22, 0.26f, Stone.ROCK); if (armour) return; Stone.burst(e.at(), 0.2, 5, 0.26, 0.2f, Stone.EMBER); Fx.p("flash").at(e.at()).size(1.2f, 2.6f).glow().color(0xF0FFE8C0).life(4).spawn(); Fx.p("slash").at(e.at()).size(1.6f, 2.2f).randomRoll().glow().color(GOLD).life(5).spawn(); Fx.p("spark").at(e.at()).jitter(0.3).stretch(2.2f).size(0.12f, 0).glow().color(0xFFFFF0C8, HOT).life(8, 4).spawn(12); Fx.shake(e.at(), 0.25f); });
 		Looks.onFx("krynia.lej", e -> {
 			UnitView u = e.on(); if (u == null) return; Vec3 to = e.at(); Fx.paint(13, (d, t) -> Liquid.pour(d, true, u.socket("muzzle_r"), to, 1.2 + to.distanceTo(u.pos) * 0.12, 0.95f, (t * 13 - 8.5f) / 4, (t * 13 - 3.5f) / 4, 1));
 			Fx.later(8, () -> { flare(to.add(0, 0.2, 0), 1.6f); Stone.burst(to, 0.3, 5, 0.18, 0.2f, Stone.EMBER); });
@@ -157,6 +160,8 @@ public final class KryniaClient extends HeroClient {
 		}
 		@Override public void tick(ZoneView z) { Vec3 f = Unit.dir(z.yaw, 0); if (z.age > 16) for (int i = 0; i < 3; i++) Stone.steam(z.pos.add(f.scale((Fx.random.nextFloat() * 2 - 1) * z.radius * 0.9)).add(0, 0.2, 0), 1, 0.09); else if (z.age % 2 == 0) Fx.p("dust").frames(4).at(z.pos.add(Fx.flat(z.radius * Math.sqrt(Fx.random.nextDouble())))).vel(0, 0.06, 0).size(0.4f, 0.7f).color(0xA0B8B0A8).life(12, 6).spawn(2); }
 	}
+
+	private static void fly(Draw d, String model, ProjectileView p, Vec3 at, float t) { Vec3 v = p.dir(); d.mesh(model, "idle", t / 20, at, yaw(v), (float) Math.toDegrees(Math.asin(v.y)), t * 11, 1.15f * p.size, -1, 0); }
 
 	private static List<Rock.Column> footprints(Vec3 at, float yaw) { List<Rock.Column> l = new ArrayList<>(); for (int i = 0; i < Rock.PILLARS; i++) l.addAll(Rock.pillar(Rock.pillarAt(at, yaw, i))); return l; }
 

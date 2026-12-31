@@ -1,0 +1,10 @@
+{
+	"scale": 1,
+	"translucent_bones": ["kopula"],
+	"look": [],
+	"springs": [],
+	"sockets": {"mid": {"bone": "kopula", "pos": [0, 0, 0]}, "rim": {"bone": "kopula", "pos": [112, 0, 0]}},
+	"aim_bones": [],
+	"hidden": [],
+	"stride": 1.6
+}

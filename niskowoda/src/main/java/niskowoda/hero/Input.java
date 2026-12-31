@@ -12,9 +12,11 @@ public final class Input {
 	/** Wanted walk direction in the world, length 0..1. */
 	public Vec3 move = Vec3.ZERO;
 	public int heldTicks1, heldTicks2;
+	/** Ticks of the sender since the fire button went down, up to its release. Counted in packets, so a late packet does not change it. */
+	public int firePackets;
 
 	/** Called for every input packet. Short taps between two ticks are not lost. */
-	public void receive(int bits) { downLatch |= bits & ~held; upLatch |= held & ~bits; held = bits; }
+	public void receive(int bits) { if (((bits | held) & PRIMARY) != 0) firePackets = (held & PRIMARY) == 0 ? 0 : firePackets + 1; downLatch |= bits & ~held; upLatch |= held & ~bits; held = bits; }
 
 	/** Called once at the start of a hero tick. */
 	void next() {

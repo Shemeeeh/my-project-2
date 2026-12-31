@@ -14,7 +14,7 @@ MUD = ramp('#6f523e', dark=0.22, light=0.17, cool=320, shift=6, sat_dark=.95, ti
 CLAY = ramp('#9a7454', dark=0.24, light=0.15, cool=330, shift=10)
 SAND = ramp('#cdb285', dark=0.28, light=0.13, cool=350, shift=18)
 IVORY = ramp('#dfcfa9', dark=0.32, light=0.11, cool=20, shift=18, sat_dark=1.25, tint=0.08)
-GRASS = ramp('#74a85e', dark=0.26, light=0.17)
+GRASS = ramp('#7ba45a', dark=0.22, light=0.17, cool=140, shift=8)
 ROOT = ramp('#a88a66', dark=0.30, light=0.14, cool=330, shift=10)
 CORAL = ramp('#b0607a', dark=.28, light=.16)
 mud = mat.mud(MUD, wet=.4, level=.44)

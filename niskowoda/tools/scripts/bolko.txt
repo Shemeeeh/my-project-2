@@ -84,6 +84,9 @@ wait 40
 look -90 -2
 wait 4
 shot c1_three
+cam -13 79.5 -36 170 12
+wait 2
+shot c1_side
 units deployable
 units hero
 tap s
@@ -93,6 +96,9 @@ wait 3
 shot c3_chain
 wait 3
 shot c4_chain
+wait 3
+shot c5_chain
+cam off
 wait 10
 log after the chain
 units hero
@@ -133,10 +139,16 @@ face 1
 hold 1 10
 wait 6
 shot e1_aim
+wait 3
+shot e2_land
 wait 9
 shot e2_bell
+cam around 1 4.5 0.8 40
+wait 2
+shot e2_near
+cam off
 units hero
-wait 34
+wait 26
 shot e3_late
 wait 9
 shot e4_burst
@@ -200,23 +212,28 @@ tap p
 wait 9
 units hero
 units deployable
-cam -10 81 -56 -10 20
+cam -9 80 -60 0 12
 wait 3
 shot g5_side
 cmd press 4 p
 wait 10
 units deployable
 wait 14
-cam off
-wait 28
+wait 20
 shot g6_late
-wait 9
+cam off
+wait 12
+shot g6_view
+wait 3
 shot g7_end
 wait 3
 shot g8_end
 wait 3
 shot g9_end
+wait 3
+shot g9b_end
 wait 10
 log after the dome
 units hero
 self
+quit

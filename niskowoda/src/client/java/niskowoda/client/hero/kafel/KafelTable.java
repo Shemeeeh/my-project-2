@@ -7,6 +7,9 @@ import niskowoda.client.fx.Fx;
 import niskowoda.client.fx.Looks;
 import niskowoda.client.fx.Mat;
 import niskowoda.client.fx.ZoneLook;
+import niskowoda.client.model.Animator;
+import niskowoda.client.world.UnitView;
+import niskowoda.client.world.World;
 import niskowoda.client.world.ZoneView;
 
 /** The long table: drops from above, steams for eight seconds, and its empty chair glows for whoever is missing. */
@@ -29,7 +32,7 @@ final class KafelTable implements ZoneLook {
 		});
 		// a helping for everybody around: the loaves hop off the table
 		Looks.onFx("kafel.danie", e -> {
-			Vec3 at = e.at(); Fx.ring("ring", at.add(0, -0.7, 0), 1.2f, e.a(), 13, 0xC0FFC080); Fx.p("dot").mesh("kafel_bochenek").at(at.add(0, 0.5, 0)).each(p -> { if (p.age() == 1) { Vec3 f = Fx.flat(0.2 + Fx.random.nextDouble() * 0.14); p.speed(new Vec3(f.x, 0.3, f.z)); } }).gravity(0.035).collide().size(0.5f).spin(16).life(22, 6).spawn(6);
+			Vec3 at = e.at(); Fx.ring("ring", at.add(0, -0.7, 0), 1.2f, e.a(), 13, 0xC0FFC080); Fx.p("dot").mesh("kafel_bochenek").at(at.add(0, 0.7, 0)).each(p -> { if (p.age() == 1) { Vec3 f = Fx.flat(0.2 + Fx.random.nextDouble() * 0.14); p.speed(new Vec3(f.x, 0.3, f.z)); } }).gravity(0.035).collide().size(0.5f).spin(16).life(22, 6).spawn(6);
 			KafelClient.steam(at.add(0, 0.5, 0), 6, 0.5f);
 		});
 		Looks.onFx("kafel.wraca", e -> {
@@ -38,7 +41,10 @@ final class KafelTable implements ZoneLook {
 		});
 		// a = 1: smashed by the enemy, 0: dinner is over
 		Looks.onFx("kafel.stol_koniec", e -> {
-			boolean smashed = e.a() > 0; Vec3 at = e.at(), r = new Vec3(-e.dir().z, 0, e.dir().x); if (smashed) Fx.shake(at, 0.7f);
+			boolean smashed = e.a() > 0; Vec3 at = e.at(), r = new Vec3(-e.dir().z, 0, e.dir().x); float yaw = KafelClient.yaw(e.dir()); if (smashed) Fx.shake(at, 0.7f);
+			// the unit is gone at once, so its last clip is played here
+			if (smashed) Fx.paint(30, (d, t) -> d.mesh("kafel_stol", "death", Math.min(0.999f, t * 1.5f), at.add(0, -Math.max(0, t - 0.75f) * 1.6, 0), yaw, 0, 0, 1, Draw.alpha(-1, Math.min(1, (1 - t) * 4)), 0));
+			else Fx.paint(12, (d, t) -> d.mesh("kafel_stol", "leave", t * 0.599f, at, yaw, 0, 0, 1, -1, 0));
 			for (int i = -3; i <= 3; i++) {
 				Vec3 q = at.add(r.scale(i * 1.15)).add(0, 0.7, 0); KafelClient.dust(q.add(0, -0.7, 0), smashed ? 4 : 2, 0.14f); if (!smashed) { KafelClient.steam(q, 2, 0.6f); continue; }
 				Fx.p("salt").at(q).vel(0, 0.18, 0).jitter(0.16).gravity(0.04).collide().size(0.42f, 0.24f).color(0xFFA87F56, 0xFF6E4A38).randomRoll().spin(24).life(26, 14).spawn(4); Fx.p("paper").frames(4).at(q).vel(0, 0.14, 0).jitter(0.1).gravity(0.01).drag(0.05).size(0.36f).color(KafelClient.CREAM).randomRoll().spin(8).life(26, 12).spawn(1);
@@ -59,6 +65,7 @@ final class KafelTable implements ZoneLook {
 	@Override public void draw(ZoneView z, Draw d, float pt) {
 		float t = z.time(pt), out = Math.clamp((z.ticks - t) / 12, 0f, 1f), in = Math.min(1, t / 8); Vec3 at = z.at(pt), c = chair(z, pt);
 		d.ground(Mat.GLOW, "ring", at, z.radius * in, 0, Draw.alpha(z.enemy() ? 0x90FF9A6A : 0x9093ECC9, out)); d.ground(Mat.GLOW, "rune_wave", at, z.radius * in, t * 0.5f, Draw.alpha(z.enemy() ? 0x40FFB088 : 0x40FFE0B0, out));
+		UnitView table = World.unit((int) z.b); Animator body = table == null ? null : table.animator(); if (body != null) body.pose.show("chair_glow", z.a >= 0 && t >= z.a);
 		if (z.a < 0) return;
 		boolean ready = t >= z.a; float share = Math.min(1, t / z.a); int glow = ready ? 0xF0C8FFE8 : 0xD0FFE0A0;
 		d.ground(Mat.GLOW, ready ? "ring_double" : "ring_dashed", c, 0.85f, t * 3, Draw.alpha(glow, out)); d.beam(Mat.GLOW, "beam_soft", c, c.add(0, ready ? 9 : 2 + share * 3, 0), 1.1f, 1, 0, Draw.alpha(glow & 0xFFFFFF | 0x70000000, out * (ready ? 1 : 0.4f + share * 0.6f)));

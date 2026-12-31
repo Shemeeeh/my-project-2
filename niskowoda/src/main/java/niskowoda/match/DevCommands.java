@@ -41,6 +41,8 @@ public final class DevCommands {
 			case "press" -> { Hero h = find(m, a[1], me); int bit = switch (a[2]) { case "p" -> 1; case "s" -> 2; case "d" -> niskowoda.hero.Input.DODGE; default -> niskowoda.hero.Input.ability(Integer.parseInt(a[2])); }; h.brain = null; h.botAim = me.center(); h.face(me.center()); h.in.receive(bit); m.director.later(6, () -> h.in.receive(0)); }
 			case "spawn" -> { Vec3 at = me.pos.add(me.lookFlat().scale(a.length > 2 ? d(a[2]) : 8)); Team t = a.length > 3 && a[3].equals("ally") ? me.team : me.team.opposite(); switch (a[1]) { case "tarczak", "procarz", "taran" -> m.add(new Minion(m, t, Minion.Type.valueOf(a[1].toUpperCase()), me.lane, at.add(0, 1, 0), 0)); case "dzwoniak", "meduza" -> m.add(new Camp(m, new Arena.Spot(a[1], at, 0, -1, Team.NEUTRAL, 0, 0), at.add(0, 1, 0))); case "pustelnik" -> m.add(new Boss(m, Team.NEUTRAL, at.add(0, 1, 0), 0)); default -> {} } }
 			case "kill" -> { if (a.length > 1 && a[1].equals("minions")) { for (Unit u : new ArrayList<>(m.units())) if (u instanceof Minion) u.remove(); } else { Hero h = find(m, a[1], me); m.combat.deal(me, h, 99999, Dmg.Type.TRUE, "dev", h.center(), false); } }
+			// slow 4: four ticks per second, so that a slow machine can photograph every tick; slow 20 = normal
+			case "slow" -> g.server.tickRateManager().setTickRate(Float.parseFloat(a[1]));
 			case "time" -> m.director.time = Integer.parseInt(a[1]) * 20;
 			case "win" -> m.director.finish(a[1].equals("a") ? Team.A : Team.B);
 			// smash a 0 small|big|gate|bell

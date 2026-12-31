@@ -37,7 +37,8 @@ final class SkyMoon {
 
 	/** Every tick: repaints the moon when the number of holes changed, or when a resource reload brought back a whole one. */
 	void sync() {
-		Minecraft mc = Minecraft.getInstance(); TextureAtlas atlas = mc.getAtlasManager().getAtlasOrThrow(AtlasIds.CELESTIALS); TextureAtlasSprite now = atlas.getSprite(SPRITE);
+		Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.gui.overlay() != null) return; // on the title screen and during a reload the atlas is not there yet
+		TextureAtlas atlas = mc.getAtlasManager().getAtlasOrThrow(AtlasIds.CELESTIALS); TextureAtlasSprite now = atlas.getSprite(SPRITE);
 		if (now != sprite) { sprite = now; shown = 0; }
 		if (shown == World.moonBites) return;
 		shown = World.moonBites; GpuTexture to = atlas.getTexture().texture();

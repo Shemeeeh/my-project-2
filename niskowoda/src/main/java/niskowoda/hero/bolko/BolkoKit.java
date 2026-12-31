@@ -35,9 +35,9 @@ public final class BolkoKit extends Kit {
 		.ability("a3", 16, AbilityDef.Aim.PRESS, 6, 3.5f)
 		.ability("ult", 120, AbilityDef.Aim.GROUND, 18, 7);
 
-	private static final int TAP = 4, FULL = 24, MOST = 4, LIFE = 130, DOME = 120, FLOAT = 60;
+	private static final int TAP = 4, FULL = 24, MOST = 4, LIFE = 130, UNFOLD = 17, DOME = 120, FLOAT = 60;
 	private static final float PELLET = 22, TOUCH = 40, SHARDS = 60, PELLET_COST = 6, BUBBLE_COST = 25;
-	private static final double LIPS = 1.72, PIPE = 2.3, BALLOON_Y = 3.5;
+	private static final double LIPS = 1.72, PIPE = 2.3, BALLOON_Y = 4.05;
 
 	/** A big bubble in the air. Size 0..1 is how long it was blown. */
 	private final class Bubble {
@@ -83,7 +83,7 @@ public final class BolkoKit extends Kit {
 	}
 
 	private void blow() {
-		if (held == TAP + 1) { h.play("charge"); h.sound("bolko.reload", 0.8f, 1); }
+		if (held == TAP + 1) h.sound("bolko.inflate", 0.8f, 1.1f);
 		float step = Math.min(1 - charge, h.stats.attackSpeed / (FULL - TAP)), cost = step * BUBBLE_COST; restAt = m.tick + 8;
 		if (step <= 0 || breath < cost) return;
 		charge += step; breath -= cost;
@@ -93,7 +93,7 @@ public final class BolkoKit extends Kit {
 	private void marble() {
 		if (breath < PELLET_COST) { h.sound("bolko.reload", 0.4f, 1.8f); m.fx("bolko.pff", h, h.muzzle()); return; }
 		breath -= PELLET_COST; restAt = m.tick + 9; nextShot = m.tick + h.fireDelay(0.35f);
-		h.play("primary"); h.sound("bolko.primary", 0.9f, 1);
+		h.play(balloon == null ? "primary" : "float_primary"); h.sound("bolko.primary", 0.9f, 1);
 		m.projectile(h, "bolko.kulka", h.muzzle(), h.aimDir(28).scale(3)).radius(0.16).life(Math.round(h.stats.range * 9))
 			.onUnit((p, hit) -> { combat.weapon(h, hit.unit(), PELLET, "bolko.kulka", hit.at(), hit.weak()); m.sound("bolko.impact", hit.at(), 0.5f, 1.5f); }).spawn();
 	}
@@ -109,7 +109,7 @@ public final class BolkoKit extends Kit {
 			.onFriendlyShot(by -> shatter(b)).onKilled(d -> shatter(b)).onTick(d -> drift(b));
 		b.body.aux[0] = h.id; b.body.aux[1] = (float) b.r;
 		b.body.spawn(); bubbles.add(b);
-		h.play("primary_2"); h.sound("bolko.primary", 1, 0.62f);
+		h.play(balloon == null ? "primary_2" : "float_primary"); h.sound("bolko.pop", 0.7f, 0.7f);
 	}
 
 	private boolean creature(Unit u) { return h.hostile(u) && u.kind != UnitKind.STRUCTURE && u.kind != UnitKind.DEPLOYABLE; }
@@ -141,12 +141,12 @@ public final class BolkoKit extends Kit {
 	private void burst(Bubble b, double r, float dmg) {
 		if (!bubbles.remove(b)) return;
 		Vec3 c = b.mid(); b.body.finish(); breathe(c);
-		m.fx("bolko.pop", null, c, Vec3.ZERO, (float) r, (float) b.r); m.sound("bolko.impact", c, 1.2f, 1.25f - 0.35f * b.size);
+		m.fx("bolko.pop", null, c, Vec3.ZERO, (float) r, (float) b.r); m.sound("bolko.shatter", c, 1.2f, 1.25f - 0.35f * b.size);
 		shards(c, r, dmg * (0.4f + 0.6f * b.size), Dmg.Type.WEAPON, "bolko.odlamki");
 	}
 
 	/** Time is up: it only sighs. */
-	private void fizzle(Bubble b) { if (!bubbles.remove(b)) return; Vec3 c = b.mid(); b.body.finish(); breathe(c); m.fx("bolko.koniec", null, c, Vec3.ZERO, 0, (float) b.r); }
+	private void fizzle(Bubble b) { if (!bubbles.remove(b)) return; Vec3 c = b.mid(); b.body.finish(); breathe(c); m.fx("bolko.koniec", null, c, Vec3.ZERO, 0, (float) b.r); m.sound("bolko.pop", c, 0.6f, 1.2f); }
 
 	/** Glass hits everybody around. Bursts in quick succession hurt the same target less and less. Bubbles in reach crack and follow. */
 	private void shards(Vec3 c, double r, float dmg, Dmg.Type type, String tag) {
@@ -177,7 +177,7 @@ public final class BolkoKit extends Kit {
 	private void tap() {
 		Bubble b = picked(); if (b == null || b.cracked || m.tick < nextTap) return;
 		nextTap = m.tick + Math.round(60 / h.stats.attackSpeed); b.cracked = true;
-		h.play("secondary"); h.sound("bolko.secondary"); m.fx("bolko.stuk", h, b.mid(), Vec3.ZERO, (float) b.r, 0);
+		if (balloon == null) h.play("secondary"); h.sound("bolko.secondary"); m.fx("bolko.stuk", h, b.mid(), Vec3.ZERO, (float) b.r, 0);
 		b.body.after(4, () -> shatter(b));
 	}
 
@@ -215,7 +215,7 @@ public final class BolkoKit extends Kit {
 		h.giveShield(t, "bolko.klosz", 200, 50);
 		m.zone(h, "bolko.klosz", t.pos, 3.5f, 50).data(t.id, 0).onTick(z -> { z.pos = t.pos; if (t.shieldOf("bolko.klosz") <= 0) z.end(); }).onEnd(z -> {
 			if (!t.alive()) return;
-			t.clearShield("bolko.klosz"); Vec3 c = t.center(); m.fx("bolko.klosz_pop", t, c, Vec3.ZERO, 3.5f, 0); m.sound("bolko.impact", c, 1.3f, 0.8f);
+			t.clearShield("bolko.klosz"); Vec3 c = t.center(); m.fx("bolko.klosz_pop", t, c, Vec3.ZERO, 3.5f, 0); m.sound("bolko.shatter", c, 1.3f, 0.8f);
 			shards(c, 3.5, 50, Dmg.Type.ABILITY, "bolko.klosz");
 		}).spawn();
 		return true;
@@ -224,8 +224,8 @@ public final class BolkoKit extends Kit {
 	/** Every bubble rushes to the crosshair; whoever stands in front of him is blown back. */
 	private boolean exhale() {
 		Vec3 to = h.aimPoint(28); h.busy(10); h.play("a2"); h.sound("bolko.a2");
-		for (Bubble b : bubbles) { Vec3 c = b.mid(); m.fx("bolko.tor", null, c, to.subtract(c), (float) b.r, 5 + (float) (to.distanceTo(c) / 1.2)); }
-		h.afterUnlessStunned(5, () -> {
+		for (Bubble b : bubbles) { Vec3 c = b.mid(); m.fx("bolko.tor", null, c, to.subtract(c), (float) b.r, 6 + (float) (to.distanceTo(c) / 1.2)); }
+		h.afterUnlessStunned(6, () -> {
 			m.fx("bolko.wydech", h, h.pos.add(0, LIPS, 0), h.look(), 9, 0);
 			for (Unit u : combat.enemiesInCone(h, h.eye(), h.look(), 9, 32)) if (creature(u)) Hero.knock(u, h.pos, 3, 0.24);
 			for (Bubble b : bubbles) b.goal = to;
@@ -240,7 +240,7 @@ public final class BolkoKit extends Kit {
 		if (own != null) { Vec3 c = own.mid(); bubbles.remove(own); own.body.finish(); m.fx("bolko.chwyt", h, c, Vec3.ZERO, (float) own.r, 0); }
 		var over = combat.clip(h.pos.add(0, 0.2, 0), h.pos.add(0, BALLOON_Y + 1.3, 0)); double tall = over == null ? BALLOON_Y + 1.2 : Math.max(h.height, over.getLocation().y - h.pos.y - 0.1);
 		shotDown = false; roof = h.pos.y + 6;
-		balloon = new Deployable(h, "bolko_balon", h.pos, 120 * h.stats.maxHp / DEF.hp, 0).size(0.8, tall).shapes(HitShape.sphere(0, BALLOON_Y, 0, 1.2, false))
+		balloon = new Deployable(h, "bolko_balon", h.pos, 120 * h.stats.maxHp / DEF.hp, 0).size(0.8, tall).shapes(HitShape.sphere(0, BALLOON_Y, 0, 1.15, false))
 			.onTick(this::rise).onKilled(d -> shotDown = true);
 		balloon.aux[0] = h.id; balloon.spawn();
 		h.flags |= 1; h.abilities[2].active = true; h.play("a3"); h.sound("bolko.a3"); h.attach(balloon, Vec3.ZERO, FLOAT + 1, this::dropDown);
@@ -260,16 +260,16 @@ public final class BolkoKit extends Kit {
 	private void dropDown() {
 		if (balloon == null) return;
 		Vec3 top = balloon.pos.add(0, BALLOON_Y, 0), floor = m.ground(h.pos.add(0, 0.3, 0)); boolean rain = !shotDown; int t = rain ? (int) Math.max(4, Math.min(12, (top.y - floor.y) * 0.9)) : 0; endBalloon();
-		h.play("a3_end"); m.fx("bolko.deszcz", h, top, floor.subtract(top), 3.5f, t); m.sound("bolko.impact", top, 1.2f, 0.9f);
-		if (rain) h.after(t, () -> { m.fx("bolko.deszcz_hit", null, floor, Vec3.ZERO, 3.5f, 0); m.sound("bolko.impact", floor, 1, 1.1f); shards(floor.add(0, 0.8, 0), 3.5, 60, Dmg.Type.ABILITY, "bolko.balon"); });
+		m.fx("bolko.deszcz", h, top, floor.subtract(top), 3.5f, t); m.sound("bolko.pop", top, 1.2f, 0.8f); m.sound("bolko.shatter", top, 0.9f, 1.15f);
+		if (rain) h.after(t, () -> { m.fx("bolko.deszcz_hit", null, floor, Vec3.ZERO, 3.5f, 0); m.sound("bolko.shatter", floor, 1, 1.1f); shards(floor.add(0, 0.8, 0), 3.5, 60, Dmg.Type.ABILITY, "bolko.balon"); });
 	}
 
 	/** A dome no shot can cross. It breaks at 700 damage, or closes in on whoever stayed. */
 	private boolean aquarium() {
 		Vec3 at = h.aimGround(18); float r = DEF.abilities.get(3).size();
-		h.busy(22); h.hold(22); h.play("ult"); h.sound("bolko.ult", 1.6f, 1);
-		omen = m.zone(h, "bolko.kopula.mark", at, r, 20).spawn();
-		h.afterUnlessStunned(20, () -> dome(at, r));
+		h.busy(20); h.hold(20); h.play("ult"); h.sound("bolko.ult", 1.6f, 1);
+		omen = m.zone(h, "bolko.kopula.mark", at, r, UNFOLD).spawn();
+		h.afterUnlessStunned(UNFOLD, () -> { dome(at, r); h.after(4, () -> h.play("ult_end")); });
 		return true;
 	}
 

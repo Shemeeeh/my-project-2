@@ -42,6 +42,7 @@ One command per line, `#` starts a comment. 20 ticks = 1 second.
 | `press <hero> <0..3, p, s, d>` | a standing bot presses a button and aims at me |
 | `brain <hero> [skill or off]`, `brains [all]` | bot control; `brains all` also lets a bot play my hero |
 | `spawn tarczak, procarz, taran, dzwoniak, meduza or pustelnik [distance] [ally]` | |
+| `slow n` | n ticks per second (20 = normal): with `slow 3` every single tick can be photographed, clips slow down too |
 | `kill <hero or minions>`, `time s`, `win a or b`, `smash a or b lane small, big, gate or bell` | |
 
 Good places for tests: Falochron `cmd tp -20 77 -44` (open, sunny), Kanal `cmd tp -20 59 44` (narrow, water), Rynek `cmd tp -30 65 10`.

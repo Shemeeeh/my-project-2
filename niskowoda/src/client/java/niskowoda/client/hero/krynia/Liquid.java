@@ -8,8 +8,6 @@ import niskowoda.client.fx.Mat;
 import niskowoda.client.world.World;
 import niskowoda.core.Unit;
 import niskowoda.hero.krynia.Rock;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 /** Water and embers as everybody knows them from the game, in Krynia's colours: a stream on the ground and a pour through the air. */
 final class Liquid {
@@ -86,14 +84,6 @@ final class Liquid {
 			d.quad(hot ? Mat.GLOW : Mat.SOFT, hot ? LAVA : FLOW, p.add(fx).subtract(rx), p.subtract(fx).subtract(rx), p.subtract(fx).add(rx), p.add(fx).add(rx), u, v, u + 0.25f, v + 0.25f / frames, col, col);
 		}
 	}
-
-	/** A tumbling lump of water. */
-	static void lump(Draw d, Vec3 at, Quaternionf turn, float size, int color) {
-		Vector3f v = new Vector3f(); Vec3[] c = new Vec3[8]; for (int i = 0; i < 8; i++) { v.set((i & 1) - 0.5f, (i >> 1 & 1) - 0.5f, (i >> 2) - 0.5f).mul(size); turn.transform(v); c[i] = at.add(v.x, v.y, v.z); }
-		int frame = World.tick % 32; float v0 = frame / 32f, v1 = v0 + 0.25f / 32;
-		for (int[] q : SIDES) d.quad(Mat.SOFT, FLOW, c[q[0]], c[q[1]], c[q[2]], c[q[3]], 0.25f, v0, 0.5f, v1, color, color);
-	}
-	private static final int[][] SIDES = {{2, 0, 1, 3}, {6, 4, 5, 7}, {2, 0, 4, 6}, {3, 1, 5, 7}, {2, 3, 7, 6}, {0, 1, 5, 4}};
 
 	/** A pour flying from a to b in an arc; only the part between the shares from and to exists yet. */
 	static void pour(Draw d, boolean ember, Vec3 a, Vec3 b, double high, float width, float from, float to, float alpha) {

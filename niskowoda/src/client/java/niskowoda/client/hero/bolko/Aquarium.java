@@ -5,13 +5,15 @@ import niskowoda.client.fx.Draw;
 import niskowoda.client.fx.Fx;
 import niskowoda.client.fx.Mat;
 import niskowoda.client.fx.ZoneLook;
+import niskowoda.client.model.Pose;
 import niskowoda.client.world.UnitView;
 import niskowoda.client.world.World;
 import niskowoda.client.world.ZoneView;
 
 /** The glass dome of the ultimate. z.a = unit that holds its health. */
 final class Aquarium implements ZoneLook {
-	private static final int AROUND = 24, RINGS = 6, SHUT = 5;
+	private static final int AROUND = 24, RINGS = 6, SHUT = 6;
+	private static final String[] PARTS = {"ring0", "ring1", "ring2", "ring3", "ring4", "galka"};
 	private static final int[] FISH = {0xFFF0A868, 0xFFE8D9A0, 0xFFD98A7E, 0xFF9CC8E0, 0xFFF0C890};
 
 	@Override public void tick(ZoneView z) {
@@ -21,23 +23,31 @@ final class Aquarium implements ZoneLook {
 		if (z.ticks - z.age < 22 && z.age % 3 == 0) { Vec3 v = skin(z, Fx.random.nextDouble() * Math.PI * 2, Fx.random.nextDouble() * 1.2, z.radius); Fx.p("glint").at(v).size(0.8f, 0.2f).glow().color(0xFFFFFFFF).life(6).spawn(); Fx.p("dot").mesh("bolko_odlamek").at(v).gravity(0.04).collide().size(0.9f).spin(20).life(20, 8).spawn(); }
 	}
 
+	@Override public void start(ZoneView z) { z.state = new Glass.Blown(); }
+
 	@Override public void draw(ZoneView z, Draw d, float pt) {
-		float t = z.time(pt), left = z.ticks - t, grow = Math.min(1, t / 7), r = z.radius * Glass.pop(grow); if (left < SHUT) r = z.radius * (0.12f + 0.88f * (float) Math.pow(Math.max(0, left) / SHUT, 0.6)); if (left <= 0) return;
-		UnitView wall = World.unit((int) z.a); float hp = wall == null ? 1 : wall.hp / wall.maxHp, hit = wall == null ? 0 : Math.max(0, wall.flash / 0.12f), alarm = left < 24 ? 0.5f + 0.5f * (float) Math.sin(t * 1.3) : 0;
+		float t = z.time(pt), left = z.ticks - t, r = z.radius; if (left <= 0) return; boolean up = t < 14, shut = left < SHUT;
+		UnitView wall = World.unit((int) z.a); float hp = wall == null ? 1 : wall.hp / wall.maxHp, hit = wall == null ? 0 : Math.max(0, wall.flash / 0.12f), alarm = left < 24 ? 0.5f + 0.5f * (float) Math.sin(t * 1.3) : 0, rattle = Math.max(hit, left < 24 ? 1 - left / 24 : 0);
 		int rim = z.enemy() ? Draw.mix(Glass.LIGHT, Glass.WARM_RIM, 0.6f) : Glass.LIGHT;
-		shell(d, z.pos, r, t * 0.15f, 1, Math.max(hit, alarm * 0.6f), rim);
-		// water stands inside: a caustic net on the floor, weed at the edge, fish that mind their own business
-		d.ground(Mat.GLOW, "rune_wave", z.pos, r * 0.985f, t * 0.35f, Draw.alpha(rim, 0.34f)); d.ground(Mat.GLOW, "foam", z.pos, r * 0.7f, -t * 0.25f, Draw.alpha(Glass.SEA, 0.10f + 0.04f * (float) Math.sin(t * 0.2))); d.ground(Mat.GLOW, "ring", z.pos, r, 0, Draw.alpha(rim, 0.65f + 0.35f * alarm));
-		if (grow >= 1 && left > SHUT) for (int i = 0; i < FISH.length; i++) fish(d, z.pos, r, t, i);
+		Glass.Blown g = (Glass.Blown) z.state; Pose p = g.pose("bolko_kopula", up ? "spawn" : shut ? "death" : "idle", (up ? t : shut ? SHUT - left : t) / 20);
+		if (p != null) {
+			if (rattle > 0) for (int k = 0; k < PARTS.length; k++) p.addRot(PARTS[k], 0.35f * rattle * (float) Math.sin(t * 5.1 + k * 2), 0.8f * rattle * (float) Math.sin(t * 3.7 + k * 1.7), 0);
+			g.submit(d, z.pos, r, 1, 1, z.id * 37, 0, Draw.mix(0xFFFFFFFF, rim, 0.5f * rattle), d.light(z.pos.add(0, 1.5, 0)));
+		}
+		float whole = up ? Math.max(0, t / 5 - 1.4f) : shut ? 0 : 1; if (whole > 0) shell(d, z.pos, r, z.id * 37, whole * 0.8f, Math.max(hit, alarm * 0.6f), rim, false);
+		// water stands inside: a net of light on the floor, weed at the edge, fish that mind their own business
+		float in = Math.min(1, t / 9) * (shut ? left / SHUT : 1), fl = r * 0.97f * (shut ? 0.3f + 0.7f * left / SHUT : 1);
+		d.ground(Mat.GLOW, "bolko_swiatlo", z.pos, fl, t * 0.5f, Draw.alpha(rim, in * (0.30f + 0.08f * (float) Math.sin(t * 0.13)))); d.ground(Mat.GLOW, "bolko_swiatlo", z.pos, fl * 0.96f, 70 - t * 0.37f, Draw.alpha(Glass.SEA, in * (0.26f - 0.08f * (float) Math.sin(t * 0.13)))); d.ground(Mat.GLOW, "ring", z.pos, r, 0, Draw.alpha(rim, in * (0.65f + 0.35f * alarm)));
+		if (!up && !shut) for (int i = 0; i < FISH.length; i++) fish(d, z.pos, r, t, i);
 		cracks(z, d, r, 1 - hp);
 	}
 
 	private static Vec3 skin(ZoneView z, double a, double up, double r) { return at(z.pos, a, up, r); }
 	private static Vec3 at(Vec3 c, double a, double up, double r) { double f = Math.cos(up) * r; return c.add(Math.cos(a) * f, Math.sin(up) * r, Math.sin(a) * f); }
 
-	/** Panes that light up where they are seen from the side, like real glass; thin lead between them. */
-	static void shell(Draw d, Vec3 c, float r, float turn, float alpha, float hot, int rim) {
-		double step = Math.PI * 2 / AROUND, tilt = Math.PI / 2 / RINGS, a0 = Math.toRadians(turn); boolean in = d.cam.distanceTo(c) < r;
+	/** Panes that light up where they are seen from the side, like real glass; with seams when nothing else draws them. */
+	static void shell(Draw d, Vec3 c, float r, float turn, float alpha, float hot, int rim, boolean seams) {
+		double step = Math.PI * 2 / AROUND, tilt = Math.PI / 2 / RINGS, a0 = Math.toRadians(turn); boolean in = d.cam.distanceTo(c) < r; if (!seams) r *= in ? 0.985f : 1.012f;
 		Vec3[] low = new Vec3[AROUND + 1], high = new Vec3[AROUND + 1]; for (int i = 0; i <= AROUND; i++) low[i] = at(c, a0 + i * step, 0, r);
 		for (int k = 0; k < RINGS; k++) {
 			for (int i = 0; i <= AROUND; i++) high[i] = at(c, a0 + i * step, (k + 1) * tilt, r);
@@ -45,8 +55,8 @@ final class Aquarium implements ZoneLook {
 				Vec3 mid = low[i].add(high[i + 1]).scale(0.5), n = mid.subtract(c).normalize(), v = mid.subtract(d.cam).normalize(); float f = 1 - (float) Math.abs(n.dot(v)); f = f * f * f;
 				float glint = ((i * 7 + k * 5) % 11 == 0 ? 0.10f : 0) + ((i + k * 3) % 8 == 0 ? 0.05f : 0);
 				Glass.pane(d, Mat.GLOW, high[i], low[i], low[i + 1], high[i + 1], Draw.alpha(Draw.mix(Glass.SEA, rim, f + hot), alpha * ((in ? 0.05f : 0.075f) + glint + 0.42f * f + 0.22f * hot)));
-				if (k % 2 == 0) d.beam(Mat.GLOW, "streak", low[i], low[i + 1], 0.07f, 1, 0, Draw.alpha(rim, alpha * (0.22f + 0.5f * f + 0.25f * hot)));
-				if (i % 3 == 0) d.beam(Mat.GLOW, "streak", low[i], high[i], 0.07f, 1, 0, Draw.alpha(rim, alpha * (0.22f + 0.5f * f + 0.25f * hot)));
+				if (seams && k % 2 == 0) d.beam(Mat.GLOW, "streak", low[i], low[i + 1], 0.07f, 1, 0, Draw.alpha(rim, alpha * (0.22f + 0.5f * f + 0.25f * hot)));
+				if (seams && i % 3 == 0) d.beam(Mat.GLOW, "streak", low[i], high[i], 0.07f, 1, 0, Draw.alpha(rim, alpha * (0.22f + 0.5f * f + 0.25f * hot)));
 			}
 			Vec3[] s = low; low = high; high = s;
 		}
@@ -75,7 +85,7 @@ final class Aquarium implements ZoneLook {
 	static final ZoneLook OMEN = new ZoneLook() {
 		@Override public void draw(ZoneView z, Draw d, float pt) {
 			float t = z.progress(pt), r = z.radius * Glass.ease(t); Vec3 at = z.at(pt); int rim = z.enemy() ? Glass.WARM_RIM : Glass.LIGHT; if (t >= 1) return;
-			d.ground(Mat.GLOW, "ring", at, z.radius, 0, Draw.alpha(rim, 0.9f)); d.ground(Mat.GLOW, "circle", at, r, z.time(pt) * 3, Draw.alpha(rim, 0.5f)); shell(d, at, Math.max(0.3f, r), z.time(pt) * 3, 0.35f, 0.2f * t, Draw.mix(Glass.HOT, rim, t));
+			d.ground(Mat.GLOW, "ring", at, z.radius, 0, Draw.alpha(rim, 0.9f)); d.ground(Mat.GLOW, "circle", at, r, z.time(pt) * 3, Draw.alpha(rim, 0.5f)); shell(d, at, Math.max(0.3f, r), z.time(pt) * 3, 0.35f, 0.2f * t, Draw.mix(Glass.HOT, rim, t), true);
 		}
 		@Override public void tick(ZoneView z) { Fx.p("bubble").at(z.pos.add(Fx.flat(z.radius * Math.sqrt(Fx.random.nextDouble())))).vel(0, 0.14, 0).size(0.2f, 0.34f).glow().color(0xC0E8FFF6).life(14, 6).spawn(2); }
 	};
@@ -84,7 +94,7 @@ final class Aquarium implements ZoneLook {
 
 	/** Shot to pieces: the panes come down like a curtain and hurt nobody. */
 	static void breaks(Vec3 at, float r) {
-		Fx.shake(at, 0.6f); Fx.paint(7, (d, t) -> shell(d, at, r * (1 + t * 0.12f), 0, 0.9f * (1 - t), 1 - t, Glass.LIGHT)); Fx.ring("ring", at, r * 0.8f, r * 1.3f, 12, 0xD0E4FBF0);
+		Fx.shake(at, 0.6f); Fx.paint(7, (d, t) -> shell(d, at, r * (1 + t * 0.12f), 0, 0.9f * (1 - t), 1 - t, Glass.LIGHT, true)); Fx.ring("ring", at, r * 0.8f, r * 1.3f, 12, 0xD0E4FBF0);
 		for (int i = 0; i < 44; i++) { Vec3 v = at(at, Fx.random.nextDouble() * 7, Fx.random.nextDouble() * 1.4, r); Fx.p("dot").mesh("bolko_odlamek").at(v).vel(v.subtract(at).scale(0.012)).jitter(0.05).gravity(0.045).collide().size(1.5f).sizeVar(0.5f).spin(16).life(34, 16).spawn(); }
 		Fx.p("glint").at(at.add(0, r * 0.4, 0)).spread(r).vel(0, -0.03, 0).size(0.4f, 0.05f).glow().color(0xE0FFFFFF).fade(0.1f, 0.5f).life(22, 16).spawn(16);
 	}

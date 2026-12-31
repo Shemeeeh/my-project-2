@@ -26,7 +26,7 @@ timeout ${NK_TIMEOUT:-240} /usr/bin/xvfb-run -a -s "-screen 0 ${W}x${H}x24" "$JH
   -Dfabric.classPathGroups="$G" -Dmixin.debug.export=false -Dniskowoda.script="$SCRIPT" -Dniskowoda.shots="$SHOTS" $NK_JVM \
   -cp "$G:$(cat $OUT/cp.txt)${NK_EXTRA_CP:+:$NK_EXTRA_CP}" net.fabricmc.loader.impl.launch.knot.KnotClient \
   --assetIndex $(ls ~/.gradle/caches/fabric-loom/assets/indexes | grep 26.4.1 | head -1 | sed 's/.json//') --assetsDir ~/.gradle/caches/fabric-loom/assets \
-  --gameDir "$OUT/run" --width $W --height $H --username Tester --version 26.4.1 --accessToken 0 > "$OUT/game.log" 2>&1
+  --gameDir "$OUT/run" --width $W --height $H --username Tester --version 26.4.1 --accessToken 0 > "$OUT/game.log" 2>&1 9>&- # a display left behind must not keep the slot
 RC=$?
 echo "game: exit $RC after $(( $(date +%s) - START ))s, log $OUT/game.log"
 grep -E "\[nk-script\]" "$OUT/game.log" | sed 's/.*\[nk-script\]/[nk]/' | tail -${NK_LINES:-60}

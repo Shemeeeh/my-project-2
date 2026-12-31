@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.function.ToDoubleFunction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -18,11 +19,14 @@ import net.minecraft.world.phys.Vec3;
 import niskowoda.client.fx.Draw;
 import niskowoda.client.fx.Fx;
 import niskowoda.client.fx.Mat;
+import niskowoda.client.model.Animator;
+import niskowoda.client.model.Models;
+import niskowoda.client.model.NkModel;
+import niskowoda.client.model.Pose;
 import niskowoda.client.world.UnitView;
 import niskowoda.client.world.World;
 import niskowoda.hero.krynia.Rock;
 import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 /** Cast rock. One object watches the blocks of one wall or stair: new ones glow and cool down, lost ones fall apart. */
 final class Stone {
@@ -80,14 +84,13 @@ final class Stone {
 		});
 	}
 
-	/** Lumps of rock sitting on a body. Those on an enemy still glow in the cracks: hit it. */
-	static void crust(Draw d, UnitView u, boolean armour, float grown, float pt) {
-		Vec3 at = u.at(pt); int light = d.light(at.add(0, 0.6, 0)); Quaternionf body = new Quaternionf().rotateY((float) Math.toRadians(180 - u.bodyYaw())); Vector3f o = new Vector3f(); float w = Math.min(1.5f, u.width); int n = 11;
-		for (int i = 0; i < n; i++) {
-			float a = i * 2.4f, h = u.height * (0.1f + 0.68f * i / (n - 1)), r = w * (0.5f - 0.12f * i / n), s = w * (0.34f + i * 7 % 4 * 0.06f) * grown; o.set(Mth.sin(a) * r, h, Mth.cos(a) * r); body.transform(o); boolean glow = !armour && i % 3 == 1;
-			d.block(glow ? EMBER[0] : ROCK[i % 3], at.add(o.x, o.y, o.z), new Quaternionf(body).rotateY(a).rotateX(0.3f * (i % 3 - 1)).rotateZ(0.25f * (i % 2)), s, 63, glow ? BRIGHT : light, -1);
-		}
+	/** Slabs of rock around a body. Those on an enemy still glow in the cracks: hit it. */
+	static void crust(Draw d, Pose p, UnitView u, Vec3 at, String clip, float seconds, boolean armour) {
+		p.clear(); Animator.sampleClip(p, p.model.clips.get(clip), seconds); for (int i = 1; i <= SLABS; i++) p.show("zyly" + i, !armour);
+		float scale = u.height * 0.8f / 1.75f; p.wide = Math.clamp((u.width / 2 + 0.2f) / (0.6f * scale), 0.7f, 1.9f); p.build(at, u.bodyYaw(), 0, 0, scale, 0); d.submit(p, at, -1, d.light(at.add(0, 0.6, 0)), OverlayTexture.NO_OVERLAY);
 	}
+	static Pose slabs() { NkModel m = Models.get("krynia_skorupa"); return m == null ? null : new Pose(m); }
+	private static final int SLABS = 7;
 
 	static void dust(Vec3 at, int n) { Fx.p("dust").frames(4).at(at).spread(0.5).jitter(0.03).vel(0, 0.02, 0).drag(0.08).size(0.7f, 1.3f).color(0xB0A8A0A4, 0x40807A80).life(14, 8).spawn(n); }
 	static void steam(Vec3 at, int n, double up) { Fx.p("puff").frames(4).at(at).spread(0.35).vel(0, up, 0).jitter(0.02).drag(0.04).size(0.6f, 1.5f).color(0xD8F4F1EA, 0x40C8D2D0).fade(0.1f, 0.6f).life(18, 12).spawn(n); }

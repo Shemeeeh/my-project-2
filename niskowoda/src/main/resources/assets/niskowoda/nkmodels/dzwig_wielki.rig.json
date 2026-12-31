@@ -1,0 +1,31 @@
+{
+	"scale": 1,
+	"translucent_bones": [],
+	"look": [],
+	"springs": [
+		{"bone": "team_cloth_sa1", "stiffness": 22, "damping": 3, "gravity": 0.22, "drag": 1.6, "max": 45, "inertia": 0.8, "dir": [0, 0.1139, 0.9935], "len": 18.5553},
+		{"bone": "team_cloth_sa2", "stiffness": 19.4333, "damping": 3, "gravity": 0.22, "drag": 1.6, "max": 45, "inertia": 0.8, "dir": [0, 0.0691, 0.9976], "len": 13.7038},
+		{"bone": "team_cloth_sa3", "stiffness": 16.8667, "damping": 3, "gravity": 0.22, "drag": 1.6, "max": 45, "inertia": 0.8, "dir": [0, 0.0275, 0.9996], "len": 9.1757},
+		{"bone": "team_cloth_sa4", "stiffness": 14.3, "damping": 3, "gravity": 0.22, "drag": 1.6, "max": 45, "inertia": 0.8, "dir": [0, 0, 1], "len": 5.5},
+		{"bone": "team_cloth_sb1", "stiffness": 22, "damping": 3, "gravity": 0.22, "drag": 1.6, "max": 45, "inertia": 0.8, "dir": [0, 0.1279, 0.9918], "len": 15.1504},
+		{"bone": "team_cloth_sb2", "stiffness": 19.4333, "damping": 3, "gravity": 0.22, "drag": 1.6, "max": 45, "inertia": 0.8, "dir": [0, 0.0776, 0.997], "len": 11.2021},
+		{"bone": "team_cloth_sb3", "stiffness": 16.8667, "damping": 3, "gravity": 0.22, "drag": 1.6, "max": 45, "inertia": 0.8, "dir": [0, 0.0308, 0.9995], "len": 7.5087},
+		{"bone": "team_cloth_sb4", "stiffness": 14.3, "damping": 3, "gravity": 0.22, "drag": 1.6, "max": 45, "inertia": 0.8, "dir": [0, 0, 1], "len": 4.5},
+		{"bone": "chain1", "stiffness": 30, "damping": 5, "gravity": 0.6, "drag": 0.8, "max": 26, "inertia": 0.35, "dir": [-0.0004, -1, -0.0001], "len": 54.8899},
+		{"bone": "chain2", "stiffness": 27, "damping": 5, "gravity": 0.6, "drag": 0.8, "max": 26, "inertia": 0.35, "dir": [-0.0005, -1, -0.0001], "len": 47.0713},
+		{"bone": "chain3", "stiffness": 24, "damping": 5, "gravity": 0.6, "drag": 0.8, "max": 26, "inertia": 0.35, "dir": [-0.0006, -1, -0.0001], "len": 39.1599},
+		{"bone": "chain4", "stiffness": 21, "damping": 5, "gravity": 0.6, "drag": 0.8, "max": 26, "inertia": 0.35, "dir": [-0.0008, -1, -0.0001], "len": 31.1518},
+		{"bone": "hook", "stiffness": 26, "damping": 4.4, "gravity": 0.6, "drag": 1, "max": 24, "inertia": 0.35, "dir": [-0.001, -1, -0.0008], "len": 18.9511},
+		{"bone": "sling", "stiffness": 24, "damping": 4, "gravity": 0.6, "drag": 0.8, "max": 24, "inertia": 0.35, "dir": [0.0071, -0.9991, -0.0421], "len": 32.8916},
+		{"bone": "team_cloth", "stiffness": 26, "damping": 4.2, "gravity": 0.55, "drag": 1.2, "max": 34, "inertia": 0.8, "dir": [0, -1, 0], "len": 13.9671},
+		{"bone": "team_cloth2", "stiffness": 21, "damping": 4.2, "gravity": 0.55, "drag": 1.2, "max": 34, "inertia": 0.8, "dir": [0, -1, 0], "len": 9.3019},
+		{"bone": "team_cloth3", "stiffness": 16, "damping": 4.2, "gravity": 0.55, "drag": 1.2, "max": 34, "inertia": 0.8, "dir": [0, -1, 0], "len": 5.6667},
+		{"bone": "team_cloth_g", "stiffness": 26, "damping": 4.2, "gravity": 0.55, "drag": 1.2, "max": 34, "inertia": 0.8, "dir": [0, -1, 0], "len": 12.3016},
+		{"bone": "team_cloth_g2", "stiffness": 21, "damping": 4.2, "gravity": 0.55, "drag": 1.2, "max": 34, "inertia": 0.8, "dir": [0, -1, 0], "len": 8.1915},
+		{"bone": "team_cloth_g3", "stiffness": 16, "damping": 4.2, "gravity": 0.55, "drag": 1.2, "max": 34, "inertia": 0.8, "dir": [0, -1, 0], "len": 5}
+	],
+	"sockets": {"muzzle": {"bone": "hook", "pos": [0, 149.6, -106.5]}, "anchor": {"bone": "anchor", "pos": [0, 116.6, -106.5]}, "head": {"bone": "head", "pos": [0, 202, -64]}, "chest": {"bone": "house", "pos": [0, 92, 0]}, "overhead": {"bone": "root", "pos": [0, 228, 0]}, "feet": {"bone": "root", "pos": [0, 0, 0]}},
+	"aim_bones": [],
+	"hidden": ["crack1", "crack2", "crack3"],
+	"stride": 1.6
+}

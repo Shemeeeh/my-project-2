@@ -23,6 +23,21 @@ final class Paper {
 	/** Like line, with the grainy pencil texture. */
 	static void pencil(Draw d, Vec3 a, Vec3 b, double width, double lift, float seed, int color) { stroke(d, Mat.SOFT, "chalk_line", a, b, width, lift, seed, color, color); }
 
+	/** A pale line on the floor with a dark rim on both sides. They lie side by side: which of two see-through things is drawn first is not certain. */
+	static void inked(Draw d, Vec3 a, Vec3 b, double core, double rim, double lift, int color, int dark) {
+		double dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz); if (len < 1e-4) return; double o = (core + rim) / 2 / len; Vec3 side = new Vec3(-dz * o, 0, dx * o);
+		line(d, Mat.GLOW, a, b, core, lift, color); line(d, Mat.GLOW, a.add(side), b.add(side), rim, lift, dark); line(d, Mat.GLOW, a.subtract(side), b.subtract(side), rim, lift, dark);
+	}
+
+	/** The same line in the air, turned to the camera. */
+	static void rope(Draw d, Vec3 a, Vec3 b, double core, double rim, int color, int dark) {
+		Vec3 side = b.subtract(a).cross(d.cam.subtract(a.lerp(b, 0.5))); if (side.lengthSqr() < 1e-9) return; side = side.normalize(); Vec3 i = side.scale(core / 2), o = side.scale(core / 2 + rim);
+		fill(d, Mat.GLOW, a.add(i), a.subtract(i), b.subtract(i), b.add(i), color, color); fill(d, Mat.GLOW, a.add(o), a.add(i), b.add(i), b.add(o), dark, dark); fill(d, Mat.GLOW, a.subtract(i), a.subtract(o), b.subtract(o), b.subtract(i), dark, dark);
+	}
+
+	/** Upright strip over the line ab, from one height above it to another. Lines on the floor vanish from far away, this does not. */
+	static void wall(Draw d, Vec3 a, Vec3 b, double y0, double y1, int low, int high) { fill(d, Mat.GLOW, a.add(0, y0, 0), b.add(0, y0, 0), b.add(0, y1, 0), a.add(0, y1, 0), low, high); }
+
 	private static void stroke(Draw d, Mat m, String tex, Vec3 a, Vec3 b, double width, double lift, float seed, int c0, int c1) {
 		double dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz); if (len < 1e-4) return; Vec3 side = new Vec3(-dz / len * width / 2, 0, dx / len * width / 2); a = a.add(0, lift, 0); b = b.add(0, lift, 0);
 		if (Math.abs(a.y - b.y) > 0.2) { Vec3 mid = a.lerp(b, 0.5), lo = new Vec3(mid.x, a.y, mid.z), hi = new Vec3(mid.x, b.y, mid.z); piece(d, m, tex, a, lo, side, len / 2, seed, c0, c0); piece(d, m, tex, lo, hi, side, Math.abs(a.y - b.y), seed, c0, c1); piece(d, m, tex, hi, b, side, len / 2, seed, c1, c1); }
@@ -71,7 +86,7 @@ final class Paper {
 		void draw(Draw d, float open, float alpha, int rim) {
 			if (sheet == null) build(d); float from = 1 - open;
 			for (Strip s : sheet) if (s.far >= from) line(d, Mat.SOFT, s.a, s.b, s.w, 0.03, Draw.alpha(SHEET, alpha * 0.62f)); for (Strip s : grid) if (s.far >= from) line(d, Mat.SOFT, s.a, s.b, s.w, 0.042, Draw.alpha(GRID, alpha * 0.62f));
-			for (int i = 0, j = edge.size() - 1; i < edge.size(); j = i++) { Vec3 a = edge.get(j), b = edge.get(i); pencil(d, a, b, 0.95, 0.055, i, Draw.alpha(LEAD, alpha)); line(d, Mat.GLOW, a, b, 0.07, 0.07, Draw.alpha(rim, alpha * 0.9f)); }
+			for (int i = 0, j = edge.size() - 1; i < edge.size(); j = i++) { Vec3 a = edge.get(j), b = edge.get(i); pencil(d, a, b, 0.95, 0.055, i, Draw.alpha(LEAD, alpha)); line(d, Mat.SOFT, a, b, 0.09, 0.075, Draw.alpha(rim, alpha)); wall(d, a, b, 0.09, 0.55, Draw.alpha(rim, alpha * 0.55f), Draw.alpha(rim, 0)); }
 		}
 	}
 

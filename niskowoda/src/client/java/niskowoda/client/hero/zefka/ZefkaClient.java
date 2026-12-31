@@ -28,7 +28,7 @@ public final class ZefkaClient extends HeroClient {
 
 	/** Per unit: everything that has to move more softly than 20 steps a second. */
 	static final class State {
-		float height = 1.5f, drift, fear, power, fly, ride, letting, bank, lean, side, shut, lastYaw; long frame; int noStone;
+		float height = 1.5f, drift, fear, power, fly, ride, letting, bank, lean, side, shut, turn, dip, lastYaw; long frame; int noStone;
 		final Deque<Vec3> tipL = new ArrayDeque<>(), tipR = new ArrayDeque<>(), loose = new ArrayDeque<>(); Vec3 land, landPrev;
 	}
 	static State state(UnitView u) { if (!(u.data instanceof State)) u.data = new State(); return (State) u.data; }
@@ -46,15 +46,22 @@ public final class ZefkaClient extends HeroClient {
 		float before = s.height; s.height += (u.aux[0] - s.height) * fast; if (dt > 0) s.letting += ((s.height - before) / dt - s.letting) * slow; s.drift += (u.aux[1] - s.drift) * slow; s.fear += (u.aux[2] - s.fear) * slow; s.power += (u.aux[4] - s.power) * slow;
 		s.fly += ((flying(u) ? 1 : 0) - s.fly) * slow; s.ride += ((u.flag(ZefkaKit.P_RIDE) ? 1 : 0) - s.ride) * slow; s.shut += ((u.flag(ZefkaKit.P_PANIC) ? 1 : 0) - s.shut) * slow;
 		float turn = Mth.wrapDegrees(u.yawAt(World.partial) - s.lastYaw); s.lastYaw = u.yawAt(World.partial); s.bank += (Math.clamp(-turn / Math.max(dt, 0.004f) * 0.22f, -48, 48) - s.bank) * slow;
-		Vec3 v = u.velocity(); double a = Math.toRadians(u.bodyYaw()); s.lean += ((float) (-Math.sin(a) * v.x + Math.cos(a) * v.z) - s.lean) * slow; s.side += ((float) (-Math.cos(a) * v.x - Math.sin(a) * v.z) - s.side) * slow;
+		Vec3 v = u.velocity(); boolean home = u.flag(ZefkaKit.P_HOME) && v.lengthSqr() > 0.01; float look = u.pitchAt(World.partial);
+		// free flight follows the look, on the way home the string decides where she is going
+		s.turn += Mth.wrapDegrees((home ? Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-v.x, v.z)) - u.bodyYaw()) : 0) - s.turn) * fast; s.dip += ((home ? (float) -Math.toDegrees(Math.atan2(v.y, v.horizontalDistance())) : look) - s.dip) * (home ? fast : 1);
+		double a = Math.toRadians(u.bodyYaw()); s.lean += ((float) (-Math.sin(a) * v.x + Math.cos(a) * v.z) - s.lean) * slow; s.side += ((float) (-Math.cos(a) * v.x - Math.sin(a) * v.z) - s.side) * slow;
 	}
 
 	// ---------------------------------------------------------------- body
 
 	@Override public void animate(UnitView u, Animator a, float dt) {
 		if (stone(u)) { a.loop("carried", u.aux[0] == 0 ? 1 : 0); a.loop("cling", u.aux[0] == 2 ? 1 : 0); return; }
-		a.loop("gruda_fly", u.flag(ZefkaKit.P_LEAP) && u.is(UnitView.S_FORCED) ? 1 : 0); a.loop("glide", flying(u) ? 1 : 0); a.loop("scared", u.flag(ZefkaKit.P_PANIC) ? 1 : 0);
+		boolean fly = flying(u), panic = u.flag(ZefkaKit.P_PANIC); if (fly) a.lookYaw = a.lookPitch = 0; // the whole kite points where she flies
+		a.loop("gruda_fly", u.flag(ZefkaKit.P_LEAP) && u.is(UnitView.S_FORCED) ? 1 : 0); a.loop("glide", fly ? 1 : 0); a.loop("dive", fly ? dive(state(u).dip) : 0); a.loop("scared", !fly && !panic && u.aux[2] > 0.55f ? 1 : 0); a.loop("blind", panic ? 1 : 0);
 	}
+
+	/** Share of the clip "dive" for a flight that points down by so many degrees. */
+	private static float dive(float down) { return Math.clamp((down - 22) / 26, 0, 1); }
 
 	@Override public void pose(UnitView u, Pose p, float dt) {
 		State s = state(u); float t = (World.tick + World.partial) / 20f;
@@ -70,7 +77,7 @@ public final class ZefkaClient extends HeroClient {
 		// she trails a little behind the one who pulls her, and shakes when it gets high
 		p.addPos("kite", dx + free * (Math.clamp(-s.side * 14, -4, 4) + Mth.sin(t * 1.3f) * 1.2f) + Mth.sin(t * 61) * shake * 0.7f, y + free * Mth.sin(t * 1.9f) * 0.8f + Mth.sin(t * 73) * shake * 0.4f, dz + free * Math.clamp(s.lean * 16, -4, 4));
 		p.addRot("kite", free * Math.clamp(s.letting * 3 - s.lean * 26, -22, 22), 0, free * (Math.clamp(s.side * 40, -16, 16) + Mth.sin(t * 1.3f + 0.6f) * 3 + s.drift * 5) + Mth.sin(t * 57) * shake * 3);
-		if (s.fly > 0.01f) p.addRot("kite", s.fly * (-62 - u.pitchAt(World.partial) * 0.75f), 0, s.fly * s.bank);
+		if (s.fly > 0.01f) p.addRot("kite", s.fly * -Math.clamp(s.dip - dive(s.dip) * 56, -60, 40), s.fly * -s.turn, s.fly * (u.flag(ZefkaKit.P_HOME) ? 0 : s.bank));
 		p.show("knot_glow", u.aux[2] > 0.7f && !dead); float beat = 1 + 0.25f * Mth.sin(t * 14); p.scale("knot_glow", beat, beat, beat);
 	}
 

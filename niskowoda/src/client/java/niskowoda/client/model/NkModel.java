@@ -22,7 +22,7 @@ public final class NkModel {
 		public String name; public int parent, index; public float px, py, pz, rx, ry, rz;
 		/** Range of faces in the arrays below. */
 		public int from, to;
-		public boolean hidden, translucent;
+		public boolean hidden, translucent, cloth;
 	}
 
 	public static final class Spring { int bone; float k, c, gravity, drag, max, inertia, dx, dy, dz, len; }
@@ -56,7 +56,7 @@ public final class NkModel {
 		JsonObject g = root.getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject(), d = g.getAsJsonObject("description"); float tw = d.get("texture_width").getAsFloat(), th = d.get("texture_height").getAsFloat();
 		List<Bone> bl = new ArrayList<>(); FloatList P = new FloatList(), T = new FloatList(), N = new FloatList(); List<Byte> F = new ArrayList<>(); Matrix4f m = new Matrix4f(); Vector3f v = new Vector3f(); float far = 0, top = 0;
 		for (JsonElement be : g.getAsJsonArray("bones")) {
-			JsonObject b = be.getAsJsonObject(); Bone bone = new Bone(); bone.name = b.get("name").getAsString(); bone.index = bl.size(); bone.parent = b.has("parent") ? index.getOrDefault(b.get("parent").getAsString(), -1) : -1; index.put(bone.name, bone.index); bl.add(bone);
+			JsonObject b = be.getAsJsonObject(); Bone bone = new Bone(); bone.name = b.get("name").getAsString(); bone.cloth = bone.name.startsWith("team_cloth"); bone.index = bl.size(); bone.parent = b.has("parent") ? index.getOrDefault(b.get("parent").getAsString(), -1) : -1; index.put(bone.name, bone.index); bl.add(bone);
 			float[] q = vec(b, "pivot", 0); bone.px = -q[0]; bone.py = q[1]; bone.pz = q[2]; q = vec(b, "rotation", 0); bone.rx = -q[0]; bone.ry = -q[1]; bone.rz = q[2]; bone.from = F.size();
 			if (b.has("cubes")) for (JsonElement ce : b.getAsJsonArray("cubes")) {
 				JsonObject c = ce.getAsJsonObject(); float[] s = vec(c, "size", 0), o = vec(c, "origin", 0); float inf = num(c, "inflate", 0); float[] lo = {-o[0] - s[0] - inf, o[1] - inf, o[2] - inf}, hi = {-o[0] + inf, o[1] + s[1] + inf, o[2] + s[2] + inf}; m.identity();

@@ -18,7 +18,7 @@ def baked(t):
     if t.side:
         t.add(y < -2.3, -.18)
         t.add((y > -.6) & (y < 1), .06)
-    t.set((y > 1.6) & (t.noise(1.7, salt=8) > .42), ramp=FLOUR, level=.62)
+    t.set((y > 1.6) & (t.noise(1.5, salt=8) > .62), ramp=FLOUR, level=.66)
     t.add(t.noise(2.4, salt=2) > .62, -.07)
 
 
@@ -43,8 +43,8 @@ b.cube((-4.8, .5, -3.4), (9.6, 1.6, 6.8), crust)
 b.cube((-3.6, 1.4, -3.6), (7.2, 1.3, 7.2), crumb, solid=False)
 for i, (sx, sz) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
     k = (0, .5, -.2, .3)[i]
-    b.cube((min(sx * .7, sx * 4.2), 1.3, min(sz * .7, sz * 4.2)), (3.5, 2.1 + k, 3.5), crust, rot=(sz * -11, 0, sx * 11), solid=False, tone=(.05, 0, .03, .06)[i])
-    b.cube((min(sx * .8, sx * 3), 3 + k, min(sz * .8, sz * 3)), (2.2, 1, 2.2), crust, rot=(sz * -14, 0, sx * 14), solid=False, tone=.08)
+    b.cube((min(sx * .7, sx * 4.2), 1, min(sz * .7, sz * 4.2)), (3.5, 2 + k, 3.5), crust, rot=(sz * -14, 0, sx * 14), solid=False, tone=(.05, 0, .03, .06)[i])
+    b.cube((min(sx * .8, sx * 3), 2.4 + k, min(sz * .8, sz * 3)), (2.2, 1, 2.2), crust, rot=(sz * -14, 0, sx * 14), solid=False, tone=.08)
 b.cube((-6.5, -2.4, 1), (1.2, 1.8, 2.6), crust, rot=(0, 0, 14), tone=-.05)                    # where it touched its neighbour
 p = root.bone('para', (0, 3, 0))
 clear = mat.custom(STEAM, fn=steam, level=.8, ao=0, contact=0, face=0, grad=0, edge=0)

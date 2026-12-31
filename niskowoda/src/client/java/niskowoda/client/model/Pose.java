@@ -1,6 +1,7 @@
 package niskowoda.client.model;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -21,6 +22,8 @@ public final class Pose {
 	public boolean built;
 	/** Sideways stretch of the whole model, 1 = normal (somebody ate too much). */
 	public float wide = 1;
+	/** RGB that dyes the bones called team_cloth*. */
+	public int cloth = 0xFFFFFF;
 
 	public Pose(NkModel m) {
 		model = m; int n = m.bones.length; rot = new float[n * 3]; pos = new float[n * 3]; scl = new float[n * 3]; hidden = new boolean[n]; off = new boolean[n]; mat = new Matrix4f[n]; springOf = new int[n];
@@ -66,10 +69,11 @@ public final class Pose {
 	public static final int BASE = 0, TRANSLUCENT = 1, GLOW = 2;
 
 	/** Writes faces. ox..oz: feet relative to the camera. Faces turned away from the camera are skipped here, which halves the vertex count. */
-	public void draw(VertexConsumer out, int pass, float ox, float oy, float oz, int color, int light, int overlay) {
+	public void draw(VertexConsumer out, int pass, float ox, float oy, float oz, int plain, int light, int overlay) {
+		int dyed = ARGB.multiply(plain, 0xFF000000 | cloth);
 		float[] P = model.pos, T = model.uv, N = model.nrm; byte[] F = model.flag;
 		for (int bi = 0; bi < mat.length; bi++) {
-			NkModel.Bone b = model.bones[bi]; if (off[bi] || b.from == b.to || pass == BASE && b.translucent || pass == TRANSLUCENT && !b.translucent) continue; Matrix4f m = mat[bi];
+			NkModel.Bone b = model.bones[bi]; if (off[bi] || b.from == b.to || pass == BASE && b.translucent || pass == TRANSLUCENT && !b.translucent) continue; Matrix4f m = mat[bi]; int color = b.cloth ? dyed : plain;
 			float a00 = m.m00(), a01 = m.m01(), a02 = m.m02(), a10 = m.m10(), a11 = m.m11(), a12 = m.m12(), a20 = m.m20(), a21 = m.m21(), a22 = m.m22(), tx = m.m30() + ox, ty = m.m31() + oy, tz = m.m32() + oz; float len = (float) Math.sqrt(a00 * a00 + a01 * a01 + a02 * a02); if (len < 1e-5f) continue; float inv = 1 / len;
 			for (int f = b.from; f < b.to; f++) {
 				if (pass == GLOW && (F[f] & NkModel.GLOW) == 0) continue; int q = f * 12, n = f * 3, t = f * 8; float nx = N[n], ny = N[n + 1], nz = N[n + 2]; float wx = (a00 * nx + a10 * ny + a20 * nz) * inv, wy = (a01 * nx + a11 * ny + a21 * nz) * inv, wz = (a02 * nx + a12 * ny + a22 * nz) * inv;

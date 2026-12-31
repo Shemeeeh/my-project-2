@@ -26,7 +26,7 @@ import niskowoda.hero.Kit;
 
 /**
  * Pomalu: borrows the ground, throws it and always gives it back. Every block hits twice, on the way out and on the way home.
- * aux: 0 borrowed blocks (pegs out), 1 blocks in the paw, 2 block state on top, 3 health share of the carried clod, 4 block state he rides.
+ * aux: 0 borrowed blocks (pegs out), 1 blocks in the paw, 2 block state on top, 3 health share of the carried clod, 4 block state he rides, 5 the block under the top one.
  * flags: bit 0 carries the clod, bit 1 rides a block home.
  * hud: 0 blocks lying outside, 1-4 block states in the paw (-1 = not dug yet), 5 ride ready (2 = there is a block to catch now), 6 clod health, 7 time left to carry it.
  */
@@ -66,7 +66,7 @@ public final class PomaluKit extends Kit {
 	@Override protected void tick() {
 		for (Loan l : loans) l.tick(); loans.removeIf(Loan::paid);
 		reload(); if (ride != null) ram(); else catchBlock(); if (carrying()) carry();
-		h.aux[0] = Math.min(PEGS, loans.size()); h.aux[1] = clip.left; h.aux[2] = paw.isEmpty() ? 0 : paw.peek().stateId(); h.aux[3] = clodMax > 0 ? clod / clodMax : 0;
+		h.aux[0] = Math.min(PEGS, loans.size()); h.aux[1] = clip.left; h.aux[2] = paw.isEmpty() ? 0 : paw.peek().stateId(); h.aux[3] = clodMax > 0 ? clod / clodMax : 0; h.aux[5] = 0; if (paw.size() > 1) { var next = paw.iterator(); next.next(); h.aux[5] = next.next().stateId(); }
 		int out = 0; for (Loan l : loans) if (l.out()) out++; hud[0] = out; int i = 1; for (Loan l : paw) if (i < 5) hud[i++] = l.stateId(); while (i < 5) hud[i++] = -1;
 		hud[5] = m.tick < nextRide ? 1 - (nextRide - m.tick) / 100f : reach() != null ? 2 : 1; hud[6] = h.aux[3]; hud[7] = carrying() ? (carryUntil - m.tick) / (float) CARRY : 0;
 	}
@@ -86,7 +86,7 @@ public final class PomaluKit extends Kit {
 		if (carrying()) { if (h.in.pressed(Input.PRIMARY) && m.tick > carryUntil - CARRY + 5) hurlClod(); return; }
 		if (clip.left <= 0 || m.tick < nextThrow || !(clip.reloading() ? h.in.pressed(Input.PRIMARY) : h.in.held(Input.PRIMARY))) return;
 		clip.cancel(); nextThrow = m.tick + h.fireDelay(0.85f);
-		h.play("primary", h.stats.attackSpeed); h.sound("pomalu.primary"); h.afterUnlessStunned(4, this::hurl);
+		h.play("primary", 1.25f * h.stats.attackSpeed); h.sound("pomalu.primary"); h.afterUnlessStunned(Math.round(4 / h.stats.attackSpeed), this::hurl);
 	}
 
 	private void hurl() {
@@ -110,7 +110,7 @@ public final class PomaluKit extends Kit {
 		if (clip.tick()) { while (ripped < need) rip(); return; }
 		if (!clip.reloading()) { need = 0; return; }
 		if (need == 0) { need = clip.size() - clip.left; ripped = 0; }
-		int want = (int) (need * Math.clamp((clip.progress() - 0.2f) / 0.6f, 0, 1) + 0.01f); while (ripped < want) rip();
+		int want = (int) (need * Math.clamp((clip.progress() - 0.22f) / 0.38f, 0, 1) + 0.01f); while (ripped < want) rip();
 	}
 
 	private void rip() {
@@ -136,7 +136,7 @@ public final class PomaluKit extends Kit {
 		if (m.tick < nextRide || !(h.in.pressed(Input.JUMP) || h.in.held(Input.JUMP) && !h.onGround)) return;
 		Loan l = reach(); if (l == null) return;
 		ride = l; rammed.clear(); nextRide = m.tick + 100; l.ride(); h.flags |= 2; h.aux[4] = l.stateId(); Vec3 from = h.pos, to = l.hole; double len = from.distanceTo(to); int n = Math.clamp((int) Math.ceil(len / 1.15), 7, 32); double lift = Math.min(3, 1 + len * 0.09);
-		clip.cancel(); h.busy(n); h.play("ride"); m.fx("pomalu.lapie", h, from.add(0, 2, 0), to.subtract(from).normalize(), l.stateId(), 0); h.sound("pomalu.secondary", 1, 0.8f);
+		clip.cancel(); h.busy(n); h.play("grab"); m.fx("pomalu.lapie", h, from.add(0, 2, 0), to.subtract(from).normalize(), l.stateId(), 0); h.sound("pomalu.secondary", 1, 0.8f);
 		h.path(n, i -> { double t = (i + 1.0) / n, e = t * 0.7 + t * t * 0.3; return from.lerp(to, e).add(0, lift * 4 * t * (1 - t), 0); }, 0, this::endRide);
 	}
 
@@ -162,7 +162,7 @@ public final class PomaluKit extends Kit {
 	private BlockPos under(Vec3 p) { return BlockPos.containing(p.x, p.y - 0.5, p.z); }
 
 	private boolean tearOut() {
-		if (carrying()) return false; BlockPos top = under(h.aimGround(6)); clip.cancel(); h.busy(DIG + 4); h.hold(DIG); h.play("a1"); h.sound("pomalu.a1");
+		if (carrying()) return false; BlockPos top = under(h.aimGround(6)); clip.cancel(); h.busy(DIG + 4); h.hold(DIG); h.play("a1", 0.72f); h.sound("pomalu.a1");
 		m.zone(h, "pomalu.wyrwa.warn", Vec3.atBottomCenterOf(top).add(0, 1, 0), 2, DIG).spawn();
 		h.afterUnlessStunned(DIG, () -> {
 			Vec3 rim = Vec3.atBottomCenterOf(top).add(0, 1, 0); Pit.dig(m, Ground.small(top), 120); m.fx("pomalu.wyrwane", h, rim, Vec3.ZERO, 0, 0);
@@ -177,8 +177,11 @@ public final class PomaluKit extends Kit {
 	private void dropClod() { clod = 0; h.flags &= ~1; h.abilities[0].active = false; }
 
 	private void hurlClod() {
-		if (h.status.stunned()) return; dropClod(); h.busy(8); h.play("a1_throw"); h.sound("pomalu.a1", 1, 1.25f); Vec3 from = h.offset(0, 1.6, 1.4);
-		m.projectile(h, "pomalu.bryla", from, arc(from, h.aimPoint(16), 1.2, 0.07)).radius(0.9).gravity(0.07).life(50).onUnit((p, hit) -> burst(hit.at())).onBlock((p, b) -> burst(b.getLocation().add(b.getDirection().getStepX() * 0.4, 0.2, b.getDirection().getStepZ() * 0.4))).onExpire(p -> burst(p.pos)).spawn();
+		if (h.status.stunned()) return; dropClod(); h.busy(10); h.play("a1_end"); h.sound("pomalu.a1", 1, 1.25f);
+		h.afterUnlessStunned(4, () -> {
+			Vec3 from = h.offset(0, 1.6, 1.4);
+			m.projectile(h, "pomalu.bryla", from, arc(from, h.aimPoint(16), 1.2, 0.07)).radius(0.9).gravity(0.07).life(50).onUnit((p, hit) -> burst(hit.at())).onBlock((p, b) -> burst(b.getLocation().add(b.getDirection().getStepX() * 0.4, 0.2, b.getDirection().getStepZ() * 0.4))).onExpire(p -> burst(p.pos)).spawn();
+		});
 	}
 
 	private void burst(Vec3 at) {
@@ -194,8 +197,8 @@ public final class PomaluKit extends Kit {
 	}
 
 	private boolean notch() {
-		h.play("a2"); h.sound("pomalu.a2"); h.noWeapon(8);
-		h.afterUnlessStunned(3, () -> m.projectile(h, "pomalu.karb", h.offset(-0.6, 1.7, 1), h.aimDir(20).scale(1.9)).radius(0.45).life(11).filter(u -> h.hostile(u) && (u.kind == UnitKind.HERO || u.isBoss())).onUnit((p, hit) -> {
+		h.play("a2", 1.6f); h.sound("pomalu.a2"); h.noWeapon(10);
+		h.afterUnlessStunned(5, () -> m.projectile(h, "pomalu.karb", h.offset(-0.6, 1.7, 1), h.aimDir(20).scale(1.9)).radius(0.45).life(11).filter(u -> h.hostile(u) && (u.kind == UnitKind.HERO || u.isBoss())).onUnit((p, hit) -> {
 			combat.ability(h, hit.unit(), 20, "pomalu.karb"); if (!(hit.unit() instanceof Hero t) || !t.alive()) return;
 			forgive(); notched = t; notchUntil = m.tick + 80; notches = 0; m.fx("pomalu.karb", t, hit.at()); h.sound("pomalu.a2", 1, 1.4f);
 			stick = m.zone(h, "pomalu.karb.nosi", t.pos, 1.2f, 80).data(t.id, 0).onTick(z -> { if (!t.alive()) z.end(); else z.pos = t.pos; }).spawn(); callHome();

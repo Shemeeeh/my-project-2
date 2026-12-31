@@ -1,0 +1,10 @@
+{
+	"scale": 1,
+	"translucent_bones": [],
+	"look": [],
+	"springs": [],
+	"sockets": {"chest": {"bone": "anchor", "pos": [0, 17, 0]}, "head": {"bone": "anchor", "pos": [0, 30, 0]}, "feet": {"bone": "root", "pos": [0, 0, 0]}},
+	"aim_bones": [],
+	"hidden": [],
+	"stride": 1.6
+}

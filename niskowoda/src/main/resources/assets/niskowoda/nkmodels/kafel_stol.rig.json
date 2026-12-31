@@ -1,0 +1,10 @@
+{
+	"scale": 1,
+	"translucent_bones": [],
+	"look": [],
+	"springs": [],
+	"sockets": {"chair": {"bone": "chair", "pos": [0, 11.6, 23]}, "zupa": {"bone": "dish_zupa", "pos": [-41, 23.9, -2]}, "chest": {"bone": "root", "pos": [0, 14, 0]}, "overhead": {"bone": "root", "pos": [0, 34, 0]}},
+	"aim_bones": [],
+	"hidden": ["chair_glow"],
+	"stride": 1.6
+}

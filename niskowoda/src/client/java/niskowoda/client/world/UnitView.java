@@ -31,6 +31,8 @@ public final class UnitView {
 	public float girth = 1; private float wide = 1, wideSpeed;
 	/** Free storage for the hero's client class. */
 	public Object data;
+	/** Smoothed turn of a lamp or a crane in degrees, or how far a gate is open. */
+	float turned;
 
 	public UnitView(int id) { this.id = id; }
 
@@ -81,13 +83,13 @@ public final class UnitView {
 
 	/** Moves the animation forward to this frame. Returns null when the unit has no model. */
 	public Animator frame(float pt, boolean detailed) {
-		Animator a = animator(); if (a == null) return null; long now = System.nanoTime(); float dt = lastFrame == 0 ? 0.016f : Math.min(0.1f, (now - lastFrame) / 1e9f); lastFrame = now; if (World.freezeTime) dt = World.freezeDt;
+		Animator a = animator(); if (a == null) return null; long now = System.nanoTime(); float dt = lastFrame == 0 ? 0.016f : Math.min(0.1f, (now - lastFrame) / 1e9f); lastFrame = now; var level = Minecraft.getInstance().level; if (level != null) dt *= Math.min(1, level.tickRateManager().tickrate() / 20); if (World.freezeTime) dt = World.freezeDt;
 		Vec3 v = velocity().scale(20); float want = yawAt(pt), k = 1 - (float) Math.exp(-dt * 10); double r = Math.toRadians(bodyYaw), c = Math.cos(r), s = Math.sin(r); boolean ground = mine() && Minecraft.getInstance().player != null ? Minecraft.getInstance().player.onGround() : onGround();
 		float f = (float) (-s * v.x + c * v.z), rt = (float) (-c * v.x - s * v.z); speedF += (f - speedF) * k; speedR += (rt - speedR) * k; float sp = (float) Math.hypot(speedF, speedR);
 		if (kind == UnitKind.STRUCTURE) bodyYaw = want; else { float d = Mth.wrapDegrees(want - bodyYaw); if (!hero() || sp > 0.5f || a.acting() || !ground) bodyYaw += d * (1 - (float) Math.exp(-dt * 18)); else if (Math.abs(d) > 38) bodyYaw += (d - Math.signum(d) * 38) * Math.min(1, dt * 14); bodyYaw = Mth.wrapDegrees(bodyYaw); }
 		boolean forced = is(S_FORCED); a.locomotion(forced ? 0 : speedF, forced ? 0 : speedR, ground || kind != UnitKind.HERO || forced, dt); if (ground && !wasGround && hero() && !a.acting()) a.play("land", 1); wasGround = ground;
 		a.loop("stun", has(Status.Type.STUN) || has(Status.Type.FROZEN) || has(Status.Type.SLEEP) ? 1 : 0); a.idleSpeed = has(Status.Type.FROZEN) ? 0.05f : 1; a.lookYaw = Math.clamp(Mth.wrapDegrees(want - bodyYaw), -70, 70); a.lookPitch = pitchAt(pt); if (dead()) a.lookYaw = a.lookPitch = 0;
-		HeroClient hc = client(); if (hc != null) hc.animate(this, a, dt); a.update(dt); if (hc != null) hc.pose(this, a.pose, dt); a.pose.wide = wobble(Math.min(dt, 0.04f)); a.pose.build(at(pt), bodyYaw, 0, 0, scale, detailed ? dt : 0); return a;
+		HeroClient hc = client(); if (hc != null) hc.animate(this, a, dt); a.update(dt); if (hc != null) hc.pose(this, a.pose, dt); else Bodies.pose(this, a.pose, dt); a.pose.wide = wobble(Math.min(dt, 0.04f)); a.pose.build(at(pt), bodyYaw, 0, 0, scale, detailed ? dt : 0); return a;
 	}
 
 	private float wobble(float dt) { if (girth == 1 && Math.abs(wide - 1) < 0.002f && Math.abs(wideSpeed) < 0.01f) return wide = 1; wideSpeed += ((girth - wide) * 260 - wideSpeed * 11) * dt; return wide = Math.clamp(wide + wideSpeed * dt, 0.8f, 2f); }

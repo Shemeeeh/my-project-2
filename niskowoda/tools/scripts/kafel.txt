@@ -8,8 +8,10 @@ cmd tp -20 77 -44
 look -90 4
 wait 20
 cam around me 5 0.6 30
+wait 6
 shot front
 cam around me 5 1 200
+wait 6
 shot back
 cam off
 log == popcorn: hp of 4 before and after
@@ -50,8 +52,8 @@ face 4
 tap s
 wait 22
 shot fed3
-cam around 4 4 0.6 20
-wait 2
+cam around 4 5 1.6 20
+wait 6
 shot fed3_near
 cam off
 units hero
@@ -62,7 +64,7 @@ tap s
 wait 14
 units hero
 shot sleep
-cam around 4 4 0.6 20
+cam around 4 5 1.6 20
 wait 6
 shot sleep_near
 cam off
@@ -73,13 +75,18 @@ cmd ready
 cmd bring 4 0 0 2.4
 wait 4
 face 4
+cam around me 6 1.6 60
+wait 6
 tap 3
-wait 5
+wait 4
 shot door_warn
-wait 5
+wait 4
 shot door1
 wait 1
 shot door2
+wait 1
+shot door3
+cam off
 wait 4
 units hero
 log == friend: loaf and bench
@@ -100,7 +107,7 @@ cmd brain 1 1
 tap 2
 wait 6
 cam around me 6 1.5 30
-wait 1
+wait 6
 shot bench_open
 wait 8
 shot bench_leap
@@ -131,7 +138,7 @@ shot smoke_bloom
 wait 24
 shot smoke_out
 cam around me 13 6 60
-wait 2
+wait 6
 shot smoke_side
 cam off
 move 1 0
@@ -163,7 +170,7 @@ shot table_land
 wait 30
 shot table_stand
 cam around me 10 5 40
-wait 2
+wait 6
 shot table_wide
 units
 wait 40
@@ -185,3 +192,4 @@ wait 4
 shot shove
 wait 10
 units hero
+quit

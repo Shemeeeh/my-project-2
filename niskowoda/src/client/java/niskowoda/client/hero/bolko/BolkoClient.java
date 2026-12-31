@@ -24,11 +24,13 @@ import niskowoda.client.world.ZoneView;
 public final class BolkoClient extends HeroClient {
 	/** Radius of the bubble bone at scale 1 and the size it keeps while he does nothing. */
 	private static final float BONE = 0.547f, REST = 0.35f;
+	/** The balloon he hangs on is this much bigger than the one in the model. */
+	private static final float BALLOON = 1.25f;
 
 	/** Per hero: the bubble on the pipe follows its size like a drop of thick glass. */
-	private static final class State { float bubble = REST, speed, breath = 1, blowing; }
+	private static final class State { float bubble = REST, speed, breath = 1, blowing, before; }
 	private static State state(UnitView u) { if (!(u.data instanceof State)) u.data = new State(); return (State) u.data; }
-	private static Glass.Ball ball(UnitView u) { if (!(u.data instanceof Glass.Ball)) u.data = new Glass.Ball(); return (Glass.Ball) u.data; }
+	private static Glass.Blown blown(UnitView u) { if (!(u.data instanceof Glass.Blown)) u.data = new Glass.Blown(); return (Glass.Blown) u.data; }
 
 	private static int rim(boolean enemy) { return enemy ? Glass.WARM_RIM : Glass.LIGHT; }
 	private static float yaw(Vec3 v) { return (float) Math.toDegrees(Math.atan2(-v.x, v.z)); }
@@ -38,17 +40,28 @@ public final class BolkoClient extends HeroClient {
 	// ---------------------------------------------------------------- body
 
 	@Override public void animate(UnitView u, Animator a, float dt) {
-		a.loop("charge_loop", u.aux[0] > 0 ? 1 : 0);
-		a.loop("a3_loop", u.flag(0) ? 1 : 0);
+		boolean hangs = u.flag(0), blows = a.current().equals("charge"); a.loop("float", hangs ? 1 : 0); a.pose.show("balloon", hangs);
+		if (u.aux[0] > 0 && !hangs && !a.acting()) a.play("charge", 1); else if (blows && u.aux[0] == 0) a.stop();
 	}
 
 	@Override public void pose(UnitView u, Pose p, float dt) {
 		State s = state(u); float size = u.aux[0], want = size > 0 ? (0.5f + 0.65f * size) / BONE : REST * (0.55f + 0.45f * u.aux[1]);
-		float h = Math.min(dt, 0.04f); s.speed += ((want - s.bubble) * 210 - s.speed * 17) * h; s.bubble = Math.max(0.04f, s.bubble + s.speed * h);
+		float h = Math.min(dt, 0.04f); if (size == 0 && s.before > 0.1f) { s.bubble = 0.05f; s.speed = 0; } s.before = size; s.speed += ((want - s.bubble) * 210 - s.speed * 17) * h; s.bubble = Math.max(0.04f, s.bubble + s.speed * h);
 		s.breath += (u.aux[1] - s.breath) * Math.min(1, dt * 8); s.blowing += ((size > 0 ? 1 : 0) - s.blowing) * Math.min(1, dt * 12);
 		int b = p.model.bone("bubble") * 3; if (b >= 0) { float w = 1 + 0.05f * (float) Math.sin((World.tick + World.partial) * 0.7) * s.blowing; p.scl[b] = p.scl[b + 1] = s.bubble / w; p.scl[b + 2] = s.bubble * w; }
 		float chest = 0.94f + 0.16f * s.breath; p.scale("chest_air", chest, 1 + (chest - 1) * 0.5f, chest + 0.05f * s.breath);
+		if (u.flag(0)) p.scale("balloon", BALLOON, BALLOON, BALLOON);
 		if (s.blowing > 0.02f) { float k = 1 + 0.45f * s.blowing; p.scale("cheek_l", k, k, k); p.scale("cheek_r", k, k, k); }
+	}
+
+	@Override public void event(UnitView u, String name) {
+		Vec3 at = u.socket("muzzle");
+		switch (name) {
+			case "pop" -> { Glass.burst(at, 1.1f, 0.4f, 4); }
+			case "puff", "blow" -> Fx.p("puff").frames(4).at(at).jitter(0.05).vel(0, 0.03, 0).size(0.3f, 0.6f).color(0xA0E8F0EC).life(8, 4).spawn(3);
+			case "toot" -> Fx.p("note").at(at).vel(0, 0.07, 0).jitter(0.03).size(0.4f, 0.3f).glow().color(0xFFFFF4DC).life(16).spawn();
+			default -> {}
+		}
 	}
 
 	@Override public void tick(UnitView u) {
@@ -114,7 +127,7 @@ public final class BolkoClient extends HeroClient {
 			if (t < 4 && owner != null) mid = owner.socket("muzzle").lerp(mid, 0.4 + 0.15 * t); // slides off the pipe
 			// fresh from the pipe it is soft: wobbles and is still warm
 			float soft = (float) Math.exp(-t / 14), stretch = 1 + 0.17f * soft * (float) Math.cos(t * 0.75) + 0.025f * (float) Math.sin(t * 0.16 + u.id); int rim = rim(u.enemy());
-			ball(u).draw(d, "bolko_banka", mid, r, stretch, t * 1.4f + u.id * 40, 10 * (float) Math.sin(t * 0.06), Draw.mix(0xFFFFFFFF, Glass.HOT, soft), Draw.mix(rim, Glass.HOT, soft), 1);
+			blown(u).ball(d, mid, r, stretch, t * 1.4f + u.id * 40, 10 * (float) Math.sin(t * 0.06), Draw.mix(0xFFFFFFFF, Glass.HOT, soft), Draw.mix(rim, Glass.HOT, soft), 1, t);
 			if (rush) { d.beam(Mat.GLOW, "beam_soft", mid.subtract(v.scale(3.4)), mid, 0.2f, r * 1.9f, 2, -t * 0.3f, Draw.alpha(rim, 0), Draw.alpha(rim, 0.5f)); d.beam(Mat.GLOW, "streak", mid.subtract(v.scale(5)), mid, 0.02f, 0.3f, 1, 0, 0x00FFFFFF, 0xA0FFFFFF); }
 			// how far the glass will fly: shown to those who stand near an enemy bubble, and to Bolko for the bubble his tap would break
 			double y = d.floor(Mth.floor(mid.x), mid.y - r, Mth.floor(mid.z)); if (!Double.isNaN(y)) { Vec3 floor = new Vec3(mid.x, y, mid.z); d.ground(Mat.SOFT, "shadow", floor, r * 0.95f, 0, 0x60101828); d.ground(Mat.GLOW, "ring", floor, r * 0.55f, t, Draw.alpha(Glass.SEA, 0.3f)); UnitView me = World.self(); if (u.enemy() && me != null) { double far = me.at(pt).distanceTo(floor); if (far < 7) d.ground(Mat.GLOW, "ring_dashed", floor, 2.2f + 2 * (r - 0.5f), t * 2, Draw.alpha(Glass.WARM_RIM, (float) Math.min(1, (7 - far) / 2.5) * 0.8f)); } }
@@ -122,27 +135,26 @@ public final class BolkoClient extends HeroClient {
 		}
 	}
 
-	/** The bubble he hangs on. aux[0] = owner; the unit's own position is at his feet. */
+	/** The bubble he hangs on belongs to his own model; here is only the light on it and what the enemy has done to it. aux[0] = owner. */
 	private static final class Balloon implements UnitLook {
 		@Override public void draw(UnitView u, Draw d, float pt) {
-			float t = World.tick - u.bornTick + pt; UnitView h = World.unit((int) u.aux[0]); Vec3 mid = u.at(pt).add(u.velocity().scale(-1.2)).add(0, 3.5, 0), hand = h == null ? mid.subtract(0, 1.8, 0) : h.socket("muzzle"); float r = 1.2f * Glass.pop(Math.min(1, t / 9)), hurt = 1 - u.hp / u.maxHp;
-			if (hand.distanceTo(mid) > 3.6) hand = mid.subtract(0, 1.6, 0);
-			d.beam(Mat.SOFT, "chalk_line", hand, mid.subtract(0, r * 0.95, 0), 0.12f, 2, 0, 0xFFC0A070);
-			ball(u).draw(d, "bolko_banka", mid, r, 1.06f + 0.05f * (float) Math.sin(t * 0.35), t * 2, 6 * (float) Math.sin(t * 0.12), u.flash > 0 ? Glass.HOT : 0xFFFFFFFF, rim(u.enemy()), 1);
-			if (hurt > 0.02f) d.sprite(Mat.GLOW, "crack_small", mid.subtract(d.fwd.scale(0.4)), r * 2, 25, Draw.alpha(0xFFFFFFFF, 0.4f + hurt));
+			UnitView h = World.unit((int) u.aux[0]); if (h == null || !h.flag(0)) return; float t = World.tick - u.bornTick + pt, r = 0.93f * BALLOON * Glass.pop(Math.min(1, t / 8)), hurt = 1 - u.hp / u.maxHp; Vec3 mid = h.socket("balloon");
+			Glass.shine(d, mid, r, 1, 1, u.flash > 0 ? Glass.HOT : rim(u.enemy()), 1); if (hurt > 0.02f) Glass.onFront(d, "crack_small", mid, r, r * 2.1f, 25, Draw.alpha(0xFFFFFFFF, Math.min(1, 0.5f + hurt)));
 		}
 	}
 
 	/** Glass over a friend. z.a = who; it cracks as it drinks damage and trembles before it breaks. */
 	private static final class Bell implements ZoneLook {
-		@Override public void start(ZoneView z) { z.state = new Glass.Ball(); }
+		@Override public void start(ZoneView z) { z.state = new Glass.Blown(); }
 		@Override public void draw(ZoneView z, Draw d, float pt) {
-			UnitView u = World.unit((int) z.a); if (u == null || u.dead()) return; float t = z.time(pt), left = z.ticks - t, k = Glass.pop(Math.min(1, t / 9)), r = (u.height * 0.5f + 0.45f) * k; boolean late = left < 14; int rim = rim(z.enemy());
-			Vec3 mid = u.at(pt).add(0, u.height * 0.52, 0); if (late) mid = mid.add(Math.sin(t * 5) * 0.03, 0, Math.cos(t * 6) * 0.03);
-			((Glass.Ball) z.state).draw(d, "bolko_klosz", mid, r, 1.04f + (late ? 0.05f * (float) Math.sin(t * 2.2) : 0), t, 0, 0xFFFFFFFF, rim, late ? 0.8f + 0.4f * (float) Math.sin(t * 1.6) : 1);
-			float lost = 1 - Math.min(1, u.shield / 200); if (lost > 0.15f || late) d.sprite(Mat.GLOW, "crack", mid.subtract(d.fwd.scale(r * 0.8)), r * 1.8f, 20, Draw.alpha(0xFFF4FFFA, Math.max(lost, late ? 0.8f : 0)));
-			d.ground(Mat.GLOW, "ring_dashed", u.at(pt), z.radius, t * 2, Draw.alpha(rim, late ? 0.95f : 0.4f)); if (late) d.ground(Mat.GLOW, "circle", u.at(pt), z.radius * (1 - left / 14), -t * 2, Draw.alpha(rim, 0.45f));
+			UnitView u = World.unit((int) z.a); if (u == null || u.dead()) return; float t = z.time(pt), left = z.ticks - t; boolean late = left < 14, lands = t < 9; int rim = rim(z.enemy());
+			float r = Math.max(u.width * 0.5f + 0.45f, (u.height + 0.35f) * 0.5f), high = (u.height + 0.35f) / (r * 2.06f); Vec3 feet = u.at(pt); if (late) feet = feet.add(Math.sin(t * 5) * 0.03, 0, Math.cos(t * 6) * 0.03);
+			float lost = 1 - Math.min(1, u.shield / 200), drinks = u.flash > 0 ? 1 : 0; Glass.Blown g = (Glass.Blown) z.state; Vec3 mid = feet.add(0, r * high, 0);
+			if (g.pose("bolko_klosz", lands ? "spawn" : "idle", t / 20) != null) g.submit(d, mid, r, 1 + 0.03f * drinks, high, u.bodyYaw() * 0.4f + 20, 0, Draw.mix(0xFFFFFFFF, Glass.HOT, late ? 0.25f + 0.25f * (float) Math.sin(t * 1.6) : 0.4f * drinks), d.light(mid));
+			if (!lands && (lost > 0.15f || late)) Glass.onFront(d, "crack", mid, r, r * 1.9f, 20, Draw.alpha(0xFFF4FFFA, Math.max(lost, late ? 0.8f : 0)));
+			d.ground(Mat.GLOW, "ring_dashed", feet, z.radius, t * 2, Draw.alpha(rim, late ? 0.95f : 0.4f)); if (late) d.ground(Mat.GLOW, "circle", feet, z.radius * (1 - left / 14), -t * 2, Draw.alpha(rim, 0.45f));
 		}
+		@Override public void tick(ZoneView z) { UnitView u = World.unit((int) z.a); if (u != null && z.age == 4) { Fx.ring("ring", u.pos, 0.5f, 2.2f, 7, 0xC0E4FBF0); Fx.p("dust").frames(4).at(u.pos.add(0, 0.1, 0)).spread(0.9).jitter(0.05).size(0.3f, 0.5f).color(0x90E0ECE6).life(8, 4).spawn(6); } }
 	}
 
 	/** Bits of glass that stick in somebody. z.a = who, z.b = how many (1..5). */

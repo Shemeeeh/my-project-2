@@ -258,6 +258,9 @@ public final class KafelKit extends Kit {
 
 	// ---------------------------------------------------------------- the table
 
+	/** Where the table ends up when it is aimed at p. */
+	public static Vec3 tableSpot(Vec3 p, float yaw) { return Table.snap(p, yaw); }
+
 	private boolean layTable() {
 		float yaw = Math.round(h.yaw / 90) * 90f; Vec3 at = Table.snap(h.aimGround(9), yaw);
 		h.busy(18); h.hold(12); corn = burst = 0; h.play("ult"); h.sound("kafel.ult");

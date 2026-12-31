@@ -45,7 +45,7 @@ public final class ZefkaKit extends Kit {
 
 	private static final double SEAT = 2, FLAT = -0.4;
 	private static final float STONE = 0.5f, FLING = 80, FLAP = 30, STAMP = 45, SHIELD = 120;
-	private static final int PANIC = 60, HUG = 160, RIDE = 100, HITCH = 8, WINDUP = 6, LEAP = 14, RISE = 9, FLY = 140;
+	private static final int PANIC = 60, HUG = 160, RIDE = 100, HITCH = 8, SLING = 8, LEAP = 14, FLAPS = 6, RISE = 9, FLY = 140;
 
 	private enum Mode { LINE, LEAP, HITCH, RIDE, RISE, FLY, HOME }
 
@@ -85,7 +85,7 @@ public final class ZefkaKit extends Kit {
 	// ---------------------------------------------------------------- every tick
 
 	@Override protected void tick() {
-		if (mode != Mode.LINE && !h.forced() && age() > WINDUP + 3) settle();
+		if (mode != Mode.LINE && !h.forced() && age() > SLING + 3) settle();
 		switch (mode) {
 			case RISE -> { double t = Math.min(1, age() / (double) RISE); rel = Mth.lerp(t * t * (3 - 2 * t), height, FLAT); }
 			case FLY -> { rel = FLAT; fear = 0; if (age() > 10 && (h.in.pressed(Input.ULT) || h.in.pressed(Input.SECONDARY))) h.stopFly(); }
@@ -148,10 +148,17 @@ public final class ZefkaKit extends Kit {
 		if (h.in.held(Input.PRIMARY) && load > 0.999f) cutout();
 	}
 
+	/** Low she just flicks; high up the whole kite bends like a bow first. */
 	private void cutout() {
-		load = 0; float k = power(), range = range(), wild = panic() ? 0.09f : 0.02f * (1 - k); Vec3 from = beak(); Vec3 to = h.aimPoint(range).subtract(from);
+		load = 0; boolean big = power() > 0.55f; h.play(big ? "primary_2" : "primary", big ? 1.7f : 1);
+		if (big) h.afterUnlessStunned(2, this::shoot); else shoot();
+	}
+
+	private void shoot() {
+		if (mode != Mode.LINE && mode != Mode.RIDE) return;
+		float k = power(), range = range(), wild = panic() ? 0.09f : 0.02f * (1 - k); Vec3 from = beak(); Vec3 to = h.aimPoint(range).subtract(from);
 		Vec3 dir = (to.lengthSqr() < 0.5 ? h.look() : to.normalize()).add(m.random.nextGaussian() * wild * 0.6, m.random.nextGaussian() * wild * 0.6, m.random.nextGaussian() * wild * 0.6).normalize();
-		h.play(k > 0.55f ? "primary_2" : "primary"); h.sound("zefka.primary", 0.5f + 0.5f * k, 1.25f - 0.5f * k);
+		h.sound("zefka.primary", 0.5f + 0.5f * k, 1.25f - 0.5f * k);
 		m.projectile(h, "zefka.wycinanka", from, dir.scale(4)).radius(0.16 + 0.12 * k).life((int) Math.ceil(range / 4)).size(0.55f + 0.75f * k).data(Math.round(k * 100))
 			.onUnit((p, hit) -> { combat.weapon(h, hit.unit(), 11 + 41 * k, "zefka.wycinanka", hit.at(), hit.weak()); if (k > 0.55f) h.sound("zefka.impact", 0.7f, 1); }).spawn();
 	}
@@ -210,9 +217,9 @@ public final class ZefkaKit extends Kit {
 
 	/** Gruda finally flies. */
 	private boolean fling() {
-		Vec3 to = h.aimGround(12); int all = WINDUP + LEAP; mode(Mode.LEAP, all); h.busy(all + 2); h.hold(WINDUP); h.play("a2"); h.sound("zefka.a2");
-		mark = m.zone(h, "zefka.lece.mark", to, 2.5f, all).data(h.id, WINDUP).spawn();
-		h.afterUnlessStunned(WINDUP, () -> h.leap(to, LEAP, 2.4 + to.distanceTo(h.pos) * 0.12, () -> {
+		Vec3 to = h.aimGround(12); int all = SLING + LEAP; mode(Mode.LEAP, all); h.busy(all + 2); h.hold(SLING); h.play("a2"); h.sound("zefka.a2");
+		mark = m.zone(h, "zefka.lece.mark", to, 2.5f, all).data(h.id, SLING).spawn();
+		h.afterUnlessStunned(SLING, () -> h.leap(to, LEAP, 2.4 + to.distanceTo(h.pos) * 0.12, () -> {
 			mode(Mode.LINE, 1); mark = null; h.play("a2_end"); h.sound("common.land", 1, 0.8f); h.sound("zefka.step", 1, 0.7f); m.fx("zefka.crash", h, h.pos, Vec3.ZERO, 2.5f, 0);
 			combat.blast(h, h.pos.add(0, 0.5, 0), 2.6, FLING, 1, "zefka.lece", u -> { if (u.kind != UnitKind.STRUCTURE) Hero.knock(u, h.pos, 1, 0.34); });
 		}));
@@ -220,9 +227,9 @@ public final class ZefkaKit extends Kit {
 	}
 
 	private boolean flap() {
-		h.busy(WINDUP + 6); h.play("a3"); h.sound("zefka.a3");
-		m.zone(h, "zefka.flap", h.pos, 8, WINDUP).yaw(h.yaw).data(h.id, 35).spawn();
-		h.afterUnlessStunned(WINDUP, this::gust);
+		h.busy(FLAPS + 5); h.play("a3", 0.8f); h.sound("zefka.a3");
+		m.zone(h, "zefka.flap", h.pos, 8, FLAPS).yaw(h.yaw).data(h.id, 35).spawn();
+		h.afterUnlessStunned(FLAPS, this::gust);
 		return true;
 	}
 
@@ -256,8 +263,10 @@ public final class ZefkaKit extends Kit {
 
 	/** A swoop instead of the ordinary dodge. */
 	@Override protected boolean dodge() {
-		if (mode == Mode.LINE || mode == Mode.RIDE) return false;
+		if (mode == Mode.LINE) return false;
+		if (mode == Mode.RIDE) { h.detach(); return false; }
 		if (mode == Mode.FLY) { Vec3 v = h.look().scale(0.55); if (h.player != null) Net.force(h, Net.FORCE_ADD, 0, v); else h.vel = h.vel.add(v); h.play("dodge"); h.sound("zefka.flap", 1, 1.25f); m.fx("zefka.swoop", h, h.pos); }
+		else h.dodgeReadyAt = m.tick + 4;
 		return true;
 	}
 

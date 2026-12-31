@@ -10,8 +10,9 @@ not floating any more, a mussel barge, a hull somebody lives under. Above the mi
 import math
 import numpy as np
 from nkmap import noise, Fam, Mix, Grad, By
+from scipy.ndimage import distance_transform_edt
 from nkmap.layout import *
-from nkmap.states import db
+from nkmap.states import db, occupancy_bits
 
 NAME = 'kanal'
 BOUNDS = [(-99, 57, 17, -1, 111, 73), (-10, 72, 60, -1, 111, 85)]
@@ -91,6 +92,155 @@ def foot_pass(w, box):
 
 
 # ======================================================================================================== parts ===
+def pr(name, facing='north'):
+    return f'niskowoda:{name}[facing={facing}]'
+
+
+DIR = {'north': (0, -1), 'south': (0, 1), 'west': (-1, 0), 'east': (1, 0)}
+BACK = {'north': 'south', 'south': 'north', 'west': 'east', 'east': 'west'}
+
+
+def on_wall(w, x, y, z, face, name, where='open'):
+    """Prop on the `face` side of wall block x, y, z. None of these stop anybody."""
+    dx, dz = DIR[face]
+    w.fill(x + dx, y, z + dz, x + dx, y, z + dz, pr(name, face), where=where)
+
+
+def wall_lamp(w, x, y, z, face, reach=1, drop=1, b='lantern'):
+    """Bracket at wall block x, y, z with a lantern under its tip. The lantern hangs at y - drop; keep that 4 above a floor."""
+    dx, dz = DIR[face]
+    for k in range(1, reach + 1):
+        w.set(x + dx * k, y, z + dz * k, f'{BEAM}[axis={"x" if dx else "z"}]')
+    x, z = x + dx * reach, z + dz * reach
+    for k in range(1, drop):
+        w.set(x, y - k, z, 'iron_chain')
+    w.set(x, y - drop, z, b + '[hanging=true]')
+
+
+# ------------------------------------------------------------------------------------- sculpting on half blocks ---
+def _candidates():
+    out = [('block', '', 255), ('slab', '[type=bottom]', 15), ('slab', '[type=top]', 240)]
+    n = 'minecraft:stone_brick_stairs'
+    for shape in ('straight', 'inner_left', 'inner_right', 'outer_left', 'outer_right'):
+        for half in ('bottom', 'top'):
+            for f in ('north', 'south', 'west', 'east'):
+                p = dict(db.default(n), facing=f, half=half, shape=shape)
+                out.append(('stairs', f'[facing={f},half={half},shape={shape}]', occupancy_bits(db.state_info(n, p)[0])[0]))
+    return out
+
+
+def _fit():
+    """8 half-block cells -> the block, slab or stair that comes closest."""
+    cand = _candidates()
+    t, pop = np.zeros(256, np.int64), [bin(i).count('1') for i in range(256)]
+    for p in range(1, 256):
+        best, bc = 0, pop[p] * 1.0
+        for i, (_, _, b) in enumerate(cand):
+            c = pop[b & ~p] * 1.05 + pop[p & ~b]
+            if c < bc - 1e-9:
+                best, bc = i + 1, c
+        t[p] = best
+    t[[0b01010101, 0b10101010, 0b00110011, 0b11001100]] = 1                  # upright halves do not exist
+    return cand, t
+
+
+CAND, FIT = _fit()
+
+
+def sculpt(w, box, fn, fams, pick=None, where=None):
+    """fn(X, Y, Z) -> bool at the centres of half-block cells. fams: one Fam or a list, pick(X, Y, Z) -> index per block."""
+    c = w._clip(w._norm(box))
+    if c is None:
+        return
+    x0, y0, z0, x1, y1, z1 = c
+    nx, ny, nz = x1 - x0 + 1, y1 - y0 + 1, z1 - z0 + 1
+    X = (x0 + .25 + .5 * np.arange(2 * nx)).reshape(1, 1, -1)
+    Y = (y0 + .25 + .5 * np.arange(2 * ny)).reshape(-1, 1, 1)
+    Z = (z0 + .25 + .5 * np.arange(2 * nz)).reshape(1, -1, 1)
+    m = np.broadcast_to(np.asarray(fn(X, Y, Z), bool), (2 * ny, 2 * nz, 2 * nx))
+    bits = np.zeros((ny, nz, nx), np.int64)
+    for k in range(8):
+        bits |= m[(k >> 2) & 1::2, (k >> 1) & 1::2, k & 1::2].astype(np.int64) << k
+    sel = FIT[bits]
+    fams = fams if isinstance(fams, (list, tuple)) else [fams]
+    which = 0
+    if pick:
+        which = np.broadcast_to(pick(*w.grid(c)), sel.shape)
+    for fi, f in enumerate(fams):
+        for i in np.unique(sel):
+            q = (sel == i) & (which == fi)
+            if i and q.any():
+                kind, suffix, _ = CAND[i - 1]
+                w.put(c, lambda X, Y, Z: q[Y - y0, Z - z0, X - x0], f.block if kind == 'block' else getattr(f, kind) + suffix, where)
+
+
+TRIMF = Fam(TRIM, HULLF.slab, HULLF.stairs, None, FENCE)
+
+
+def rowboat(w, at, L=7.0, B=1.6, D=1.9, yaw=0, roll=0, pitch=0, fams=None, seats=(-.18, .16), where=None, transom=True):
+    """Clinker boat, hollow. at = middle of the keel; yaw 0 = bow to the east, 90 = bow to the south; roll 180 = keel up."""
+    a, p, r = (math.radians(q) for q in (yaw, pitch, roll))
+    f = np.array([math.cos(a) * math.cos(p), math.sin(p), math.sin(a) * math.cos(p)])
+    s0 = np.array([-math.sin(a), 0, math.cos(a)])
+    u0 = np.cross(s0, f)
+    u0 = u0 if u0[1] >= 0 else -u0
+    s, u = s0 * math.cos(r) + u0 * math.sin(r), u0 * math.cos(r) - s0 * math.sin(r)
+    R = L / 2 + D + 1
+
+    def loc(X, Y, Z):
+        d = (X - at[0], Y - at[1], Z - at[2])
+        return tuple(d[0] * v[0] + d[1] * v[1] + d[2] * v[2] for v in (f, u, s))
+
+    def beam(t):
+        e = np.clip(np.where(t > 0, t, t * (.86 if transom else 1)) * 2 / L, -1, 1)
+        return B * np.maximum(0, 1 - np.abs(e) ** 2.6) ** .75 * (np.abs(t) <= L / 2)
+
+    def shape(X, Y, Z):
+        t, v, q = loc(X, Y, Z)
+        rise = .5 * np.clip((np.abs(t) * 2 / L - .55) / .45, 0, 1) ** 2
+        b = beam(t) * np.clip(.42 + .62 * np.clip((v - rise) / D, 0, 1) ** .6, 0, 1)
+        out = (v >= rise) & (v <= D + rise) & (np.abs(q) <= b)
+        inn = (v >= rise + .6) & (np.abs(q) <= b - .72) & (np.abs(t) < L / 2 - .7)
+        for k in seats:
+            inn &= ~((np.abs(t - k * L) < .5) & (v > D - .9) & (v < D - .25))
+        return out & ~inn
+
+    def pick(X, Y, Z):
+        t, v, q = loc(X + .5, Y + .5, Z + .5)
+        return (v > D - .55).astype(int)
+    box = (at[0] - R, at[1] - R, at[2] - R, at[0] + R, at[1] + R, at[2] + R)
+    sculpt(w, box, shape, fams or [HULLF, TRIMF], pick if fams is None or len(fams) > 1 else None, where)
+
+
+def grille(w, plane, a0, a1, y0, y1, face, out, depth=4, bars=nk('verdigris_grate'), ring=SALT, lamp=LENS, wall=BRICK, arch=True, key=None):
+    """Barred, lit vault behind a wall face (collision stays flush). plane 'z': a = x, face = z. Returns set/prop helpers
+    in (a, y, d) coordinates, d = 1 .. depth behind the bars."""
+    def box(a, y, d, a2, y2, d2):
+        q, q2 = face - out * d, face - out * d2
+        return (a, y, q, a2, y2, q2) if plane == 'z' else (q, y, a, q2, y2, a2)
+    w.fill(*box(a0 - 1, y0 - 1, 1, a1 + 1, y1 + 1, depth + 1), wall, where='solid')
+    w.fill(*box(a0, y0, 1, a1, y1, depth), 'air')
+    if ring:
+        w.fill(*box(a0 - 1, y0, 0, a1 + 1, y1 + 1, 0), ring, where='solid')
+    w.fill(*box(a0, y0, 0, a1, y1, 0), bars)
+    lo, hi = ('west', 'east') if plane == 'z' else ('north', 'south')
+    if arch and a1 - a0 >= 2:
+        for a, f in ((a0, lo), (a1, hi)):
+            for d in (0, 1):
+                w.fill(*box(a, y1, d, a, y1, d), f'{SALTF.stairs}[half=top,facing={f}]')
+    if key:
+        m = (a0 + a1) // 2
+        w.fill(*box(m, y1 + 1, 0, m if (a1 - a0) % 2 == 0 else m + 1, y1 + 1, 0), key)
+    if lamp:
+        w.fill(*box(a0, y1, depth + 1, a1, y1, depth + 1), lamp)
+    looks = {('z', 1): 'south', ('z', -1): 'north', ('x', 1): 'east', ('x', -1): 'west'}[plane, out]
+
+    def put(a, y, d, name, facing=None):
+        b = name if ':' in name or name in ('lantern[hanging=true]', 'iron_chain') else pr(name, facing or looks)
+        w.fill(*box(a, y, d, a, y, d), b)
+    return put
+
+
 def glow_window(w, x0, x1, y0, y1, z, out=-1, frame=SALT, deep=1, sill=True, pane='glass_pane', bars=True, glow=GLOW, head=None):
     """Lit window: reveal `deep` blocks into the wall, pane, lamp glass behind it. out = direction of the street in z."""
     zi = z - out * deep
@@ -560,69 +710,234 @@ def water_gate(w):
 
 # ==================================================================================================== the lane ===
 def lane_floor(w):
-    w.fill(-99, 57, KZ0, -1, 57, KZ1, PAVE.block)
-    # damp silt along the walls, a film of water left in the middle: it shows the way
+    """Runs last: the floor knows what stands on it. Large slabs in the open, cobbles and algae in the corners, pools of
+    left-over water along the track (real water inside barrier blocks: flush, nobody gets wet feet)."""
     X, Z = np.arange(-99, 0) + .5, (np.arange(KZ0, KZ1 + 1) + .5)[:, None]
-    d, _, arc = w.path_field([(x, z, 0) for x, z in TRACK_K if x > -101], X, Z)
+    d, _, _ = w.path_field([(x, z, 0) for x, z in TRACK_K if x > -101], X, Z)
+    solid = w.solid(-100, 58, KZ0 - 1, 0, 58, KZ1 + 11).any(axis=0)
+    solid[:, -1] = solid[:, -2]
+    wall = distance_transform_edt(~solid)[1:-11, 1:-1]
+    n1, n2, n3 = (noise.fbm(X, 0, Z, c, 2, q) for c, q in ((9, 55), (4, 56), (16, 57)))
     D = lambda A: (lambda x, y, z: A[z[0, :, 0][:, None] - KZ0, x[0, 0, :][None] + 99][None])
-    edge = 1.5 + .9 * (noise.fbm(X, 0, Z, 5, 2, 55) - .5)
     box = (-99, 57, KZ0, -1, 57, KZ1)
-    w.put(box, D(d < edge + 1.1), Mix({nk('wet_sand'): 4, nk('cobbles'): 2, nk('glass_gravel'): .5}, 4, 56))
-    w.put(box, D(d < edge), Mix({nk('wave_glass'): 3, nk('wave_pale'): 1}, 6, 57))
+    w.fill(-99, 57, KZ0, -1, 57, KZ1, Mix({nk('paving_large'): 5, nk('paving'): 1.6}, 11, 21, rough=.1))
+    w.put(box, D(wall < 2.2 + 1.6 * (n1 - .5)), Mix({nk('cobbles'): 6, nk('paving'): 1}, 6, 23))
+    w.put(box, D((wall < 1.5) & (n2 > .55)), Mix({MOSS: 3, nk('wet_sand'): 2, KELP: 1}, 3, 24))
+    edge = np.clip(1.15 + 2.6 * (n1 - .5) + 1.2 * (n3 - .5), 0, 2.3) * (n3 > .33)
+    free = wall > 1.05
+    w.put(box, D((d < edge + 1.6 + 1.5 * (n2 - .5)) & free), Mix({nk('cobbles'): 1.5, nk('wet_sand'): 3}, 5, 25))
+    w.put(box, D((d < edge + .75) & free), nk('wet_sand'))
+    pool = (d < edge) & free
+    pool[:, -1] = pool[:, -2]
+    # single wet cells look like mistakes
+    q = np.pad(pool, 1)
+    pool &= (q[2:, 1:-1].astype(int) + q[:-2, 1:-1] + q[1:-1, 2:] + q[1:-1, :-2]) > 1
+    w.put((-99, 56, KZ0, -1, 56, KZ1), D(pool), Mix({nk('shell_sand'): 2, nk('wet_sand'): 3, nk('glass_gravel'): 1.3, nk('ribbed_sand'): 2, KELP: .7}, 3, 58))
+    w.put(box, D(pool), 'barrier[waterlogged=true]')
+
+
+def barge(w, x0, x1, z0, z1, y0, y1, side, strake=True):
+    """Flat-bottomed canal barge inside its old box: raked bow at z0, chine, planking, ribs, rubbing strake 4 above the floor."""
+    cx, hb = (x0 + x1 + 1) / 2, (x1 - x0 + 1) / 2
+    w.clear(x0, y0, z0, x1, y1, z0 + 2)
+    w.fill(x0, y0, z0 + 3, x1, y1, z1, side.block)
+
+    def bow(X, Y, Z):
+        t = np.clip((z0 + 2.6 - Z) / 2.6, 0, 1)
+        return (np.abs(X - cx) <= hb * np.sqrt(np.maximum(0, 1 - .42 * t ** 2)) - .5 * (Y < y0 + .5)) & (Z >= z0 + np.maximum(0, y1 - .6 - Y) * .62)
+    sculpt(w, (x0, y0, z0, x1, y1, z0 + 2), bow, side)
+    for x, f in ((x0, 'east'), (x1, 'west')):
+        w.fill(x, y0, z0 + 3, x, y0, z1, f'{side.stairs}[half=top,facing={f}]')
+        for z in range(z0 + 5, z1, 4):
+            w.fill(x, y0 + 1, z, x, y1, z, RIB)
+        w.fill(x, y1 - 1, z0 + 3, x, y1 - 1, z1, TRIM, where=side.block)
+        if strake:
+            w.fill(2 * x - (x0 + x1) // 2 > x and x + 1 or x - 1, y1, z0 + 2, 2 * x - (x0 + x1) // 2 > x and x + 1 or x - 1, y1, 54, f'{side.stairs}[half=top,facing={f}]', where='air')
 
 
 def lane_walls(w):
     g = KANAL
-    # -- stone pier, walkable at market level
+    # -- stone pier, walkable at market level: the ferry pier of 1871, with a shrine for people who missed the ferry
     x0, x1, z0, z1 = B1
     w.fill(x0, g, z0, x1, RYNEK - 1, z1, wetbrick(34))
+    w.fill(x0, g + 2, z0, x1, g + 2, z1, SALT)
+    for x, z in ((x0, z1), (x1, z1), (x0, 38), (x1, 38)):
+        w.fill(x, g, z, x, RYNEK - 2, z, Mix({SALT: 4, nk('salt_brick_mossy'): 1, nk('salt_brick_shells'): 1}, 3, 5))
     w.fill(x0, RYNEK - 1, z0, x1, RYNEK - 1, z1, PAVE.block)
     k = dict(post=SALT, fence=SALTF.wall, crown=SALTF.slab, top=SALTF.slab)
     balustrade(w, (x0, z0, x0, z1), RYNEK, **k), balustrade(w, (x1, z0, x1, z1), RYNEK, **k)
     balustrade(w, (x0, z1, x1, z1), RYNEK, [(-20, -19)], **k)
-    # -- the cafe barge, deck at gallery level
+    for z in range(z0, z1, 3):                                               # corbel table under the parapet
+        w.set(x0 - 1, RYNEK - 1, z, f'{SALTF.stairs}[half=top,facing=east]'), w.set(x1 + 1, RYNEK - 1, z, f'{SALTF.stairs}[half=top,facing=west]')
+    for x in (x0, x1):
+        w.set(x, RYNEK - 1, z1 + 1, f'{SALTF.stairs}[half=top,facing=north]')
+    put = grille(w, 'z', -21, -18, g, g + 3, z1, 1, 3, key=nk('cathedral_carved'))
+    for a in (-21, -18):
+        put(a, g, 2, 'candle_cluster'), put(a, g, 1, 'candle_cluster')
+    put(-20, g, 3, 'saint_fish'), put(-19, g, 3, 'offering_box'), put(-20, g, 1, 'sea_stars'), put(-19, g, 2, 'message_bottles'), put(-19, g, 1, 'umbrella')
+    put = grille(w, 'x', 33, 35, g + 1, g + 3, x0, -1, 2, bars=nk('bronze_grate'))
+    put(34, g + 1, 2, 'cask_herring' and 'barrel'), put(33, g + 1, 2, 'lobster_pot'), put(35, g + 1, 1, 'rope_coil')
+    put = grille(w, 'x', 33, 35, g + 1, g + 3, x1, 1, 2, bars=nk('bronze_grate'))
+    put(34, g + 1, 2, 'suitcases'), put(33, g + 1, 2, 'clock_no_hands'), put(35, g + 1, 1, 'crate_cat')
+    for x, f in ((x0, 'west'), (x1, 'east')):
+        for z in (32, 41):
+            wall_lamp(w, x, RYNEK - 1, z + 1, f, 1, 1)
+        on_wall(w, x, g + 3, 43, f, 'life_ring'), on_wall(w, x, g + 1, 40, f, 'starfish_wall')
+    # -- cafe "Pod Woda" on its barge, deck at gallery level. It opens every day at high tide
     x0, x1, z0, z1 = B2
-    w.fill(x0, g, z0, x1, GALLERY_LOW - 1, z1, HULL)
+    barge(w, x0, x1, z0, z1, g, GALLERY_LOW - 1, HULLF)
     w.fill(x0, GALLERY_LOW - 1, z0, x1, GALLERY_LOW - 1, z1, PLANK)
-    k = dict(post=RIB, fence=FENCE, crown=HULLF.slab)
+    k = dict(post=BEAM, fence=FENCE, every=5)
     balustrade(w, (x0, z0, x0, 54), GALLERY_LOW, **k), balustrade(w, (x1, z0, x1, 54), GALLERY_LOW, **k)
     balustrade(w, (x0, z0, x1, z0), GALLERY_LOW, [(-38, -37)], **k)
-    # -- overturned hull
+    for z in (46, 52):
+        for x, f in ((x0, 'west'), (x1, 'east')):
+            on_wall(w, x, g + 2, z, f, 'porthole')
+    for z, f in ((44, 'west'), (49, 'east')):
+        x = x0 if f == 'west' else x1
+        on_wall(w, x, g + 3, z, f, 'life_ring')
+    # -- overturned hull; somebody moved in and never told the town
     x0, x1, z0, z1 = B3
-    w.fill(x0, g, z0, x1, g + 2, z1, HULL)
-    w.fill(x0 + 1, g + 3, z0, x1 - 1, g + 3, z1 - 1, HULL)
-    w.fill(x0, g + 3, z0, x0, g + 3, z1 - 1, HULLF.stairs + '[facing=east]'), w.fill(x1, g + 3, z0, x1, g + 3, z1 - 1, HULLF.stairs + '[facing=west]')
+    w.clear(x0, g, z0, x1, g + 5, z1)
+    w.fill(x0, g, z0, x1, g + 2, z0 + 1, HULL)
+    cx = (x0 + x1 + 1) / 2
+
+    def turned(X, Y, Z):
+        t = np.clip((Z - (z1 - 4.5)) / 5.6, 0, 1)
+        b = 2.02 * np.sqrt(1 - t ** 2.2)
+        v = np.clip((Y - g) / 4.6, 0, 1)
+        return (np.abs(X - cx) <= b * np.maximum(0, 1 - v ** 3.2) ** .5) & (Y < g + 4.5 - .9 * t)
+    sculpt(w, (x0, g, z0, x1, g + 4, z1), turned, [HULLF, TRIMF, TARF], lambda X, Y, Z: np.where(Y == g, 1, np.where((Z % 5 == 0), 2, 0)))
+    w.fill(cx - 1, g + 4, z0 + 1, cx, g + 4, z1 - 2, f'{TARF.slab}')
+    for z in (35, 36, 40):                                                   # lit windows cut into the planks
+        w.set(x0, g + 1, z, LENS), w.set(x1, g + 1, z, LENS)
+    w.fill(cx, g + 4, 33, cx, g + 7, 33, 'waxed_weathered_copper_bars' if 'minecraft:waxed_weathered_copper_bars' in db.vanilla else 'iron_bars')
+    w.set(cx, g + 4, 33, VERD), w.set(cx, g + 5, 33, SALTF.wall), w.set(cx, g + 6, 33, SALTF.wall), w.set(cx, g + 7, 33, 'flower_pot')
+    w.set(cx - 1, g + 4, 38, pr('gull_nest', 'west'))
     # -- mussel barge
     x0, x1, z0, z1 = B4
-    w.fill(x0, g, z0, x1, GALLERY_LOW - 1, z1, TAR)
+    barge(w, x0, x1, z0, z1, g, GALLERY_LOW - 1, TARF)
     w.fill(x0, GALLERY_LOW - 1, z0, x1, GALLERY_LOW - 1, z1, PLANK)
-    k = dict(post=RIB, fence=HULL, crown=HULLF.slab, top=HULLF.slab)
+    w.put((x0, g, z0, x1, g + 2, z1), lambda X, Y, Z: noise.fbm(X, Y, Z, 5, 2, 72) > .60 + .07 * (Y - g), MUSSEL, 'full')
+    k = dict(post=RIB, fence=HULL, crown=HULLF.slab, top=HULLF.slab, every=5)
     balustrade(w, (x0, z0, x0, 54), GALLERY_LOW, **k), balustrade(w, (x1, z0, x1, 54), GALLERY_LOW, **k)
     balustrade(w, (x0, z0, x1, z0), GALLERY_LOW, **k)
     w.clear(-71, GALLERY_LOW, z0, -70, GALLERY_LOW + 1, z0)
-    # -- what fell out of the wreck
+    for x, f in ((x0, 'west'), (x1, 'east')):
+        on_wall(w, x, g + 2, 48, f, 'porthole'), on_wall(w, x, g + 2, 44, f, 'starfish_wall')
+    cargo(w)
+
+
+def goods(w, x0, y0, z0, x1, y1, z1, face, show, edge=BEAM, panel=PLANK):
+    """Big slatted crate with one side open for a look at what is packed inside. The opening is too low to walk into."""
+    crate(w, x0, y0, z0, x1, y1, z1, face=panel, edge=edge)
+    dx, dz = DIR[face]
+    mx, mz = (x0 + x1) // 2, (z0 + z1) // 2
+    x, z = (x0 if dx < 0 else x1 if dx else mx), (z0 if dz < 0 else z1 if dz else mz)
+    w.fill(x, y0, z, x, min(y0 + 1, y1), z, 'air')
+    w.set(x, y0, z, pr(show, face))
+
+
+def cargo(w):
+    """What fell out of the wreck: a rampart 3 high, crates on top. West and east halves meet at x = 0."""
     x0, x1, z0, z1 = CARGO
+    g = KANAL
     w.fill(x0, g, z0, x1, g + 2, z1, PLANK)
-    w.fill(x0 + 1, g + 3, z0 + 1, x1, g + 4, z1 - 3, HULL)
-    w.fill(x0 + 2, g + 5, z0 + 3, x1, g + 6, z1 - 5, PLANK)
+    goods(w, -4, g, 44, -2, g + 2, 46, 'west', 'saint_fish', edge=BEAM), w.fill(-1, g, 44, -1, g + 2, 46, CASK + '[axis=z]')
+    w.fill(-1, g + 1, 44, -1, g + 1, 44, nk('cask_herring')), w.set(-1, g, 44, nk('cask_salt'))
+    w.fill(-4, g, 47, -4, g + 2, 48, CASK + '[axis=x]'), w.fill(-4, g + 2, 48, -4, g + 2, 48, BALE)
+    crate(w, -4, g, 49, -2, g + 2, 51, face=HULL, edge=RIB)
+    w.set(-4, g + 1, 50, nk('bronze_grate')), w.set(-3, g + 1, 50, LENS)
+    w.fill(-4, g, 52, -4, g + 2, 53, BALE), w.fill(-4, g, 53, -4, g, 53, nk('rope_block'))
+    goods(w, -4, g, 54, -2, g + 2, 56, 'west', 'figurehead', edge=RIB, panel=TAR)
+    w.fill(-1, g, 54, -1, g + 2, 56, TAR)
+    # second and third tier
+    w.clear(-3, g + 3, 45, -1, g + 6, 53)
+    crate(w, -3, g + 3, 45, -1, g + 4, 47, face=PLANK, edge=RIB)
+    w.fill(-3, g + 3, 48, -1, g + 3, 49, CASK + '[axis=x]'), w.fill(-2, g + 4, 48, -1, g + 4, 49, CASK + '[axis=x]')
+    w.fill(-3, g + 4, 48, -3, g + 4, 49, BALE)
+    crate(w, -3, g + 3, 50, -1, g + 4, 53, face=HULL, edge=BEAM)
+    w.fill(-2, g + 5, 47, -1, g + 6, 49, BALE), w.fill(-1, g + 5, 50, -1, g + 6, 51, CASK + '[axis=z]'), w.fill(-2, g + 5, 50, -2, g + 6, 51, PLANK)
+    w.set(-2, g + 6, 50, BEAM), w.set(-2, g + 5, 50, BEAM)
+    # on top
+    for x, y, z, n, f in ((-1, g + 7, 49, 'ship_lantern', 'north'), (-2, g + 7, 47, 'crate_oranges', 'west'), (-3, g + 5, 46, 'gull_post', 'west'), (-3, g + 5, 52, 'mooring_lamp', 'west'),
+                          (-4, g + 3, 55, 'barrel', 'west'), (-4, g + 3, 45, 'crate_bells', 'west'), (-4, g + 3, 50, 'rope_coil', 'west'), (-2, g + 5, 46, 'cannonballs', 'north')):
+        w.set(x, y, z, pr(n, f))
 
 
-def cover(w, x0, z0, x1, z1, h, a=PLANK, top=None):
-    f = int(h)
-    if f >= 3:
-        crate(w, x0, 58, z0, x1, 57 + f, z1, a)
-    else:
-        w.fill(x0, 58, z0, x1, 57 + f, z1, a)
-    if h > f:
-        w.fill(x0, 58 + f, z0, x1, 58 + f, z1, top or WOOD.slab)
+def small(w, x0, z0, x1, z1, base, top):
+    """Cover 1.5 high out of single things: full blocks below, half-high props or slabs above. Lists run x first, then z."""
+    cells = [(x, z) for z in range(z0, z1 + 1) for x in range(x0, x1 + 1)]
+    for (x, z), b, t in zip(cells, base, top):
+        w.set(x, 58, z, b)
+        w.set(x, 59, z, t)
+
+
+def kiosk(w, x0, z0, x1, z1):
+    """Newspaper kiosk 'Prasa i ryby': last issue 12 June 1946, WEATHER: WET."""
+    g = 58
+    w.fill(x0, g, z0, x1, g, z1, TAR)
+    w.fill(x0, g + 1, z0, x1, g + 2, z1, BEAM)
+    for x in range(x0 + 1, x1):
+        for z in (z0, z1):
+            w.set(x, g + 1, z, LENS), w.set(x, g + 2, z, nk('plaster_teal'))
+    w.hip(x0, z0, x1, z1, g + 3, TEAL, over=1, fill=PLANK)
+    y = g + 5
+    w.set((x0 + x1) // 2, y, z0, nk('bronze_trim')), w.set((x0 + x1) // 2, y, z1, nk('bronze_trim'))
+    w.set((x0 + x1) // 2, y + 1, z1, pr('crate_fish', 'south'))
+    for x in range(x0, x1 + 1):
+        on_wall(w, x, g + 2, z0, 'north', 'awning'), on_wall(w, x, g + 2, z1, 'south', 'awning')
+    on_wall(w, x0, g + 1, z1, 'west', 'hymn_board'), on_wall(w, x1, g + 1, z0, 'east', 'hymn_board'), on_wall(w, x0, g + 1, z0, 'west', 'starfish_wall')
+
+
+def bow_shrine(w, x0, z0, x1, z1):
+    """A rowing boat stood on its stern: the bench of the canal warden, out of the rain that never came."""
+    g, cx = 58, (x0 + x1 + 1) / 2
+    w.clear(x0, g, z0, x1, g + 7, z1)
+    hull = lambda X, Y, Z, k=0.0: (np.abs(X - cx) <= 1.52 * np.sqrt(np.maximum(0, 1 - ((Y - g) / 7.4) ** 2.6)) - k) & (Z >= z0 + .02 + np.clip((Y - g - 3) / 9, 0, .5))
+    sculpt(w, (x0, g, z0, x1, g + 7, z1), hull, [HULLF, TRIMF, RIBF], lambda X, Y, Z: np.where(Z == z1, 1, np.where(X == math.floor(cx), 2, 0)))
+    w.clear(math.floor(cx), g, z1, math.floor(cx), g + 2, z1)
+    w.set(math.floor(cx), g, z1, pr('town_bench', 'south'))
+    w.set(math.floor(cx), g + 2, z1, 'lantern[hanging=true]')
+
+
+def light_buoy(w, x0, z0, x1, z1):
+    """The channel marker for the crypt door: green light means deep water ahead."""
+    g = 58
+    w.fill(x0, g, z0, x1, g, z1, Mix({nk('bronze_plate'): 3, MUSSEL: 1}, 1, 3)), w.fill(x0, g + 1, z0, x1, g + 1, z1, VERD), w.fill(x0, g + 2, z0, x1, g + 2, z1, nk('verdigris_trim'))
+    w.fill(x0, g + 3, z0, x1, g + 3, z1, FOAMLAMP), w.hip(x0, z0, x1, z1, g + 4, GREEN, over=0)
+    w.set(x0, g + 5, z0, pr('gull_post', 'south'))
+
+
+RIBF = Fam(RIB, HULLF.slab, HULLF.stairs, None, FENCE)
 
 
 def lane_cover(w):
-    for x0, x1, z0, z1 in ISLANDS:
-        cover(w, x0, z0, x1, z1, 3)
-    for x0, z0, x1, z1, h in ((-11, 53, -10, 54, 1.5), (-11, 33, -10, 34, 1.5), (-30, 33, -29, 33, 1.5), (-29, 53, -28, 54, 1.5), (-45, 53, -44, 54, 1.5),
-                              (-61, 33, -60, 34, 3), (-62, 52, -61, 53, 1.5), (-78, 52, -77, 54, 3), (-80, 33, -79, 34, 1.5), (-93, 51, -92, 52, 1.5), (-94, 37, -93, 38, 3)):
-        cover(w, x0, z0, x1, z1, h)
+    g = KANAL
+    (a0, a1, a2, a3), (b0, b1, b2, b3), (c0, c1, c2, c3) = ISLANDS
+    kiosk(w, a0, a2, a1, a3), bow_shrine(w, b0, b2, b1, b3)
+    # crate on the hook: it was on its way up when the whistle blew for lunch
+    goods(w, c0, g, c2, c1, g + 2, c3, 'west', 'clock_no_hands', edge=BEAM, panel=HULL)
+    w.fill(c0, g + 3, c2 + 1, c1, g + 3, c2 + 1, nk('rope_block') + '[axis=x]')
+    w.set(c0, g + 3, c2, pr('crate_cat', 'west')), w.set(c0, g + 3, c3, pr('barrel', 'west'))
+    w.fill(c1, g + 4, c2 + 1, c1, 79, c2 + 1, 'iron_chain')
+    # low ones, each its own still life
+    H, S = nk('cask_herring'), nk('cask_salt')
+    CX, CZ, RP = CASK + '[axis=x]', CASK + '[axis=z]', nk('rope_block')
+    small(w, -11, 53, -10, 54, [CX, BALE, CX, PLANK], [pr('cannonballs'), pr('crate_fish', 'west'), pr('lobster_pot', 'west'), WOOD.slab])
+    small(w, -11, 33, -10, 34, [HULL, HULL, S, HULL], [pr('cutlery_chest', 'south'), HULLF.slab, pr('giant_clam', 'south'), pr('crate_cat', 'south')])
+    small(w, -30, 33, -29, 33, [H, CASK], [pr('crate_fish', 'south'), pr('chair_mussels', 'south')])
+    small(w, -29, 53, -28, 54, [PLANK, S, BALE, CX], [pr('gramophone', 'north'), pr('pot_plant', 'north'), pr('lobster_pot', 'west'), WOOD.slab])
+    small(w, -45, 53, -44, 54, [CZ, H, CASK, RP], [pr('barrel_broken', 'north'), pr('crate_fish', 'north'), pr('coral_brain', 'west'), pr('crate_cat', 'east')])
+    light_buoy(w, -61, 33, -60, 34)
+    small(w, -62, 52, -61, 53, [BALE, CX, S, PLANK], [pr('lobster_pot', 'north'), pr('giant_clam', 'north'), pr('town_bench', 'west'), pr('pot_plant', 'east')])
+    goods(w, -78, g, 52, -77, g + 2, 54, 'west', 'mannequin', edge=RIB, panel=PLANK)
+    w.set(-78, g + 3, 52, pr('suitcases', 'west')), w.set(-77, g + 3, 54, pr('barrel', 'north')), w.set(-77, g + 3, 53, pr('rope_coil', 'north'))
+    small(w, -80, 33, -79, 34, [CASK, RP, PLANK, H], [pr('whale_vertebra', 'south'), pr('lobster_pot', 'south'), pr('crate_cat', 'south'), pr('crate_fish', 'south')])
+    small(w, -93, 51, -92, 52, [PLANK, BALE, CX, S], [pr('cutlery_chest', 'north'), pr('lobster_pot', 'west'), pr('gramophone', 'west'), pr('coral_brain', 'north')])
+    crate(w, -94, g, 37, -93, g + 2, 38, face=PLANK)
+    w.fill(-94, g + 2, 37, -93, g + 2, 38, CX), w.set(-94, g + 1, 38, H), w.set(-93, g, 37, S)
+    w.set(-94, g + 3, 38, pr('signpost', 'south')), w.set(-93, g + 3, 37, pr('crate_bells', 'east'))
 
 
 def gangway(w):
@@ -679,7 +994,6 @@ def wreck(w):
 
 # ======================================================================================================== build ===
 def build(w, rng):
-    lane_floor(w)
     shell_houses(w)
     paint_houses(w)
     north_bank(w)
@@ -699,3 +1013,4 @@ def build(w, rng):
         if w.get(x, 71, 62) == 'minecraft:air' and w.get(x, 72, 62) != 'minecraft:air':
             hanging_lamp(w, x, 72, 62, 1)
     foot_pass(w, (-99, 58, 30, -1, 96, 73))
+    lane_floor(w)

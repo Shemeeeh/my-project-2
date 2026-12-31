@@ -129,3 +129,57 @@ def ivy_fn(density=.8, thin=1.0):
 
 def ivy(density=.8, thin=1.0):
     return mat.custom(IVY, fn=ivy_fn(density, thin), level=.5, ao=0, contact=0, edge=0)
+
+
+# ------------------------------------------------------------------------------------------------ small paint helpers
+def rings(*bands, wob=1.0):
+    """For cubes made with bar(): stripes across the limb. (where 0..1 along a->b, width, ramp or None, level change)."""
+    def fn(t):
+        x = t.lpos[..., 0] - t.cube.lo[0]
+        L = t.cube.hi[0] - t.cube.lo[0]
+        z = t.lpos[..., 1] + t.lpos[..., 2]
+        x = x + wob * (np.floor(z / 2) % 2)
+        for at, w, r, dl in bands:
+            k = np.abs(x - at * L) < w / 2
+            t.set(k, ramp=r, add=dl, lock=True)
+    return fn
+
+
+def hollow(ramp_, r=.28):
+    """Barnacle: a dark mouth in the middle of the top face."""
+    def fn(t):
+        d = np.maximum(np.abs(t.u + .5 - t.w / 2) / t.w, np.abs(t.v + .5 - t.h / 2) / t.h)
+        t.set(d < r, ramp=ramp_, level=.22, lock=True)
+    return fn
+
+
+def gaps(*holes, axis=0):
+    """Bricks that fell out of a wall: (centre along the wall, lower edge y, width, height)."""
+    def fn(t):
+        x, y = t.bpos[..., axis], t.bpos[..., 1]
+        for cx, y0, w, h in holes:
+            k = (np.abs(x - cx) < w / 2) & (y > y0) & (y < y0 + h)
+            t.set(k, ramp=INNER, level=.24, lock=True)
+            t.add(k & (y > y0 + h - 1), -.12)
+            t.set((np.abs(x - cx) < w / 2) & (y > y0 - 1) & (y <= y0), ramp=TRIM, level=.74, lock=True)
+    return fn
+
+
+def scar(points, wide=.55, deep=.2):
+    """Crack on a wall, drawn in the plane of the face; the lit lower lip makes it look open. points = (along, y)."""
+    P = [np.asarray(p, float) for p in points]
+
+    def fn(t, axis=None):
+        ax = 0 if t.face in ('north', 'south') else 2
+        q = np.stack([t.bpos[..., ax], t.bpos[..., 1]], -1)
+        d = np.full(q.shape[:-1], 1e9)
+        for i, (a, b) in enumerate(zip(P, P[1:])):
+            ab = b - a
+            s = np.clip(((q - a) @ ab) / max(ab @ ab, 1e-9), 0, 1)
+            d = np.minimum(d, np.linalg.norm(q - a - s[..., None] * ab, axis=-1) + .12 * i)
+        k = d < wide
+        t.set(k, ramp=INNER, level=deep, lock=True)
+        up = np.zeros_like(k)
+        up[1:] = k[:-1]
+        t.add(up & ~k, .10)
+    return fn

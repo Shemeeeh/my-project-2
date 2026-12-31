@@ -324,6 +324,7 @@ exec(open(D_ + '/zefka_part3.py').read())
 exec(open(D_ + '/zefka_part4.py').read())
 exec(open(D_ + '/zefka_part5.py').read())
 exec(open(D_ + '/zefka_part6.py').read())
+exec(open(D_ + '/zefka_part7.py').read())
 m.save()
 for n in m.notes:
     print('note:', n)

@@ -36,7 +36,7 @@ wait 2
 units hero
 cmd slow 1
 tap p
-wait 1
+wait 3
 shot h05_lash
 shot h06_lash
 shot h07_lash
@@ -230,11 +230,11 @@ cmd put 7 133 71 3
 wait 10
 # at the edge of the view: shimmer
 cmd put 4 -17 77 -39 150
-look 40 5
+look 25 5
 wait 26
 shot p01_shimmer
 look -29 5
-wait 8
+wait 20
 shot p02_seen
 # ambush from behind
 cmd heal
@@ -246,6 +246,7 @@ cam around me 6 1 50
 wait 2
 cmd slow 1
 cmd press 4 p
+wait 4
 shot p03_ambush
 shot p04_ambush
 shot p05_ambush
@@ -321,3 +322,73 @@ cmd slow 20
 wait 60
 shot p25_day
 fps 4
+# ================ bots on both sides: the cooldowns in "self" must all move
+cmd match glusza 2 glusza
+wait 60
+joined
+wait 40
+cmd levels 8
+cmd brains all
+cmd slow 40
+wait 200
+self
+score
+wait 200
+self
+score
+wait 200
+self
+score
+wait 200
+self
+score
+wait 200
+self
+score
+wait 200
+self
+score
+wait 200
+self
+score
+wait 200
+self
+score
+wait 200
+self
+score
+wait 200
+self
+score
+wait 200
+self
+score
+wait 200
+self
+score
+wait 200
+self
+score
+wait 200
+self
+score
+wait 200
+self
+score
+wait 200
+self
+score
+wait 200
+self
+score
+wait 200
+self
+score
+wait 200
+self
+score
+wait 200
+self
+score
+shot p26_bots
+cmd slow 20

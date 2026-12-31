@@ -125,7 +125,7 @@ public final class BolkoKit extends Kit {
 			b.v = b.v.scale(0.95);
 			for (Bubble o : bubbles) { Vec3 s = c.subtract(o.mid()); double gap = b.r + o.r - s.length(); if (o != b && gap > 0 && s.lengthSqr() > 1e-4) b.v = b.v.add(s.normalize().scale(gap * 0.04)); }
 			Vec3 v = b.v, got = Body.move(d, v, 0);
-			b.v = new Vec3(got.x == v.x ? v.x : -v.x * 0.5, got.y == v.y ? v.y : -v.y * 0.5, got.z == v.z ? v.z : -v.z * 0.5);
+			b.v = new Vec3(got.x == v.x ? v.x : -v.x * 0.25, got.y == v.y ? v.y : -v.y * 0.25, got.z == v.z ? v.z : -v.z * 0.25);
 		}
 		c = b.mid();
 		for (Unit u : m.units()) if (creature(u) && Combat.touches(u, c, b.r)) {

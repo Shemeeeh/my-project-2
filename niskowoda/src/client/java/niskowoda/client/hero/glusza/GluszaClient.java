@@ -49,6 +49,8 @@ public final class GluszaClient extends HeroClient {
 
 	/** What this player still hears, 1 = everything. */
 	private float hearing = 1, applied = 1;
+	/** How dark her night is for this player, 0..1. */
+	private float gloom, gloomWas;
 	/** Ticks until the own heartbeat sounds again inside the silence. */
 	private int heart;
 	/** Own Glusza: how deep in hiding, 0..1, and when she may sigh about it again. */
@@ -159,7 +161,7 @@ public final class GluszaClient extends HeroClient {
 		});
 		Looks.onFx("glusza.zza_plecow", e -> {
 			Vec3 at = e.at(); ink(at, 9, 0.12f, 1.1f); Fx.shake(at, 0.4f); UnitView u = e.on(); Vec3 off = u == null ? Vec3.ZERO : at.subtract(u.pos);
-			Fx.paint(11, (d, t) -> { Vec3 c = u == null ? at : u.at(World.partial).add(off); float close = Math.min(1, t * 11 / 3); jaws(d, c.subtract(d.fwd.scale(0.8)), 1.25f, close * close, t > 0.6f ? (1 - t) / 0.4f : 1); });
+			Fx.paint(12, (d, t) -> { float age = t * 12, shut = Math.min(1, age / 3), back = Math.max(0, age - 7) / 5; bite(d, u == null ? at.add(0, -1, 0) : u.at(World.partial), u == null ? 0.6 : u.width * 0.5 + 0.35, u == null ? 1 : u.height * 0.55, shut * shut * (1 - back), 1 - back); });
 			Fx.later(3, () -> { Fx.p("drop").at(at).vel(0, 0.1, 0).jitter(0.26).gravity(0.035).collide().size(0.24f, 0.14f).color(BLOOD, FLESH_DARK).life(18, 8).spawn(16); Fx.ring("ring", at.subtract(off), 0.3f, 2.2f, 9, 0xC0EEF6DA); });
 		});
 		Looks.onFx("glusza.bicie", e -> {
@@ -224,8 +226,8 @@ public final class GluszaClient extends HeroClient {
 			d.ground(Mat.SOFT, "shadow", at, z.radius * 1.25f, 0, Draw.alpha(0xE00C1614, a)); d.ground(Mat.GLOW, "glusza_cisza", at, z.radius * 1.03f, -t * 0.35f, Draw.alpha(rim, a));
 			// waves run inwards and die
 			float w = t % 24 / 24; d.ground(Mat.GLOW, "ring", at, z.radius * (1 - w * 0.9f), 0, Draw.alpha(0x9061947F, a * (1 - w)));
-			cup(d, at, z.radius, 3.1 * Math.min(1, t / 6), t, Draw.alpha(rim, 0.75f * a));
-			d.sprite(Mat.GLOW, "status_silence", at.add(0, 2.7 + Math.sin(t * 0.07) * 0.1, 0), 1.15f, 0, Draw.alpha(0xC0EEF6DA, a));
+			curtain(d, at, z.radius, 1.5 * Math.min(1, t / 6), Draw.alpha(rim, 0.42f * a)); for (int i = 0; i < 2; i++) { float y = 1 - (t * 0.012f + i * 0.5f) % 1; hoop(d, at.add(0, 0.1 + y * 2.6, 0), z.radius * (1 - 0.35 * y * y), 0.1f, Draw.alpha(rim, a * (float) Math.sin(y * Math.PI) * 0.7f)); }
+			d.sprite(Mat.GLOW, "status_silence", at.add(0, 2.7 + Math.sin(t * 0.07) * 0.1, 0), 1.15f, 0, Draw.alpha(0xC0EEF6DA, d.cam.distanceTo(at) < z.radius + 2 ? a * 0.4f : a));
 		}
 	}
 
@@ -244,7 +246,7 @@ public final class GluszaClient extends HeroClient {
 	}
 
 	/** Night around her: a ghost of the great bell swings overhead and strikes three times. */
-	private static final class Night implements ZoneLook {
+	private final class Night implements ZoneLook {
 		@Override public void start(ZoneView z) { UnitView u = World.unit(z.owner); if (u != null) { ink(u.center(1), 16, 0.22f, 1.8f); Fx.shake(u.pos, 0.5f); } }
 		@Override public void tick(ZoneView z) {
 			UnitView u = World.unit(z.owner); if (u == null || u.dead()) return;
@@ -255,12 +257,21 @@ public final class GluszaClient extends HeroClient {
 			float swing = (float) Math.cos(Math.PI * t / every) * 30, struck = (float) Math.exp(-(t % every) * 0.35) * (t > every ? 1 : 0); int glow = Draw.mix(0x62, 0xC8, struck) << 24 | Draw.mix(0x8BB698, 0xEEF6DA, struck) & 0xFFFFFF;
 			d.mesh("glusza_dzwon", null, 0, at.add(Math.sin(Math.toRadians(swing)) * 1.4, HANG, 0), 0, 0, swing, 1.9f, Draw.alpha(glow, in), 0);
 			d.ground(Mat.SOFT, "shadow", at, 5.5f, 0, Draw.alpha(0xC00A1412, in)); d.ground(Mat.GLOW, "glusza_zeby", at, 6.5f - 4.7f * k * k, t * 0.8f, Draw.alpha(k > 0.75f ? 0xE0E88478 : 0x90BCD6B4, in));
-			// the dark opens its eyes one by one and shuts them all when the bell strikes
-			for (int i = 0; i < 11; i++) {
-				float wide = Math.max(Math.clamp((k - 0.08f - i * 0.055f) * 7, 0f, 1f), t > every ? 1 - k * every / 3 : 0) * in; if (wide <= 0.05f) continue; double q = i * 2.4 + z.id, far = 2.6 + i % 4 * 0.85; float size = 0.3f + i % 3 * 0.13f;
-				Vec3 c = at.add(Math.cos(q) * far, 0.9 + i * 5 % 7 * 0.45, Math.sin(q) * far); if (c.distanceToSqr(d.cam) < 9) continue; d.sprite(Mat.SOFT, "shadow", c, size * 2.4f, 0, Draw.alpha(0xC00A1412, wide)); d.sprite(Mat.GLOW, "eye", c, size, size * wide, 0, 0, 1, Draw.alpha(k > 0.75f ? 0xFFF4A090 : 0xF0D8EBC8, Math.min(1, wide * 2)));
-			}
+			// the dark opens its eyes one by one; her enemies get them on the screen, where no fog can cover them
+			if (!inNight(z)) for (int i = 0; i < 11; i++) { float wide = lurkOpen(z, i, t) * in, size = lurkSize(i); Vec3 c = lurk(z, i, at); if (wide > 0.05f && c.distanceToSqr(d.cam) > 9) d.sprite(Mat.GLOW, "eye", c, size, size * wide, 0, 0, 1, Draw.alpha(k > 0.75f ? 0xFFFFA494 : 0xFFE2F2D2, Math.min(1, wide * 2))); }
+			// sun, stars and the evening sky know no fog: a black tent far out hides them
+			float dark = Mth.lerp(pt, gloomWas, gloom); if (dark > 0.02f) tent(d, 44, Draw.alpha(0xFF000000 | NIGHT, dark));
 		}
+	}
+
+	private static Vec3 lurk(ZoneView z, int i, Vec3 at) { double q = i * 2.4 + z.id, far = 2.6 + i % 4 * 0.85; return at.add(Math.cos(q) * far, 0.9 + i * 5 % 7 * 0.45, Math.sin(q) * far); }
+	private static float lurkSize(int i) { return 0.3f + i % 3 * 0.13f; }
+	/** They open one after another before a toll and all fall shut when it strikes. */
+	private static float lurkOpen(ZoneView z, int i, float t) { float every = z.a, k = t % every / every; return t >= 3 * every ? 0 : Math.max(Math.clamp((k - 0.08f - i * 0.055f) * 7, 0f, 1f), t > every ? 1 - k * every / 3 : 0); }
+
+	private static void tent(Draw d, double r, int color) {
+		Vec3 c = d.cam; Vec3[] v = new Vec3[8]; for (int i = 0; i < 8; i++) v[i] = c.add((i & 1) == 0 ? -r : r, (i & 2) == 0 ? -r : r, (i & 4) == 0 ? -r : r);
+		int[][] sides = {{0, 1, 3, 2}, {4, 5, 7, 6}, {0, 1, 5, 4}, {2, 3, 7, 6}, {0, 2, 6, 4}, {1, 3, 7, 5}}; for (int[] f : sides) solid(d, Mat.GLOW, v[f[0]], v[f[1]], v[f[2]], v[f[3]], color);
 	}
 
 	private static boolean inNight(ZoneView z) { UnitView me = World.self(), u = World.unit(z.owner); return z.enemy() && me != null && !me.dead() && u != null && !u.dead() && u.pos.distanceTo(me.pos) <= 30.5 && z.age < 3 * z.a; }
@@ -272,20 +283,21 @@ public final class GluszaClient extends HeroClient {
 
 	private static void hoop(Draw d, Vec3 c, double r, float w, int color) { if (w < 0.01f || (color >>> 24) < 4) return; int n = 24; Vec3 last = c.add(r, 0, 0); for (int i = 1; i <= n; i++) { double q = i / (double) n * Math.PI * 2; Vec3 p = c.add(Math.cos(q) * r, 0, Math.sin(q) * r); d.beam(Mat.GLOW, "beam_core", last, p, w, 1, 0, color); last = p; } }
 
-	/** The outline of a bell of thin light, r at the mouth; its hoops sink slowly. */
-	private static void cup(Draw d, Vec3 at, double r, double high, float t, int color) {
-		for (int i = 0; i < 3; i++) { double y = 1 - (t * 0.012 + i / 3.0) % 1; hoop(d, at.add(0, 0.1 + y * high, 0), r * bow(y), 0.07f, Draw.alpha(color, (float) Math.sin(y * Math.PI) * 0.8f)); }
-		hoop(d, at.add(0, 0.1 + high, 0), r * bow(1), 0.12f, color);
-		for (int i = 0; i < 8; i++) { double q = i * Math.PI / 4 + t * 0.004, c = Math.cos(q), s = Math.sin(q); Vec3 last = null; for (int k = 0; k <= 4; k++) { double y = k / 4.0; Vec3 p = at.add(c * r * bow(y), 0.1 + y * high, s * r * bow(y)); if (last != null) d.beam(Mat.GLOW, "beam_core", last, p, 0.07f, 1, 0, Draw.alpha(color, 0.35f + (float) y * 0.5f)); last = p; } }
+	/** Light that stands up from a circle on the ground and fades out upwards. */
+	private static void curtain(Draw d, Vec3 at, double r, double high, int color) {
+		Vec3 last = at.add(r, 0.05, 0); for (int i = 1; i <= 28; i++) { double q = i * Math.PI / 14; Vec3 p = at.add(Math.cos(q) * r, 0.05, Math.sin(q) * r); d.quad(Mat.GLOW, Draw.tex("dot"), last, p, p.add(0, high, 0), last.add(0, high, 0), 0.45f, 0.45f, 0.55f, 0.55f, color, color & 0xFFFFFF); last = p; }
 	}
-	private static double bow(double y) { return y < 0.75 ? 1 - 0.3 * y : 0.775 - (y - 0.75) * (y - 0.75) * 5; }
 
-	/** Two rows of bell teeth facing the camera; close 0..1. */
-	private static void jaws(Draw d, Vec3 c, float size, float close, float alpha) {
-		int col = Draw.alpha(0xF0EEF6DA, alpha), root = Draw.alpha(0xD061947F, alpha); float gap = size * (0.95f - 0.9f * close);
-		for (int row = -1; row <= 1; row += 2) for (int i = -2; i <= 2; i++) {
-			float x = (i + (row > 0 ? 0 : 0.5f)) * size * 0.36f, len = size * (0.72f - Math.abs(i) * 0.09f + (i * 7 + row & 3) * 0.03f), w = size * 0.15f; Vec3 base = c.add(d.right.scale(x)).add(d.up.scale(row * (gap + len * 0.55f - x * x * 0.12f))), tip = base.subtract(d.up.scale(row * len)), l = d.right.scale(w), mid = base.lerp(tip, 0.45);
-			d.quad(Mat.GLOW, Draw.tex("dot"), base.subtract(l), base.add(l), mid.add(l.scale(0.7)), mid.subtract(l.scale(0.7)), 0.45f, 0.45f, 0.55f, 0.55f, root, col); d.quad(Mat.GLOW, Draw.tex("dot"), mid.subtract(l.scale(0.7)), mid.add(l.scale(0.7)), tip.add(l.scale(0.12)), tip.subtract(l.scale(0.12)), 0.45f, 0.45f, 0.55f, 0.55f, col, col);
+	/** The mouth of the bell snaps together round somebody: two rings of fangs; close 0..1, size shrinks them away again. */
+	private static void bite(Draw d, Vec3 feet, double r, double mid, float close, float size) {
+		if (size < 0.05f) return; double gap = (1 - close) * 1.3, len = 0.85 * size, w = 0.15 * size;
+		for (int row = -1; row <= 1; row += 2) {
+			Vec3 last = null; for (int i = 0; i <= 9; i++) {
+				double q = (i + (row > 0 ? 0 : 0.5)) * Math.PI * 2 / 9; Vec3 out = new Vec3(Math.cos(q), 0, Math.sin(q)), side = new Vec3(-out.z, 0, out.x).scale(w), base = feet.add(out.scale(r + 0.12)).add(0, mid + row * (gap + len * 0.62), 0), lip = base.add(0, row * 0.24 * size, 0);
+				if (last != null) { solid(d, Mat.CUTOUT, last, base, lip, last.add(0, row * 0.24 * size, 0), i % 2 == 0 ? BRONZE : 0xFF41685E); if (row > 0) solid(d, Mat.CUTOUT, last.add(0, 0.24 * size, 0), lip, lip.subtract(out.scale(0.3 * size)), last.add(0, 0.24 * size, 0), VERDI); } last = base; if (i == 9) break;
+				double long_ = len * (1 + (i * 5 % 4 - 1.5) * 0.09); Vec3 tip = feet.add(out.scale(r * 0.8)).add(0, mid + row * (gap + len * 0.62 - long_), 0), in = out.scale(-w * 1.3);
+				Vec3 a = base.subtract(side), b = base.add(side), c = b.add(in), e = a.add(in); solid(d, Mat.CUTOUT, a, b, tip, tip, BONE); solid(d, Mat.CUTOUT, c, e, tip, tip, 0xFFB9B394); solid(d, Mat.CUTOUT, b, c, tip, tip, 0xFFD6CFB0); solid(d, Mat.CUTOUT, e, a, tip, tip, 0xFFD6CFB0);
+			}
 		}
 	}
 
@@ -297,7 +309,8 @@ public final class GluszaClient extends HeroClient {
 
 	/** Near her the world of her enemies goes quiet; under her silence nothing is left of it. */
 	private void hush(Minecraft mc) {
-		float want = 1; UnitView me = World.self();
+		float want = 1; UnitView me = World.self(); boolean black = false; if (mc.level != null && World.joined) for (ZoneView z : World.zones.values()) if (z.kind.equals("glusza.noc") && !z.ended && inNight(z)) black = true;
+		gloomWas = gloom; gloom = Math.clamp(gloom + (black ? 0.2f : -0.2f), 0f, 1f);
 		if (me != null && !me.dead() && me.has(Status.Type.MUFFLED)) { Minimap.blindUntil = World.tick + 2; if (heart-- <= 0) { heart = 38; CommonLooks.ui("glusza.silence", 1, 1); } } else heart = 0;
 		if (mc.level != null && World.joined && me != null && !me.dead()) { if (me.has(Status.Type.MUFFLED)) want = 0.02f; else for (UnitView u : World.all()) if (u.hero() && u.enemy() && !u.dead() && u.model.equals("glusza")) want = Math.min(want, (float) Math.clamp(u.pos.distanceTo(me.pos) / 14 - 0.1, 0.15, 1)); }
 		hearing += (want - hearing) * 0.14f; if (Math.abs(want - hearing) < 0.01f) hearing = want; if (Math.abs(hearing - applied) < 0.02f && hearing != want || hearing == applied) return;
@@ -322,6 +335,10 @@ public final class GluszaClient extends HeroClient {
 	/** An eye in the dark where she is, and the clock of the next toll. */
 	private static void watchOut(HudPen p, ZoneView z, UnitView me) {
 		UnitView u = World.unit(z.owner); float t = z.time(p.pt), k = t % z.a / z.a; Vec3 bell = u.at(p.pt).add(0, 2.2, 0), to = bell.subtract(me.at(p.pt).add(0, me.height * 0.9, 0)); boolean caught = to.dot(Vec3.directionFromRotation(me.pitchAt(p.pt), me.yawAt(p.pt))) >= to.length() * LOOK;
+		for (int i = 0; i < 11; i++) {
+			float wide = lurkOpen(z, i, t); if (wide <= 0.05f) continue; float[] e = Hud.project(lurk(z, i, u.at(p.pt)), p); if (e == null) continue; float w = Math.clamp(150 * lurkSize(i) / e[2], 2f, 9f);
+			p.push(); p.move(e[0], e[1]); eye(p, w, w * 0.6f * wide, k > 0.75f ? 0.75f : 0.55f); p.pop();
+		}
 		float[] s = Hud.project(bell, p); if (s != null) { float size = (float) Math.clamp(150 / Math.max(5, to.length()), 9, 24); p.push(); p.move(s[0], s[1]); eye(p, size, size * 0.62f * Math.min(1, 0.12f + k * k * 1.1f), caught ? 1 : 0.5f); p.pop(); }
 		p.push(); p.move(p.w / 2f, p.h / 2f); clock(p, z, caught, 26); if (caught && k > 0.45f) p.text(I18n.get("hero.niskowoda.glusza.warn"), 0, 34, 1, Draw.alpha(0xFFFFC0B4, Math.min(1, (k - 0.45f) * 6)), 0.5f, true); p.pop();
 	}

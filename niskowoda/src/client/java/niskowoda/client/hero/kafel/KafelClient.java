@@ -85,17 +85,19 @@ public final class KafelClient extends HeroClient {
 		Looks.onProjectile("kafel.ziarno", new ProjectileLook() {
 			@Override public void draw(ProjectileView p, Draw d, float pt) {
 				Vec3 at = p.at(pt); float t = p.age + pt, puff = Math.min(1, 0.45f + t * 0.14f);
-				d.mesh("kafel_prazona", at, p.data + t * 23, t * 31, t * 17, puff);
-				d.beam(Mat.SOFT, "streak", at.subtract(p.vel.scale(0.7)), at, 0.03f, 0.16f, 1, 0, 0x00FFF2D0, 0x90FFF2D0);
+				d.beam(Mat.GLOW, "streak", at.subtract(p.vel.scale(Math.min(1.5, t * 0.6))), at, 0.05f, 0.34f, 1, 0, 0x00FF9C5A, 0xB0FFE2A0);
+				d.mesh("kafel_prazona", at, p.data + t * 23, t * 31, t * 17, puff * 1.8f);
 			}
+			/** Every kernel leaves the pot with its own pop. */
+			@Override public void start(ProjectileView p) { Fx.p("flash").at(p.pos).size(0.5f, 1).glow().color(0xF0FFF4D0, 0x90FFB870).randomRoll().life(3).spawn(); Fx.p("puff").frames(4).at(p.pos).vel(p.vel.scale(0.12)).jitter(0.03).drag(0.1).size(0.3f, 0.7f).color(STEAM, 0x30FFE8C8).randomRoll().life(9, 4).spawn(); }
 			@Override public void end(ProjectileView p, Vec3 at, int how) {
-				if (how == 1) { Fx.p("flash").at(at).size(0.45f, 0.15f).glow().color(0xE0FFF0C8).life(3).spawn(); Fx.p("popcorn").at(at).vel(p.vel.scale(-0.08).add(0, 0.09, 0)).jitter(0.08).gravity(0.03).collide().size(0.17f, 0.1f).randomRoll().spin(16).life(16, 8).spawn(2); }
-				else Fx.p("popcorn").at(at.add(0, 0.12, 0)).vel(p.vel.x * 0.12, 0.13, p.vel.z * 0.12).jitter(0.04).gravity(0.035).collide().size(0.24f).randomRoll().spin(20).life(34, 20).fade(0, 0.3f).spawn();
+				if (how == 1) { Fx.p("flash").at(at).size(0.95f, 0.3f).glow().color(0xF0FFF0C8, 0xA0FFB070).randomRoll().life(3).spawn(); Fx.p("popcorn").at(at).vel(p.vel.scale(-0.08).add(0, 0.09, 0)).jitter(0.08).gravity(0.03).collide().size(0.26f, 0.16f).randomRoll().spin(16).life(18, 8).spawn(2); }
+				else Fx.p("popcorn").at(at.add(0, 0.12, 0)).vel(p.vel.x * 0.12, 0.13, p.vel.z * 0.12).jitter(0.04).gravity(0.035).collide().size(0.34f, 0.28f).randomRoll().spin(20).life(34, 20).fade(0, 0.3f).spawn();
 			}
 		});
 		Looks.onFx("kafel.salwa", e -> {
 			Vec3 at = e.at(); float k = e.a() / 12;
-			Fx.p("flash").at(at).size(0.6f + k * 0.5f, 1.4f + k * 0.8f).glow().color(0xF0FFF4D8, 0xA0FFD8A0).life(4).spawn();
+			Fx.p("flash").at(at).size(0.9f + k * 0.7f, 2 + k * 1.4f).glow().color(0xF0FFF4D8, 0xA0FFB870).life(4).spawn(); Fx.p("spark").at(at).vel(e.dir().scale(0.22).add(0, 0.05, 0)).jitter(0.14).gravity(0.012).stretch(2.2f).size(0.15f, 0.02f).glow().color(0xFFFFF0C0, 0xFFFF9C5A).life(9, 5).spawn(4 + Math.round(k * 8));
 			Fx.p("puff").frames(4).at(at).vel(0, 0.09, 0).jitter(0.09).drag(0.08).size(0.45f, 1f).color(STEAM, 0x40E8DCD0).randomRoll().spin(4).life(16, 8).spawn(3 + Math.round(k * 5));
 			Fx.shake(at, 0.12f + k * 0.18f);
 		});
@@ -129,7 +131,7 @@ public final class KafelClient extends HeroClient {
 			@Override public void tick(ZoneView z) { UnitView u = World.unit((int) z.a); if (u == null) return; u.girth = 1 + 0.13f * z.b; if (u.velocity().horizontalDistanceSqr() > 0.01 && z.age % 4 == 0) Fx.p("bread_crumb").at(u.center(1)).spread(0.35).vel(0, 0.04, 0).jitter(0.03).gravity(0.03).collide().size(0.12f, 0.08f).color(CRUST, CRUMB).randomRoll().life(16, 6).spawn(); }
 			@Override public void draw(ZoneView z, Draw d, float pt) {
 				UnitView u = World.unit((int) z.a); if (u == null || u.dead() || u.enemy() && Vision.smoky(d.cam, u.center(pt))) return;
-				int n = (int) Math.ceil(z.b - 0.01f); float t = z.time(pt), left = z.ticks - t; if (left < 24 && (int) (t / 3) % 2 == 0) return; Vec3 at = u.at(pt).add(0, u.height + 1.05, 0);
+				int n = (int) Math.ceil(z.b - 0.01f); float t = z.time(pt), left = z.ticks - t; if (left < 24 && (int) (t / 3) % 2 == 0) return; Vec3 at = u.at(pt).add(0, u.top() + 1.2, 0);
 				for (int i = 0; i < n; i++) { float k = Math.min(1, z.b - i), x = (i - (n - 1) / 2f) * 0.5f; d.mesh("kafel_bochenek", "idle", 0, at.add(d.right.scale(x)).add(0, Mth.sin(t * 0.15f + i) * 0.04, 0), t * 3 + i * 50, 20, 0, 0.32f + 0.26f * k, -1, 0); }
 			}
 			@Override public void end(ZoneView z) { UnitView u = World.unit((int) z.a); if (u != null) u.girth = 1; }
@@ -161,21 +163,39 @@ public final class KafelClient extends HeroClient {
 	}
 
 	private static void door() {
+		// the jaw rises out of the ground and gapes, then snaps shut
 		Looks.onZone("kafel.trzask.warn", new ZoneLook() {
 			@Override public void draw(ZoneView z, Draw d, float pt) {
-				UnitView k = World.unit(z.owner); if (k == null) return; float t = z.progress(pt);
-				d.ground(Mat.GLOW, "aim_cone_90", k.at(pt), 4f, k.yawAt(pt) + 180, Draw.alpha(z.enemy() ? 0xF0FF8A5C : 0xE0FFD8A0, 0.35f + t * 0.65f));
+				UnitView k = World.unit(z.owner); if (k == null) return; float t = z.progress(pt), yaw = k.yawAt(pt); Vec3 at = k.at(pt);
+				d.ground(Mat.GLOW, "aim_cone_90", at, 4f, yaw + 180, Draw.alpha(z.enemy() ? 0xF0FF8A5C : 0xE0FFD8A0, 0.45f + t * 0.55f));
 				d.sprite(Mat.GLOW, "flash", k.socket("door"), 0.6f + t * 1.1f, t * 40, Draw.alpha(0xF093ECC9, t));
+				jaw(d, at, yaw, t < 0.75f ? 0.4f + t * 0.8f : 1 - (t - 0.75f) * 1.4f, Math.min(1, 0.25f + t));
 			}
 		});
 		Looks.onFx("kafel.trzask", e -> {
-			Vec3 f = e.dir(), at = e.at(), side = new Vec3(-f.z, 0, f.x); boolean bit = e.a() > 0;
-			// two rows of iron teeth close in front of him
-			Fx.paint(8, (d, t) -> { float shut = Math.min(1, t * 3.2f), a = t > 0.55f ? (1 - t) / 0.45f : 1; for (int s = -1; s <= 1; s += 2) { Vec3 m = at.add(f.scale(0.75)).add(0, s * (1.25 - shut * 0.95), 0), r = side.scale(1.35), u = new Vec3(0, s * 0.62, 0); d.quad(Mat.GLOW, "wave_arc", m.subtract(r).add(u), m.subtract(r).subtract(u), m.add(r).subtract(u), m.add(r).add(u), 0, 0, 1, 0.52f, Draw.alpha(s > 0 ? 0xFFF4E4C8 : 0xFFD8B890, a)); } });
-			Fx.p("flash").at(at.add(f.scale(0.8))).size(1.2f, bit ? 3 : 2).glow().color(0xF0FFF6DC, 0xA0FFB070).life(4).spawn();
-			Fx.p("spark").at(at.add(f.scale(0.8))).vel(f.scale(0.12).add(0, 0.05, 0)).jitter(0.22).gravity(0.02).stretch(2.4f).size(0.16f, 0.02f).glow().color(0xFFFFF0C0, 0xFFFF9C5A).life(9, 5).spawn(bit ? 16 : 8);
-			Fx.ring("ring", at.add(f.scale(1.2)).add(0, -0.6, 0), 0.4f, 2.3f, 9, 0xD0FFD8A0); steam(at, 4, 0.5f); Fx.shake(at, bit ? 0.6f : 0.3f);
+			Vec3 f = e.dir(), at = e.at(), feet = at.add(f.scale(-1.3)).add(0, -0.9, 0), mouth = feet.add(f.scale(2.3)).add(0, 1.25, 0); boolean bit = e.a() > 0; float yaw = yaw(f);
+			Fx.paint(12, (d, t) -> { float shut = Math.min(1, t * 7), rattle = t < 0.45f ? Mth.sin(t * 90) * 0.03f * (1 - t * 2) : 0; jaw(d, feet, yaw, (1 - shut * shut) * 0.65f + rattle + Math.max(0, t - 0.55f) * 0.5f, t > 0.55f ? (1 - t) / 0.45f : 1); });
+			Fx.paint(bit ? 44 : 26, (d, t) -> d.strip(Mat.GLOW, "kafel_ugryz", feet, yaw, 5.2f, 5.2f, Draw.alpha(Draw.mix(0xFFFFF4D0, 0xFFFF9C62, Math.min(1, t * 3)), Math.min(1, (1 - t) * 1.6f))));
+			Fx.later(1, () -> {
+				Fx.p("flash").at(mouth).size(2, bit ? 5 : 3.2f).glow().color(0xF0FFF6DC, 0xA0FFB070).life(4).spawn();
+				for (int i = -2; i <= 2; i++) { Vec3 q = feet.add(turned(yaw + i * 21).scale(2.2)).add(0, 1.2, 0); Fx.p("spark").at(q).vel(turned(yaw + i * 21).scale(0.14).add(0, 0.05, 0)).jitter(0.2).gravity(0.02).stretch(2.6f).size(0.2f, 0.02f).glow().color(0xFFFFF0C0, 0xFFFF9C5A).life(9, 6).spawn(bit ? 6 : 3); }
+				Fx.ring("ring", mouth.add(0, -1.2, 0), 0.6f, 3.2f, 9, 0xD0FFD8A0); steam(at, 5, 0.55f); dust(mouth.add(0, -1.2, 0), 7, 0.16f); Fx.shake(at, bit ? 0.75f : 0.35f);
+			});
 		});
+	}
+
+	private static Vec3 turned(float yaw) { double a = Math.toRadians(yaw); return new Vec3(-Math.sin(a), 0, Math.cos(a)); }
+
+	/** Two bent rows of iron teeth in front of him, open = 0 shut .. 1 wide. The lower one comes out of the ground. */
+	private static void jaw(Draw d, Vec3 feet, float yaw, float open, float alpha) {
+		int c = Draw.alpha(-1, alpha); double r = 2.5;
+		for (int s = 0; s < 2; s++) for (int i = 0; i < 5; i++) {
+			boolean up = s == 0; float a = yaw - 54 + i * 21.6f + (up ? 0 : 5.4f); double low = up ? 0.95 + open * 1.35 : 0.05 - open * 1.2, lean = open * 0.45, h = 1.5;
+			Vec3 p = feet.add(turned(a).scale(r)), q = feet.add(turned(a + 21.6f).scale(r)), pf = feet.add(turned(a).scale(r + lean)), qf = feet.add(turned(a + 21.6f).scale(r + lean));
+			// the tips lean out while it gapes
+			Vec3 p1 = (up ? p : pf).add(0, low + h, 0), q1 = (up ? q : qf).add(0, low + h, 0), p0 = (up ? pf : p).add(0, low, 0), q0 = (up ? qf : q).add(0, low, 0);
+			d.quad(Mat.SOFT, "kafel_szczeka", p1, p0, q0, q1, i / 5f, up ? 0 : 1, (i + 1) / 5f, up ? 1 : 0, c);
+		}
 	}
 
 	static void crumbs(Vec3 at, int n) { Fx.p("bread_crumb").at(at).vel(0, 0.11, 0).jitter(0.13).gravity(0.035).collide().size(0.2f, 0.12f).color(0xFFE8B878, CRUMB).randomRoll().spin(18).life(16, 12).spawn(n); }
@@ -184,11 +204,13 @@ public final class KafelClient extends HeroClient {
 
 	// ---------------------------------------------------------------- owner: camera, marker, HUD
 
+	@Override public float top(UnitView u) { return 3.05f; } // the chimney
+
 	@Override public Vec3 camera(UnitView u) { return u.flag(1) ? new Vec3(0.2, 0.5, 1.2) : Vec3.ZERO; }
 
 	@Override public boolean aim(int slot, UnitView u, Draw d, float pt) {
 		if (slot != 3) return false;
-		float yaw = Math.round(u.yawAt(pt) / 90) * 90f; Vec3 at = KafelKit.tableSpot(AimMarker.ground(9, pt), yaw);
+		float yaw = Math.round(u.yawAt(pt) / 90) * 90f; Vec3 at = KafelKit.tableSpot(r -> AimMarker.ground(r, pt), u.at(pt).y, yaw);
 		d.ground(Mat.GLOW, "aim_range", u.at(pt), 9.4f, 0, 0x50FFFFFF); d.ground(Mat.GLOW, "ring_dashed", at, KafelTable.RADIUS, World.tick + pt, 0x90FFD8A0); d.ground(Mat.GLOW, "aim_line", at, 0.75f, 4, yaw + 90, 0, 1, 0xE0FFF0C0);
 		d.mesh("kafel_stol", "idle", 0, at, yaw, 0, 0, 1, 0x90FFFFFF, 0);
 		return true;

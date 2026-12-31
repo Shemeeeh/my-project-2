@@ -1,111 +1,104 @@
+# Bolko: numbers and pictures. Slow motion (cmd slow) keeps short effects from falling between two pictures.
 lobby
-cmd sandbox bolko
+cmd sandbox bolko hopsa
 joined
-wait 45
-cmd tp -20 77 -44
+wait 30
+cmd tp -26 77 -48
 wait 15
-look -90 5
-units hero
-cam around me 5 0.6 30
-wait 10
-shot a1_idle
-cam off
-wait 5
-shot a2_back
-# marbles on a standing enemy
+look -90 3
+wait 20
+shot a1_back
+cmd slow 7
+# ---- marbles: 3 x 22 on the body, splinters add 4% each
 cmd bring 4 0 0 10
-wait 6
+wait 4
 face 4
-log marbles x3
-units hero
+wait 3
 tap p
 wait 3
+shot a2_marble
+wait 2
 shot a3_marble
+wait 3
+tap p
 wait 6
 tap p
-wait 9
-tap p
-wait 12
+wait 8
+log marbles x3
 units hero
-self
-# a bubble, blown to the end, then shot next to the enemy
-cmd bring 4 5 0 9
+# ---- a full bubble seen by the player, then shot next to the enemy
+cmd bring 4 2.2 0 12
 cmd heal
-wait 4
-look -90 3
+look -90 1
+wait 3
 hold p 26
-wait 14
+wait 12
 shot b1_blow
-wait 9
+wait 10
 shot b2_full
 wait 6
 shot b3_flies
-self
-units deployable
+wait 8
+shot b4_flies
 wait 14
-shot b4_hangs
+shot b5_hangs
+cam -14.5 78.6 -44 128 4
+wait 5
+shot b6_near
 units deployable
-cmd bring 4 2.5 0 11
-wait 3
-units hero
-tap p
-wait 3
-shot b5_pop
+cam off
 wait 2
-shot b6_pop
-wait 4
-shot b7_pop
-wait 6
-log after the burst
+face 38
+tap s
+wait 2
+shot b7_tap
+wait 2
+shot b8_pop
+wait 1
+shot b9_pop
+wait 2
+shot b10_pop
+wait 8
+log tap on a full bubble: 60
 units hero
-self
-# touch
-cmd bring 4 0 0 12
-cmd heal
-wait 4
-face 4
-hold p 26
-wait 50
-log touched
-units hero
-# chain and tap
-cmd bring 4 2 0 10
+# ---- three bubbles, chain from the side
+cmd bring 4 0.6 0 10
 cmd heal
 cmd ready
 look -90 0
 hold p 26
-wait 34
-look -98 0
+wait 30
+look -96 0
+hold p 26
+wait 30
+look -83 0
 hold p 26
 wait 34
-look -82 0
-hold p 26
-wait 40
-look -90 -2
-wait 4
-shot c1_three
-cam -13 79.5 -36 170 12
-wait 2
+cam -18 79.2 -39.5 165 5
+wait 5
 shot c1_side
 units deployable
-units hero
-tap s
-wait 4
+cmd slow 4
+tap p
+wait 3
 shot c2_chain
-wait 3
+wait 2
 shot c3_chain
-wait 3
+wait 2
 shot c4_chain
-wait 3
+wait 2
 shot c5_chain
-cam off
-wait 10
+wait 2
+shot c6_chain
+wait 3
+shot c7_chain
+cmd slow 7
+wait 8
 log after the chain
 units hero
-self
-wait 60
-# breathe out
-cmd bring 4 -3 0 14
+# ---- breathe out
+cam off
+cmd bring 4 0 0 17
 cmd heal
 cmd ready
 look -90 0
@@ -115,125 +108,146 @@ look -100 0
 hold p 26
 wait 30
 face 4
-hold 2 14
-wait 10
+hold 2 10
+wait 7
 shot d1_aim
-wait 6
-shot d2_exhale
-wait 4
-shot d3_rush
 wait 5
+shot d2_exhale
+wait 3
+shot d3_exhale
+wait 2
 shot d4_rush
-wait 6
-shot d5_crash
-wait 12
+wait 3
+shot d5_rush
+wait 4
+shot d6_crash
+wait 3
+shot d7_crash
+wait 8
 log after the exhale
 units hero
-# bell on an ally and on himself
-cmd bring 1 2 0 7
-cmd bring 4 3.5 0 8.5
+# ---- bell on an ally with an enemy next to him: 50 when it breaks
+cmd bring 1 1.5 0 6
+cmd bring 4 3.4 0 7
 cmd heal
 cmd ready
 wait 4
 face 1
-hold 1 10
-wait 6
+hold 1 8
+wait 5
 shot e1_aim
-wait 3
-shot e2_land
-wait 9
-shot e2_bell
-cam around 1 4.5 0.8 40
+cam around 1 4 0.7 60
+wait 6
+shot e2_lands
 wait 2
-shot e2_near
-cam off
+shot e3_lands
+wait 12
+shot e4_stands
 units hero
-wait 26
-shot e3_late
-wait 9
-shot e4_burst
-wait 3
-shot e5_burst
+wait 18
+shot e5_late
+wait 4
+shot e6_burst
+wait 1
+shot e7_burst
+wait 2
+shot e8_burst
+wait 8
 log after the bell
 units hero
-# balloon
-cmd bring 4 0 0 4
+cam off
+# ---- balloon
+cmd bring 1 0 0 40
+cmd bring 4 0 0 3
 cmd heal
 cmd ready
-look -90 10
-tap 3
-wait 12
-shot f1_balloon
-wait 14
-cam around me 7 -1 50
-wait 2
-shot f2_balloon
-cam off
-look -90 35
+look -90 6
 wait 3
-shot f3_view
-self
-units deployable
-move 1 0
-wait 20
-move off
-self
-wait 14
-shot f4_rain
+tap 3
+wait 3
+shot f1_blows
+wait 3
+shot f2_grabs
+wait 10
+cam around me 5.5 1.2 35
+wait 3
+shot f3_hangs
+tap p
+wait 2
+shot f4_spits
+cam off
+look -90 40
+wait 6
+shot f5_view
+wait 28
+cam around me 8 -1 60
 wait 4
-shot f5_rain
-wait 4
-shot f6_hit
-wait 12
+shot f6_rain
+wait 1
+shot f7_rain
+wait 2
+shot f8_rain
+wait 2
+shot f9_hits
+wait 3
+shot f10_hits
+wait 6
 log after the rain
 units hero
-self
-# aquarium
+cam off
+# ---- aquarium
 cmd levels 6
-cmd bring 4 0 0 10
+cmd bring 4 0 0 12
 cmd heal
 cmd ready
 wait 4
 face 4
-hold 4 12
-wait 8
+hold 4 10
+wait 6
 shot g1_aim
-wait 14
+wait 9
 shot g2_omen
-wait 14
-shot g3_up
-wait 20
-shot g4_dome
-log shots from outside must stop at the wall
-units hero
-tap p
-wait 9
-tap p
-wait 9
-units hero
-units deployable
-cam -9 80 -60 0 12
+wait 7
+shot g3_omen
+wait 5
+shot g4_up
 wait 3
-shot g5_side
+shot g5_up
+wait 3
+shot g6_up
+wait 14
+shot g7_stands
+face 4
+tap p
+wait 8
+tap p
+wait 8
+log my marbles must stop at the wall
+units hero
 cmd press 4 p
-wait 10
+wait 24
+log the enemy shot from inside: the dome loses health
 units deployable
-wait 14
-wait 20
-shot g6_late
-cam off
-wait 12
-shot g6_view
-wait 3
-shot g7_end
-wait 3
-shot g8_end
-wait 3
-shot g9_end
-wait 3
-shot g9b_end
-wait 10
-log after the dome
+cam -22 80.5 -40 140 12
+wait 4
+shot g8_side
+cam around 4 5 1.5 20
+wait 4
+shot g9_inside
+cam -22 80.5 -40 140 12
+wait 30
+shot g10_late
+wait 7
+shot g11_end
+wait 2
+shot g12_end
+wait 2
+shot g13_end
+wait 2
+shot g14_end
+wait 2
+shot g15_end
+wait 8
+log after the dome: 160 x power
 units hero
-self
 quit

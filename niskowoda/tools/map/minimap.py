@@ -42,16 +42,18 @@ col = np.zeros((SZ, SX, 3)) + (19, 36, 46)
 wob = noise.fbm(xx, 0, zz, 34, 3, 5) * 13
 band = (d + wob) % 9.5
 paint(sea & (band < 1.15) & (d > 5), (34, 62, 71))                                       # wave lines around the town
-paint(sea & (d + wob * 1.7 > 52), (28, 66, 74))                                          # the halted wave
-paint(sea & (np.abs(d + wob * 1.7 - 52) < 1.3), (96, 138, 138))                          # its foam
+paint(sea & (d + wob * 1.7 > 27), (28, 66, 74))                                          # the halted wave
+paint(sea & (np.abs(d + wob * 1.7 - 27) < 1.3), (96, 138, 138))                          # its foam
 paint(sea & (d <= 2.2), (10, 15, 21))
 paint(town & ~walk, (45, 34, 43))                                                        # houses, walls, towers
 
 market, slope = (124, 111, 91), lambda a, b, lo, hi: np.clip((feet - lo) / (hi - lo), 0, 1)[..., None] * (np.array(b) - a) + a
 paint(walk, market)
 falo, kanal = walk & (feet > 72) & (z < -28), walk & (feet < 61) & (z > 20)
-stair = walk & (z < -20) & (z > -38) & (feet > 64.6) & (feet <= 74)
-climb = slope(market, (206, 196, 166), 64, 75)
+nave = walk & (x < 24) & (z > -26) & (z < 19)
+paint(nave, (112, 119, 132))
+stair = walk & (z < -12) & (z > -38) & (feet > 64.6) & (feet <= 74)
+climb = np.where((x < 24)[..., None], slope((112, 119, 132), (206, 196, 166), 64, 75), slope(market, (206, 196, 166), 64, 75))
 col[stair] = climb[stair]
 shelf = walk & (z < -51) & (feet < 73)
 paint(shelf, (139, 133, 116))
@@ -65,8 +67,6 @@ paint(walk & (x > 99) & (np.abs(z) < 34), (153, 125, 86))                       
 yard_n, yard_s = walk & (x > 99) & (z < -26) & (feet > 66), walk & (x > 99) & (z > 26)
 t = np.clip((-26 - z) / 14, 0, 1)[..., None]; col[yard_n] = ((1 - t) * (153, 125, 86) + t * np.array((226, 216, 186)))[yard_n]
 t = np.clip((z - 26) / 14, 0, 1)[..., None]; col[yard_s] = ((1 - t) * (153, 125, 86) + t * np.array((128, 188, 172)))[yard_s]
-nave = walk & (x < 24) & (z > -25) & (z < 19) & (feet < 66)
-paint(nave, (112, 119, 132))
 r = np.hypot(x, z + 3)
 paint(nave & (np.abs(r - 10) < .75), (152, 158, 166)); paint(nave & (r < 3), (152, 158, 166))        # the rose on the floor
 paint(walk & (np.hypot(x - 46, z + 3) < 8), (82, 128, 128))                              # ponds

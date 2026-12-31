@@ -102,7 +102,7 @@ public final class PomaluKit extends Kit {
 	private Loan borrow(Vec3 near, int toPaw) {
 		int n = 0; for (Loan l : loans) if (!l.paid()) n++; if (n >= PEGS) for (Loan l : loans) if (l.out()) { l.giveBack(0); break; }
 		Loan l = Loan.dig(this, near); if (l == null) return null;
-		loans.add(l); m.fx("pomalu.wyrywa", h, l.hole, Vec3.ZERO, l.stateId(), toPaw); blockSound(l.state, l.hole, false, 0.9f, 0.85f); return l;
+		loans.add(l); m.fx("pomalu.wyrywa", h, l.hole, Vec3.ZERO, l.stateId(), toPaw); blockSound(l.state, l.hole, false, 0.9f, 0.85f); m.sound("pomalu.rip", l.hole, 0.7f, 1); return l;
 	}
 
 	private void reload() {

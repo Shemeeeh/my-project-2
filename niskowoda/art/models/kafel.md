@@ -29,7 +29,7 @@ A tiled stove, eighty years under water and still freezing. The mouth is an oven
 | `idle` L | 4.8 | shivers and hugs himself at 2.45 |
 | `run` `run_back` `strafe_l` `strafe_r` L | 0.48 | |
 | `air` L, `land`, `dodge` | 0.8, 0.45, 0.6 | `land` hit 0.05; `dodge` tips over one corner |
-| `charge` L | 2.4 | while popcorn heats; `full` 1.2 |
+| `charge` L | 2.4 | a low simmer while popcorn heats; `KafelClient.pose` adds the boiling on top (torso, crown, door, chimney shake with the share of the pot) |
 | `primary` | 0.98 | `fire` 0.09, `pop` every 0.1 to 0.69, lid back `clack` 0.82 |
 | `secondary` | 0.5 | overhead throw with the peel, loaf leaves at 0.195 |
 | `reload` | 1.0 | a loaf is done: `ding` 0.04, `clack` 0.72 |
@@ -55,3 +55,7 @@ A tiled stove, eighty years under water and still freezing. The mouth is an oven
 `kafel_stol`: `chair_glow` is hidden, code shows it when the seat is ready. Sockets `chair` (seat), `zupa` (steam), `chest`, `overhead`. Every dish is a bone `dish_*`, the cat is `kot`.
 Clips: `spawn` 1.1 (starts at the moment of impact: dishes and cat in the air, flames light from 0.56), `idle` L 4.8, `hit` 0.32, `death` 1.0 (breaks in the middle, the cat leaves),
 `leave` 0.6 (dinner is over, everything hops and shrinks). The server removes the unit at once, so `death` and `leave` are drawn by `KafelTable` through `Draw.mesh`.
+
+## Effect textures
+
+`art/fx/kafel.py` paints `kafel_dym` (5 frames of 48: three billows, a torn one, crumbs; draw them upright, light comes from above), `kafel_szczeka` (one row of iron teeth in 5 pieces, used as a bent jaw by the oven door) and `kafel_ugryz` (the bite left on the ground, mouth at the bottom edge).

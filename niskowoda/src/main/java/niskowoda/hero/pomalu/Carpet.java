@@ -45,7 +45,7 @@ final class Carpet {
 		for (Rider r : riders) if (h.hostile(r.unit)) kit.combat.ability(h, r.unit, 30, "pomalu.dywan");
 	}
 
-	private void back() { m.sound("pomalu.secondary", feet.add(ahead.scale(4)), 1.2f, 0.7f); collect(Ground.SLIDE, Ground.SLIDE, Ground.BACK); }
+	private void back() { m.sound("pomalu.return", feet.add(ahead.scale(4)), 1.2f, 0.75f); collect(Ground.SLIDE, Ground.SLIDE, Ground.BACK); }
 
 	/** Finds everybody who stands on the strip and takes them along. Who is in the air at that moment stays. */
 	private void collect(double moved, double way, int ticks) {

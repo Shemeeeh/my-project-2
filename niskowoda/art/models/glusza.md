@@ -28,7 +28,7 @@ A drowned bell on four stilts. The bell hangs tilted where a head should be; its
 |---|---|---|
 | `idle` L | 5.0 | stands still, one wrong movement at 2.95, blinks 0.5 and 4.4 |
 | `run` `run_back` `strafe_l` `strafe_r` L | 0.60 | |
-| `stalk` L | 0.46 | instead of `run` while nobody looks: belly to the floor, heart held between the teeth |
+| `stalk` L | 0.46 | instead of `run` while nobody looks: belly to the floor, tongue half reeled in |
 | `headless` L | 0.48 | instead of `run` while the bell is away |
 | `air` L, `land` | 0.80, 0.42 | |
 | `dodge` | 0.42 | flat on the floor from 0.075 to 0.25 |

@@ -139,7 +139,7 @@ public final class BolkoClient extends HeroClient {
 			if (rush) { d.beam(Mat.GLOW, "beam_soft", mid.subtract(v.scale(3.4)), mid, 0.2f, r * 1.9f, 2, -t * 0.3f, Draw.alpha(rim, 0), Draw.alpha(rim, 0.5f)); d.beam(Mat.GLOW, "streak", mid.subtract(v.scale(5)), mid, 0.02f, 0.3f, 1, 0, 0x00FFFFFF, 0xA0FFFFFF); }
 			// how far the glass will fly: shown to those who stand near an enemy bubble, and to Bolko for the bubble his tap would break
 			double y = d.floor(Mth.floor(mid.x), mid.y - r, Mth.floor(mid.z)); if (!Double.isNaN(y)) { Vec3 floor = new Vec3(mid.x, y, mid.z); d.ground(Mat.SOFT, "shadow", floor, r * 0.95f, 0, 0x60101828); d.ground(Mat.GLOW, "ring", floor, r * 0.55f, t, Draw.alpha(Glass.SEA, 0.3f)); UnitView me = World.self(); if (u.enemy() && me != null) { double far = me.at(pt).distanceTo(floor); if (far < 7) d.ground(Mat.GLOW, "ring_dashed", floor, 2.2f + 2 * (r - 0.5f), t * 2, Draw.alpha(Glass.WARM_RIM, (float) Math.min(1, (7 - far) / 2.5) * 0.8f)); } }
-			if (me() && World.gauges[4] == u.id) d.sprite(Mat.GLOW, "ring_dashed", mid, r * 2.5f, t * 3, World.gauges[3] > 0 ? 0x48FFFFFF : 0xD0FFF4DC);
+			if (me() && World.gauges[4] == u.id) Glass.onFront(d, "ring_dashed", mid, r, r * 2.55f, t * 3, World.gauges[3] > 0 ? 0x40FFFFFF : 0xB0FFF4DC);
 		}
 	}
 
@@ -218,6 +218,9 @@ public final class BolkoClient extends HeroClient {
 	}
 
 	@Override public float zoom(UnitView u) { return 1 - 0.07f * u.aux[0]; }
+
+	/** Steps aside while he blows, or his own hair would hide the bubble from the player. */
+	@Override public Vec3 camera(UnitView u) { float k = state(u).blowing; k = k * k * (3 - 2 * k); return new Vec3(0.4 * k, 0.25 * k, 0.4 * k); }
 
 	// ---------------------------------------------------------------- own HUD: a ring of breath, the growing bubble inside it, one bead per bubble in the air
 

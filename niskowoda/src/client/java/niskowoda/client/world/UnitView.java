@@ -85,7 +85,7 @@ public final class UnitView {
 
 	/** Moves the animation forward to this frame. Returns null when the unit has no model. */
 	public Animator frame(float pt, boolean detailed) {
-		Animator a = animator(); if (a == null) return null; long now = System.nanoTime(); float dt = lastFrame == 0 ? 0.016f : Math.min(0.1f, (now - lastFrame) / 1e9f); lastFrame = now; var level = Minecraft.getInstance().level; if (level != null) dt *= Math.min(1, level.tickRateManager().tickrate() / 20); if (World.freezeTime) dt = World.freezeDt;
+		Animator a = animator(); if (a == null) return null; long now = System.nanoTime(); var level = Minecraft.getInstance().level; float slow = level == null ? 1 : Math.min(1, level.tickRateManager().tickrate() / 20), dt = lastFrame == 0 ? 0.016f : Math.min(0.1f, (now - lastFrame) / 1e9f * slow); lastFrame = now; if (World.freezeTime) dt = World.freezeDt;
 		Vec3 v = velocity().scale(20); float want = yawAt(pt), k = 1 - (float) Math.exp(-dt * 10); double r = Math.toRadians(bodyYaw), c = Math.cos(r), s = Math.sin(r); boolean ground = mine() && Minecraft.getInstance().player != null ? Minecraft.getInstance().player.onGround() : onGround();
 		float f = (float) (-s * v.x + c * v.z), rt = (float) (-c * v.x - s * v.z); speedF += (f - speedF) * k; speedR += (rt - speedR) * k; float sp = (float) Math.hypot(speedF, speedR);
 		if (kind == UnitKind.STRUCTURE) bodyYaw = want; else { float d = Mth.wrapDegrees(want - bodyYaw); if (!hero() || sp > 0.5f || a.acting() || !ground) bodyYaw += d * (1 - (float) Math.exp(-dt * 18)); else if (Math.abs(d) > 38) bodyYaw += (d - Math.signum(d) * 38) * Math.min(1, dt * 14); bodyYaw = Mth.wrapDegrees(bodyYaw); }

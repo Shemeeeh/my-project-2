@@ -16,14 +16,14 @@ import niskowoda.client.world.ZoneView;
 
 /** The smokehouse: one thick heap of bread-scented smoke built from big slow puffs. */
 final class KafelSmoke implements ZoneLook {
-	private static final int LIGHT = 0xFFF8EEDC, SHADE = 0xFF9A8494;
+	private static final int LIGHT = 0xFFFFF6E4, SHADE = 0xFFB49AA6;
 	/** Rings of puffs from the ground up: count, share of the radius, height, size. */
-	private static final float[][] RINGS = {{13, 0.84f, 0.2f, 3.1f}, {11, 0.72f, 1.9f, 3.4f}, {7, 0.45f, 3.4f, 3.4f}, {4, 0.25f, 1.2f, 3.8f}, {1, 0, 4.3f, 3}};
+	private static final float[][] RINGS = {{13, 0.86f, 0.35f, 3.1f}, {10, 0.74f, 1.9f, 3.7f}, {7, 0.46f, 3.3f, 3.7f}, {4, 0.25f, 1.2f, 4}, {1, 0, 4.3f, 3.4f}};
 
 	static void register() {
 		Looks.onZone("kafel.dym", new KafelSmoke());
 		Looks.onProjectile("kafel.klab", new ProjectileLook() {
-			@Override public void draw(ProjectileView p, Draw d, float pt) { float t = p.age + pt; Vec3 at = p.at(pt); for (int i = 0; i < 4; i++) d.sprite(Mat.SOFT, "smoke", at.add(Math.sin(t * 0.5 + i * 1.6) * 0.22, Math.cos(t * 0.4 + i * 2.1) * 0.2, Math.sin(i * 2.6) * 0.22), 1.15f, 1.15f, t * 9 + i * 80, 0, 4, i % 2 == 0 ? LIGHT : 0xFFD8C8C4); }
+			@Override public void draw(ProjectileView p, Draw d, float pt) { float t = p.age + pt; Vec3 at = p.at(pt); for (int i = 0; i < 4; i++) d.sprite(Mat.SOFT, "kafel_dym", at.add(Math.sin(t * 0.5 + i * 1.6) * 0.26, Math.cos(t * 0.4 + i * 2.1) * 0.24, Math.sin(i * 2.6) * 0.26), 1.4f, 1.4f, 14 * Mth.sin(t * 0.6f + i * 2), i % 3, 5, i % 2 == 0 ? LIGHT : 0xFFE8D8D0); }
 			@Override public void tick(ProjectileView p) { Fx.p("smoke").frames(4).at(p.pos).spread(0.15).jitter(0.02).size(0.8f, 1.2f).color(0xE0F8EEDC, 0x509A8494).randomRoll().life(14, 6).spawn(2); }
 		});
 		Looks.onFx("kafel.komin", e -> { Fx.p("smoke").frames(4).at(e.at()).vel(0, 0.14, 0).jitter(0.08).drag(0.08).size(0.6f, 1.3f).color(0xF0F8EEDC, 0x509A8494).randomRoll().spin(4).life(20, 8).spawn(9); Fx.p("dot").at(e.at()).vel(0, 0.16, 0).jitter(0.09).gravity(0.012).size(0.13f, 0.02f).glow().color(KafelClient.FIRE, KafelClient.FIRE_DARK).life(14, 8).spawn(7); });
@@ -50,8 +50,8 @@ final class KafelSmoke implements ZoneLook {
 		int k = 0; for (float[] r : RINGS) for (int i = 0; i < r[0]; i++) {
 			k++; double a = i / r[0] * Math.PI * 2 + k * 0.37 + t * (k % 2 == 0 ? 0.006 : -0.005), far = r[1] * (z.radius - 0.7) * grow * (1 + (1 - out) * 0.2); float bob = Mth.sin(t * 0.05f + k * 1.3f);
 			Vec3 at = c.add(Math.cos(a) * far, 0.7 + r[2] * grow + bob * 0.16 + (1 - out) * 1.2, Math.sin(a) * far); float size = r[3] * (0.35f + 0.65f * grow) * (0.92f + 0.1f * Mth.sin(k * 2.1f)) * (1 + (1 - out) * 0.25f);
-			double near = at.distanceTo(d.cam); float alpha = clear[0] * (float) Math.clamp((near - 1.2) / 2.2, 0.0, 1.0) * Math.min(1, t / 3); int frame = out > 0.66f ? k % 2 : out > 0.33f ? 2 : 3;
-			d.sprite(Mat.SOFT, "smoke", at, size, size, bob * 9 + k * 47 % 90 - 45, frame, 4, Draw.alpha(Draw.mix(SHADE, LIGHT, 0.18f + r[2] * 0.19f + (k % 3) * 0.08f), alpha));
+			double near = at.distanceTo(d.cam); float alpha = clear[0] * (float) Math.clamp((near - 1.2) / 2.2, 0.0, 1.0) * Math.min(1, t / 3); int frame = out > 0.6f ? k % 3 : out > 0.25f ? 3 : 4;
+			d.sprite(Mat.SOFT, "kafel_dym", at, k % 2 == 0 ? size : -size, size, bob * 4, frame, 5, Draw.alpha(Draw.mix(SHADE, LIGHT, Math.min(1, 0.25f + r[2] * 0.2f + (k % 3) * 0.05f)), alpha));
 		}
 		d.ground(Mat.GLOW, "ring", c, z.radius, t, Draw.alpha(z.enemy() ? 0x90FFB088 : 0x7093ECC9, out));
 	}

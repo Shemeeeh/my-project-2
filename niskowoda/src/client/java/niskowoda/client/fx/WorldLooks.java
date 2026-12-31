@@ -46,6 +46,8 @@ final class WorldLooks {
 		Looks.onZone("crane.anchor", new ZoneLook() {
 			@Override public void draw(ZoneView z, Draw d, float pt) { float left = z.ticks - z.time(pt); Vec3 at = z.at(pt).add(0, Math.max(0, 8 - left) * 1.2, 0); d.mesh("kotwica", z.time(pt) < 18 ? "land" : "idle", z.time(pt) / 20, at, 0, 0, 0, 1, -1, 0); }
 		});
+		// the hit does nothing: a cold blink instead of a wound
+		Looks.onFx("hit.immune", e -> { Fx.p("ring").at(e.at()).size(0.3f, 0.9f).glow().color(0xC0D8E8F0, 0x0090A8B8).life(6).spawn(); Fx.p("spark").at(e.at()).jitter(0.1).stretch(1.5f).size(0.14f, 0).glow().color(0xFFE8F4FF).life(6, 3).spawn(4); });
 		Looks.onFx("structure.break", e -> {
 			Vec3 foot = e.at().add(0, -e.b() / 2, 0); Fx.shake(e.at(), 1.1f); Fx.ring("ring_double", foot, 1, 11, 22, 0xE0FFE8C8); dust(foot, 40, 0.42f, STONE);
 			for (int k = 0; k < 5; k++) { Vec3 at = foot.add(0, e.b() * (0.15 + k * 0.18), 0); int wait = (4 - k) * 5; Fx.p("smoke").frames(4).at(at).spread(e.a() * 0.7).jitter(0.07).size(1.6f, 3.2f).color(0xD0CFC4AE, 0x50A89C86).randomRoll().life(28, 14).delay(wait).spawn(9); Fx.p("shell").at(at).spread(e.a() * 0.6).jitter(0.3).gravity(0.05).collide().size(0.42f).color(STONE, 0xFF6E6454).randomRoll().spin(16).life(46, 20).delay(wait).spawn(9); }

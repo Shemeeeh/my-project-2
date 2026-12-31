@@ -38,14 +38,24 @@ final class Glass {
 		}
 	}
 
-	/** The light on a ball: always turned to the viewer, in front of the wall. */
+	/** The light on a ball: turned to the eye (not to the screen, or it would slide off at the edge of the picture) and in front of the wall. */
 	static void shine(Draw d, Vec3 mid, float r, float wide, float high, int rim, float alpha) {
-		double far = mid.distanceTo(d.cam); if (far < r * 1.4) return; double k = (far - r * 1.03) / far; float size = 2 * r * (float) (k / Math.sqrt(1 - r * r / (far * far)));
-		d.sprite(Mat.GLOW, "bolko_szklo", d.cam.lerp(mid, k), size * wide, size * high, 0, 0, 1, Draw.alpha(rim, alpha));
+		double far = mid.distanceTo(d.cam); if (far < r * 1.25) return; float size = 2 * r / (float) Math.sqrt(1 - r * r / (far * far)); // the outline of a ball is a little wider than the ball
+		disc(d, "bolko_szklo", mid, r * 1.03, size * wide, size * high, 0, Draw.alpha(rim, alpha * near(far, r)));
 	}
 
+	/** A ball right in front of the camera must not blind the player. */
+	private static float near(double far, float r) { return (float) Math.clamp((far - r * 1.25) / (r * 2.5), 0.25, 1); }
+
 	/** Something flat on the near side of a round thing, for cracks. */
-	static void onFront(Draw d, String tex, Vec3 mid, float r, float size, float roll, int color) { double far = mid.distanceTo(d.cam); if (far < r * 1.4) return; double k = (far - r * 1.06) / far; d.sprite(Mat.GLOW, tex, d.cam.lerp(mid, k), size * (float) k, roll, color); }
+	static void onFront(Draw d, String tex, Vec3 mid, float r, float size, float roll, int color) { if (mid.distanceTo(d.cam) > r * 1.25) disc(d, tex, mid, r * 1.06, size, size, roll, color); }
+
+	/** Square across the line of sight to a point, moved towards the eye without changing its size in the picture. */
+	private static void disc(Draw d, String tex, Vec3 mid, double closer, float w, float h, float roll, int color) {
+		Vec3 to = mid.subtract(d.cam); double far = to.length(), k = (far - closer) / far; Vec3 r = to.cross(d.up); if (r.lengthSqr() < 1e-6) return; r = r.normalize(); Vec3 u = r.cross(to).normalize();
+		double a = Math.toRadians(roll), c = Math.cos(a), s = Math.sin(a); Vec3 x = r.scale(c).add(u.scale(s)).scale(w * k / 2), y = u.scale(c).subtract(r.scale(s)).scale(h * k / 2), at = d.cam.add(to.scale(k));
+		d.quad(Mat.GLOW, tex, at.subtract(x).add(y), at.subtract(x).subtract(y), at.add(x).subtract(y), at.add(x).add(y), 0, 0, 1, 1, color);
+	}
 
 	/** Glass breaks: flash, the wall that falls apart, bits of glass, sparks to the edge of the danger, glitter that hangs a while. */
 	static void burst(Vec3 at, float reach, float r, int bits) {

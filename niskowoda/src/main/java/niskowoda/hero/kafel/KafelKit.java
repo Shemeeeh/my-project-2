@@ -2,6 +2,7 @@ package niskowoda.hero.kafel;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.DoubleFunction;
 import net.minecraft.world.phys.Vec3;
 import niskowoda.bot.Brain;
 import niskowoda.core.Dmg;
@@ -26,7 +27,7 @@ import niskowoda.hero.Kit;
 public final class KafelKit extends Kit {
 	public static final HeroDef DEF = HeroDef.of("kafel").hp(880).speed(4.6f).body(1.2f, 2.4f).jump(1.1f).step(1.05f)
 		.shapes(HitShape.bar(-0.42, 1.2, 0, 0.42, 1.2, 0, 0.92), new HitShape(0.69, 2.35, -0.39, 0.8, 3, -0.39, 0.27, true))
-		.muzzle(0.08, 2.2, 0.38).camera(1.45, 2.55, 4.7).range(14).lane(1).difficulty(1).roles("tank", "support").color(0xC9876B)
+		.muzzle(0.08, 2.2, 0.38).camera(2.3, 2.75, 4.8).range(14).lane(1).difficulty(1).roles("tank", "support").color(0xC9876B)
 		.ability("a1", 17, AbilityDef.Aim.GROUND, 14, 5)
 		.duet("a2", 20, AbilityDef.Aim.PRESS, 7, 7)
 		.ability("a3", 14, AbilityDef.Aim.PRESS, 3.4f, 50)
@@ -36,6 +37,7 @@ public final class KafelKit extends Kit {
 	private static final String FED = "kafel.fed", SLEPT = "kafel.slept";
 	private static final int LOAVES = 3, BAKE = 130, CORN = 12, FED_TICKS = 130, NAP = 30, INVITE = 90, RIDE = 80, KEEP = 100000;
 	private static final int BENCH = 1, RIDER = 2, DROWNED = 4;
+	public static final double TABLE_RANGE = 9;
 	private static final float KERNEL = 9, LOAF_HEAL = 55, SLAM = 70, RUN_OFF = 20;
 	private static final Vec3 SEAT = new Vec3(0.34, 2.4, -0.34);
 
@@ -258,11 +260,13 @@ public final class KafelKit extends Kit {
 
 	// ---------------------------------------------------------------- the table
 
-	/** Where the table ends up when it is aimed at p. */
-	public static Vec3 tableSpot(Vec3 p, float yaw) { return Table.snap(p, yaw); }
+	/** Where the table ends up. {@code ground} gives the aimed spot for a maximal distance; whatever is too high for his guests (crates, roofs) is skipped by coming closer. */
+	public static Vec3 tableSpot(DoubleFunction<Vec3> ground, double feet, float yaw) {
+		Vec3 p = ground.apply(TABLE_RANGE); for (double r = TABLE_RANGE - 0.5; r > 2 && p.y > feet + 1.7; r -= 0.5) p = ground.apply(r); return Table.snap(p, yaw);
+	}
 
 	private boolean layTable() {
-		float yaw = Math.round(h.yaw / 90) * 90f; Vec3 at = Table.snap(h.aimGround(9), yaw);
+		float yaw = Math.round(h.yaw / 90) * 90f; Vec3 at = tableSpot(h::aimGround, h.pos.y, yaw);
 		h.busy(18); h.hold(12); corn = burst = 0; h.play("ult"); h.sound("kafel.ult");
 		m.zone(h, "kafel.stol.warn", at, 4.5f, 13).yaw(yaw).spawn();
 		h.after(13, () -> {

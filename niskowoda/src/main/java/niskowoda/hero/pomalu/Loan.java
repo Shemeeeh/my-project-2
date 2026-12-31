@@ -123,7 +123,7 @@ final class Loan {
 			.onTick(p -> { if (turn || p.homing != null && (kit.notched(p.pos) != p.homing || p.age > 45)) { turn = false; straight(p); p.resync(); } if (body != null) body.pos = p.pos.add(0, -0.5, 0); })
 			.onExpire(p -> land());
 		if (via != null) { flying.vel = via.center().subtract(flying.pos).normalize().scale(HOME); flying.home(via, 0.55).life(200); } else straight(flying);
-		flying.spawn(); m.sound("pomalu.secondary", at, 0.6f, 1.2f);
+		flying.spawn(); m.sound("pomalu.return", at, 0.8f, 1);
 	}
 
 	private void straight(Projectile p) {

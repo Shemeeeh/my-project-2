@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/crypt_stars"
+   },
+   {
+    "model": "niskowoda:block/crypt_stars_1"
+   },
+   {
+    "model": "niskowoda:block/crypt_stars_2"
+   },
+   {
+    "model": "niskowoda:block/crypt_stars_3"
+   }
+  ]
+ }
+}

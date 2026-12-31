@@ -43,6 +43,7 @@ TIMBER = Fam(PLANK, N('timber_slab'), N('timber_stairs'), None, N('timber_fence'
 TEALR, PLUMR = Fam(N('roof_teal')), Fam(N('roof_plum'))
 VERDF = Fam(VERD, VSLAB, VSTAIR)
 BRONZEF = Fam(N('bronze_plate'), N('bronze_slab'), N('bronze_stairs'))
+BOARDS = {TEAL: N('boards_teal'), ROSE: N('boards_rose')}
 GLOW, FENCE, DARK = N('lamp_lens'), N('timber_fence'), N('cathedral_stone')
 
 
@@ -314,7 +315,8 @@ def lane_floor(w):
         f = lambda X, Z: noise.fbm(X, 0, Z, 9, 2, 321 + s) - .575 - .055 * np.abs(Z - e) + .22 * (noise.fbm(X, 0, Z, 3, 2, 325) - .5) + .05 * (noise.white(X, 0, Z, 323) - .5)
         w.put((-99, y, z0, -1, y, z1), lambda X, Y, Z: f(X, Z) > -.045, N('paving'))
         w.put((-99, y, z0, -1, y, z1), lambda X, Y, Z: f(X, Z) > -.012, N('wet_sand'))
-        w.put((-99, y, z0, -1, y, z1), lambda X, Y, Z: f(X, Z) > .125 + .03 * noise.white(X, 0, Z, 324), Mix({N('sea_sand'): 5, N('shell_sand'): 1.4}, 4, 322))
+        w.put((-99, y, z0, -1, y, z1), lambda X, Y, Z: f(X, Z) > .055 + .02 * noise.white(X, 0, Z, 326), N('damp_sand'))
+        w.put((-99, y, z0, -1, y, z1), lambda X, Y, Z: f(X, Z) > .165 + .03 * noise.white(X, 0, Z, 324), Mix({N('sea_sand'): 5, N('shell_sand'): 1.4}, 4, 322))
     # salt kerbs with a run of small setts beside them, broken by drains
     for z in (FZ0, FZ1):
         w.fill(-99, y, z, -1, y, z, SALT)
@@ -548,7 +550,7 @@ def tub(w, x0, x1, z0, z1, side, load):
 def cabin(w, x0, x1, z0, z1, h, face, col, fam, lit=True, over=1):
     """Beach cabin: striped boards, a door with a lit light above it, a steep little roof whose ridge points at you."""
     ew = face in ('east', 'west')
-    w.fill(x0, Y, z0, x1, Y + h - 1, z1, By(lambda x, y, z: (np.asarray(z) if ew else np.asarray(x)) % 2, [IVORY, col]))
+    w.fill(x0, Y, z0, x1, Y + h - 1, z1, By(lambda x, y, z: (np.asarray(z) if ew else np.asarray(x)) % 2, [N('boards_cream'), BOARDS[col]]))
     W_, D_ = (z1 - z0 + 1, x1 - x0 + 1) if ew else (x1 - x0 + 1, z1 - z0 + 1)
     if W_ > 2:
         for x in (x0, x1):
@@ -565,7 +567,7 @@ def cabin(w, x0, x1, z0, z1, h, face, col, fam, lit=True, over=1):
     roof(w, x0, z0, x1, z1, Y + h, fam, axis, over=1, hx=a, eave=False)
     for i in range((W_ + 1) // 2 + 1):                                      # striped triangle under the roof, a knob on the ridge
         for D in (F, B):
-            D.fill(i, Y + h + i, W_ - 1 - i, Y + h + i, col if i % 2 else IVORY, where='air') if i <= W_ - 1 - i else None
+            D.fill(i, Y + h + i, W_ - 1 - i, Y + h + i, BOARDS[col] if i % 2 else N('boards_cream'), where='air') if i <= W_ - 1 - i else None
     return F, B
 
 
@@ -733,7 +735,7 @@ def boathouse(w):
     w.put((-72, Y + 5, -47, -56, Y + 9, -37), lambda X, Y_, Z: (np.abs(fr.loc(X, Y_, Z)[2]) < 2.6) & (np.abs(fr.loc(X, Y_, Z)[0]) < 7.4) & (fr.loc(X, Y_, Z)[1] > .4), 'air')
     boat(w, fr, 16, 5.4, 3.3, side=N('hull_planks'), strake=TRIM, bottom=N('tarred_planks'), where=up)
     mast(w, fr, 1.6, .5, 17)
-    tatter = Mix({'white_wool': 5, IVORY: 3, 'keep': 2.4}, 3, 424)
+    tatter = Mix({N('sailcloth'): 8, 'keep': 2.4}, 3, 424)
     sail(w, fr, 1.2, 4.2, 16, 7, tatter, 1.4, -1)
     sail(w, fr, 2.2, 3.4, 14, 5, Mix({TEAL: 5, N('plaster_teal_peeled'): 1, 'keep': 2.0}, 3, 425), 1.0, 1)
     w.line(fr.pt(1.2, 4.0), fr.pt(-6.4, 4.6), f'{BEAM}[axis=x]')
@@ -927,13 +929,13 @@ def regatta_fleet(w):
     fr = Frame((-27, 72.2, -70), yaw=3, pitch=-6, roll=9)
     boat(w, fr, 17, 5.6, 3.6, side=HULL, strake=TRIM, bottom=TAR)
     mast(w, fr, 1.5, 1, 21)
-    sail(w, fr, 1.0, 5, 20, 8, By(lambda x, y, z: np.where(noise.fbm(x, y, z, 3, 2, 442) > .66, 2, np.where((np.asarray(y) // 3) % 3 == 0, 1, 0)), ['white_wool', ROSE, 'keep']), 1.6, -1)
+    sail(w, fr, 1.0, 5, 20, 8, By(lambda x, y, z: np.where(noise.fbm(x, y, z, 3, 2, 442) > .66, 2, np.where((np.asarray(y) // 3) % 3 == 0, 1, 0)), [N('sailcloth'), ROSE, 'keep']), 1.6, -1)
     sail(w, fr, 2.2, 4, 17, 6, Mix({IVORY: 5, 'keep': 1.6}, 3, 443), 1.1, 1)
     crag(w, -9, -71, 74, 3.4, 444, .24)
     fr = Frame((-9, 73.4, -71), yaw=184, pitch=9, roll=-8)
     boat(w, fr, 12, 4.4, 2.8, side=TEAL, strake=IVORY, bottom=N('mussel_bed'))
     mast(w, fr, .8, 1, 15)
-    sail(w, fr, .4, 4, 14, 6, Mix({'white_wool': 5, TEAL: 2, 'keep': 1.8}, 3, 445), 1.2, -1)
+    sail(w, fr, .4, 4, 14, 6, Mix({N('sailcloth'): 5, N('teal_cloth'): 2, 'keep': 1.8}, 3, 445), 1.2, -1)
     # a bell buoy on its rock, and one that is a nest now
     for x, z, t, n in ((-37, -66, 75, 'buoy_bell'), (-18, -67, 74, 'gull_nest'), (-53, -67, 74, 'buoy_bell')):
         crag(w, x, z, t, 1.0, 446 + x, .16)
@@ -1030,7 +1032,8 @@ def decorate(w, rng):
     w.replace(east(box), ROSE, TEAL), w.replace(east(box), N('plaster_rose_peeled'), N('plaster_teal_peeled'))
     for b in ((-15, FALO, -44, -11, 84, -36), (-57, FALO, -43, -54, 84, -40), (-43, FALO, -52, -40, 84, -49)):
         e = east(b)
-        w.replace(e, TEAL, 'light_gray_wool'), w.replace(e, ROSE, TEAL), w.replace(e, 'light_gray_wool', ROSE)
+        for a, b in ((TEAL, ROSE), (BOARDS[TEAL], BOARDS[ROSE])):
+            w.replace(e, a, 'light_gray_wool'), w.replace(e, b, a), w.replace(e, 'light_gray_wool', b)
     w.replace(east((-75, 86, -50, -50, 100, -34)), TEAL, ROSE), w.replace(east((-75, 86, -50, -50, 100, -34)), N('plaster_teal_peeled'), N('plaster_rose_peeled'))
     w.replace(east((-35, FALO + 1, -53, -25, 95, -41)), TEAL, IVORY), w.replace(east((-35, FALO + 1, -53, -25, 95, -41)), N('plaster_teal_peeled'), N('plaster_ivory_peeled'))
     w.replace(east((-35, FALO + 1, -53, -25, 95, -41)), N('plaster_teal_foot'), N('plaster_ivory_foot'))

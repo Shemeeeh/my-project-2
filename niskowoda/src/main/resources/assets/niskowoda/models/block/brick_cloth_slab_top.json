@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab_top",
+ "textures": {
+  "bottom": "niskowoda:block/brick_cloth",
+  "top": "niskowoda:block/brick_cloth",
+  "side": "niskowoda:block/brick_cloth"
+ }
+}

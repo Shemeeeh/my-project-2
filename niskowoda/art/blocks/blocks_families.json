@@ -125,5 +125,30 @@
   "lamp_seafoam",
   "lamp_lens",
   "lamp_medusa"
+ ],
+ "extra": [
+  "damp_sand",
+  "sailcloth",
+  "sailcloth_stairs",
+  "sailcloth_slab",
+  "teal_cloth",
+  "teal_cloth_stairs",
+  "teal_cloth_slab",
+  "brick_cloth",
+  "brick_cloth_stairs",
+  "brick_cloth_slab",
+  "rose_cloth",
+  "rose_cloth_stairs",
+  "rose_cloth_slab",
+  "organ_pipe",
+  "organ_pipe_mouth",
+  "drowned_books",
+  "crypt_stars",
+  "paving_rose",
+  "paving_teal",
+  "paving_gold",
+  "boards_cream",
+  "boards_teal",
+  "boards_rose"
  ]
 }

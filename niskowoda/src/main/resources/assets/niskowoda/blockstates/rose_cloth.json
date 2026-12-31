@@ -1,0 +1,17 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/rose_cloth",
+    "weight": 4
+   },
+   {
+    "model": "niskowoda:block/rose_cloth_1",
+    "weight": 4
+   },
+   {
+    "model": "niskowoda:block/rose_cloth_2"
+   }
+  ]
+ }
+}

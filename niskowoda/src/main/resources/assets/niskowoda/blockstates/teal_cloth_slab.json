@@ -1,0 +1,33 @@
+{
+ "variants": {
+  "type=bottom": [
+   {
+    "model": "niskowoda:block/teal_cloth_slab"
+   },
+   {
+    "model": "niskowoda:block/teal_cloth_slab_1"
+   }
+  ],
+  "type=double": [
+   {
+    "model": "niskowoda:block/teal_cloth",
+    "weight": 4
+   },
+   {
+    "model": "niskowoda:block/teal_cloth_1",
+    "weight": 4
+   },
+   {
+    "model": "niskowoda:block/teal_cloth_2"
+   }
+  ],
+  "type=top": [
+   {
+    "model": "niskowoda:block/teal_cloth_slab_top"
+   },
+   {
+    "model": "niskowoda:block/teal_cloth_slab_top_1"
+   }
+  ]
+ }
+}

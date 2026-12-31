@@ -53,6 +53,8 @@ public final class Script {
 			case "join" -> { if (World.arena) { say("joined " + a[1]); return true; } if (mc.level == null && start % 200 == 0) net.minecraft.client.gui.screens.ConnectScreen.startConnecting(new TitleScreen(), mc, net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(a[1]), new net.minecraft.client.multiplayer.ServerData("test", a[1], net.minecraft.client.multiplayer.ServerData.Type.LAN), false, null); return timeout(9000, "server"); }
 			// built: wait until the terrain in view is drawn completely
 			case "built" -> { if (++built < 30 || !mc.levelRenderer.hasRenderedAllSections()) { if (built < 2400) return false; say("terrain never got complete"); } else say("terrain complete after " + built + " ticks"); built = 0; }
+			// real click 0.5 0.95 [1|3] | real hold 1 seconds | real key e | real turn dx dy: true mouse and keyboard events from outside the game (tools/realinput.py)
+			case "real" -> { List<String> cmd = new ArrayList<>(List.of("python3", System.getProperty("niskowoda.tools", "tools") + "/realinput.py")); cmd.addAll(List.of(a).subList(1, n)); Process pr; try { pr = new ProcessBuilder(cmd).redirectErrorStream(true).start(); } catch (java.io.IOException x) { say("real input " + x); break; } pr.onExit().thenAccept(q -> { try { String t = new String(q.getInputStream().readAllBytes()).strip(); say("real " + line.substring(5) + " exit " + q.exitValue() + (t.isEmpty() ? "" : " " + t)); } catch (java.io.IOException x) { say("real input " + x); } }); wait = 16; }
 			case "wait" -> wait = Integer.parseInt(a[1]);
 			case "shot" -> shot(mc, a[1]);
 			case "cmd" -> { Controls.dev(line.substring(4)); wait = 2; }

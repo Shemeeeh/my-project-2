@@ -3,7 +3,7 @@ import importlib, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from blocks_lib import Set
 
-PARTS = ['blocks_walls', 'blocks_stone', 'blocks_wood', 'blocks_roof', 'blocks_ground', 'blocks_metal', 'blocks_sea', 'blocks_misc']
+PARTS = ['blocks_walls', 'blocks_stone', 'blocks_wood', 'blocks_roof', 'blocks_ground', 'blocks_metal', 'blocks_sea', 'blocks_misc', 'blocks_extra']
 
 
 def main():

@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/drowned_books"
+   },
+   {
+    "model": "niskowoda:block/drowned_books_1"
+   },
+   {
+    "model": "niskowoda:block/drowned_books_2"
+   },
+   {
+    "model": "niskowoda:block/drowned_books_3"
+   }
+  ]
+ }
+}

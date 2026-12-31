@@ -54,7 +54,7 @@ public abstract class NkScreen extends Screen {
 
 	@Override public boolean mouseClicked(MouseButtonEvent e, boolean twice) {
 		double x = e.x() / unit, y = e.y() / unit;
-		for (int i = spots.size() - 1; i >= 0; i--) { Spot s = spots.get(i); if (x < s.x || y < s.y || x >= s.x + s.w || y >= s.y + s.h) continue; Runnable r = e.button() == 0 ? s.click : s.right; if (r != null) { CommonLooks.ui("ui.click", 1, 0.6f); r.run(); return true; } }
+		for (int i = spots.size() - 1; i >= 0; i--) { Spot s = spots.get(i); if (x < s.x || y < s.y || x >= s.x + s.w || y >= s.y + s.h) continue; Runnable r = e.buttonInfo().isLeftMouse() ? s.click : e.buttonInfo().isRightMouse() ? s.right : null; if (r != null) { CommonLooks.ui("ui.click", 1, 0.6f); r.run(); return true; } }
 		return super.mouseClicked(e, twice);
 	}
 }

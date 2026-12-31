@@ -1,0 +1,33 @@
+{
+ "variants": {
+  "type=bottom": [
+   {
+    "model": "niskowoda:block/sailcloth_slab"
+   },
+   {
+    "model": "niskowoda:block/sailcloth_slab_1"
+   }
+  ],
+  "type=double": [
+   {
+    "model": "niskowoda:block/sailcloth",
+    "weight": 4
+   },
+   {
+    "model": "niskowoda:block/sailcloth_1",
+    "weight": 4
+   },
+   {
+    "model": "niskowoda:block/sailcloth_2"
+   }
+  ],
+  "type=top": [
+   {
+    "model": "niskowoda:block/sailcloth_slab_top"
+   },
+   {
+    "model": "niskowoda:block/sailcloth_slab_top_1"
+   }
+  ]
+ }
+}

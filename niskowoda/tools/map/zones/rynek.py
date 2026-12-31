@@ -41,7 +41,7 @@ TRIM = Mix({n('~salt_brick'): 6, n('~salt_brick_cracked'): 1.2, n('~salt_brick_s
 PLINTH = Mix({n('~cobbles'): 5, n('~mussel_bed'): 1.1, n('~paving'): 2}, 3, 302)
 DOUGH = Mix({'mushroom_stem': 2, n('~plaster_ivory'): 5, 'white_terracotta': 1.6}, 4, 303)
 CRUST = Mix({n('~sea_sand'): 5, 'stripped_jungle_wood': 1, n('~plaster_ivory'): 2}, 3, 304)
-CREAM = {'cyan_wool': 'white_wool', 'cherry': 'pale_oak', 'crimson': 'pale_oak', 'waxed_cut_copper': 'smooth_sandstone', 'light_gray_wool': 'white_wool'}     # awning cloth: colour -> its light stripe
+CREAM = {n('~' + c): n('~sailcloth') for c in ('teal_cloth', 'brick_cloth', 'rose_cloth')}      # awning cloth: colour -> its light stripe
 DIAL = 'ochre_froglight'
 PANEL = Mix({n('~plaster_ivory'): 3, n('~plaster_ivory_peeled'): 1}, 3, 306)
 WALLPAPER = Mix({n('~plaster_rose'): 5, n('~plaster_rose_peeled'): 1.5}, 3, 305)
@@ -179,7 +179,7 @@ class Face:
         for u in range(u0, u1 + 1):
             s.prop(u, y, '~awning', d)
 
-    def awn(s, u0, u1, y, c='cyan_wool', deep=2):
+    def awn(s, u0, u1, y, c='niskowoda:teal_cloth', deep=2):
         """Striped cloth roof over a shop front; its lowest edge is at y."""
         for u in range(u0, u1 + 1):
             for d in range(1, deep + 1):
@@ -295,7 +295,7 @@ def chimney(w, x, z, y0, y1, sx=2, sz=2, b=None, pots=True):
             w.set(x + (k if sx >= sz else 0), y1 + 1, z + (k if sz > sx else 0), 'flower_pot' if k % 2 else 'stone_brick_wall')
 
 
-def umbrella(w, x, y, z, c, c2='white_wool', r=2, handle=2):
+def umbrella(w, x, y, z, c, c2='niskowoda:sailcloth', r=2, handle=2):
     """Open umbrella hanging from a line at y + 2: two-coloured quarters, scalloped rim, its handle down."""
     for a in range(-r, r + 1):
         for b in range(-r, r + 1):
@@ -385,7 +385,7 @@ def city_wall(w):
         F.window(5, y, 2, 3, lit=bool(lit[1]), shut='warped_trapdoor' if y < 80 else None)
     F.window(3, 87, 2, 3, arch=True, lit=True)
     F.display(1, 3, 65, ('~clock_no_hands', '~merchant_scales', '~gramophone')), F.door(5, kind='warped_door', w=2)
-    F.awn(1, 3, 68, 'waxed_cut_copper')
+    F.awn(1, 3, 68, 'niskowoda:brick_cloth')
     N = Face(w, -85, -36, 'north', 15)                          # flank towards Falochron
     N.fill(0, FALO, 14, 84, plaster('ivory', 12, FALO))
     N.cornice(84, cap=False)
@@ -442,13 +442,25 @@ def gatehouse(w, z0, z1, eave, seed, rf):
 
 
 def passages(w):
-    """The two covered ways through the city wall. Geometry as in the layout; only the skin is ours."""
+    """The two covered ways through the city wall. Geometry as in the layout; only the skin is ours. Whoever walks to a match
+    leaves something in the niches of the north way, for luck. What the sea brought back stands in the south one: lost property."""
     floor = Fam(n('~paving'), n('~paving_slab'), n('~paving_stairs'), sub=n('~cobbles'))
-    skin = By(lambda x, y, z: np.where((x + z) % 6 == 0, 1, np.where(noise.fbm(x, y, z, 4, 2, 5) > .7, 2, 0)), [BRICK, n('~salt_brick'), n('~salt_brick_mossy')])
+    names = [BRICK, n('~salt_brick'), n('~cobbles'), n('~plaster_teal'), n('~plaster_teal_peeled'), n('~hull_trim'), n('~plaster_ivory'), n('~plaster_ivory_peeled'), n('~timber_planks'), n('~salt_brick_mossy')]
+
+    def skin(feet):
+        """Plinth, sea-green dado up to the hand rail, ivory above, a rib of salt stone every 6 blocks; it climbs with the way."""
+        def pick(x, y, z):
+            x, y, z = np.broadcast_arrays(*(np.asarray(q, float) for q in (x, y, z)))
+            h, v = y - np.floor(feet(x, z) + .01), noise.fbm(x, y, z, 4, 2, 5)
+            i = np.where(h < 1, 2, np.where(h < 3, np.where(v > .62, 4, 3), np.where(h < 4, 5, np.where(h >= 6, 8, np.where(v > .72, 0, np.where(v > .58, 7, 6))))))
+            along = np.where((z > -17) & (z < 23), x, z)
+            return np.where(along % 6 == 0, np.where((h < 2) & (v > .5), 9, 1), i).astype(int)
+        return By(pick, names)
+    north, south = lambda x, z: np.clip(76 - 11 * (z + 36) / 21.5, 64, 76), lambda x, z: np.clip(58 + 5.5 * (31 - z) / 11, 58, 64)
     a, b = PASSAGE_N
     c = (a + b + 1) / 2
-    w.fill(a - 1, Y, -36, b + 1, 83, -17, skin, where=INNER), w.fill(-99, Y, -17, -85, 72, -11, skin, where=INNER)
-    w.fill(a - 1, KANAL, 17, b + 1, 72, 30, skin, where=INNER), w.fill(-99, Y, 17, -85, 72, 23, skin, where=INNER)
+    w.fill(a - 1, Y, -36, b + 1, 83, -17, skin(north), where=INNER), w.fill(-99, Y, -17, -85, 72, -11, skin(north), where=INNER)
+    w.fill(a - 1, KANAL, 17, b + 1, 72, 30, skin(south), where=INNER), w.fill(-99, Y, 17, -85, 72, 23, skin(south), where=INNER)
     w.tunnel(a, -36, b, -36, FALO, 5, 'z', 'round', 2, band=n('~bronze_plate'), where='solid')
     w.ramp([(c, -36, FALO), (c, -14.5, 65), (-91, -13.5, 64.5), (-84, -13.5, 64)], 5, floor, base=Y - 1, clear=6)
     w.clear(a, FALO, -36, b, FALO + 5, -36)
@@ -456,10 +468,21 @@ def passages(w):
     a, b = PASSAGE_S
     w.ramp([(c, 31, KANAL), (c, 20, 63.5), (-91, 20.5, 64), (-84, 20.5, 64)], 5, floor, base=KANAL - 1, clear=6)
     w.tunnel(MASS_X1, 18, MASS_X1, 22, Y, 5, 'x', 'round', 2, band=n('~bronze_plate'), where='solid')
+    luck = (('candle_cluster', 'saint_fish', 'candle_cluster'), ('bottle_ship', 'clock_no_hands', 'message_bottles'), ('coral_antler', 'crate_bells', 'candle_cluster'),
+            ('sea_urchins', 'votive_ship', 'candle_cluster'), ('pot_plant', 'merchant_scales', 'bottle_ship'))
+    lost = (('umbrella', 'suitcases', 'message_bottles'), ('candle_cluster', 'gramophone', 'crate_cat'))
+    for k, (x, z, feet, goods, way) in enumerate(((a - 1, -33, north, luck[0], 'east'), (b + 1, -33, north, luck[1], 'west'), (a - 1, -27, north, luck[2], 'east'), (b + 1, -27, north, luck[3], 'west'),
+                                                  (a - 1, -21, north, luck[4], 'east'), (a - 1, 27, south, lost[0], 'east'), (b + 1, 27, south, lost[1], 'west'))):
+        lo = int(math.floor(max(feet(x, z - 1), feet(x, z + 1), feet(x, z)) + .01)) + 2
+        back = x + (-1 if way == 'east' else 1)
+        w.fill(x, lo - 1, z - 2, x, lo + 3, z + 2, n('~salt_brick')), w.fill(back, lo, z - 1, back, lo + 2, z + 1, n(('~plaster_rose', '~verdigris_tiles', '~roof_plum')[k % 3]))
+        w.fill(x, lo, z - 1, x, lo + 2, z + 1, 'air'), w.set(back, lo + 2, z, LAMP)
+        for i, g in enumerate(goods):
+            w.prop(x, lo, z - 1 + i, n('~' + g), facing=way)
+        for dz, f in ((-1, 'north'), (1, 'south')):              # round shoulders
+            w.set(x, lo + 2, z + dz, n(f'~salt_brick_stairs[facing={f},half=top]'))
     for lx, ly, lz in ((-94, 78, -28), (-94, 72, -18), (-89, 69, 20), (-89, 69, -14)):
         w.prop(lx, ly, lz, 'lantern', hanging='true')
-    for lx, ly, lz in ((-97, 74, -30), (-91, 70, -23), (-97, 68, -17), (-91, 64, 27), (-97, 67, 21)):
-        w.fill(lx, ly, lz, lx, ly, lz, LAMP, where='solid')
 
 
 def mussel_farm(w, F):
@@ -515,7 +538,7 @@ def clock_house(w):
     S, N, W, E = f['south'], f['north'], f['west'], f['east']
     # floors: tall shop windows, a workshop, the attic
     S.display(1, 2, 65, ('~clock_no_hands', '~merchant_scales')), S.display(10, 11, 65, ('~gramophone', '~clock_no_hands'))
-    S.awn(0, 2, 69, 'waxed_cut_copper'), S.awn(10, 12, 69, 'waxed_cut_copper')
+    S.awn(0, 2, 69, 'niskowoda:brick_cloth'), S.awn(10, 12, 69, 'niskowoda:brick_cloth')
     S.window(1, 70, 2, 3, lit=True, thin=True), S.window(10, 70, 2, 3, thin=True)
     N.window(2, 76, 2, 3, lit=True, shut='dark_oak_trapdoor'), N.window(9, 76, 2, 3, shut='dark_oak_trapdoor')
     N.window(2, 70, 2, 3, thin=True), N.window(9, 70, 2, 3, thin=True)
@@ -561,7 +584,7 @@ def bakery(w):
         q.quoins(Y + 1, 74)
     ring(w, box, 69, cap=False, skip=('east',))
     N.display(1, 2, 65, ('~market_stall', '~crate')), N.display(10, 11, 65, ('~crate', '~market_stall'))
-    N.awn(0, 2, 68, 'cherry', 3), N.awn(10, 12, 68, 'cherry', 3)
+    N.awn(0, 2, 68, 'niskowoda:rose_cloth', 3), N.awn(10, 12, 68, 'niskowoda:rose_cloth', 3)
     N.window(1, 71, 2, 3, lit=True, thin=True), N.window(10, 71, 2, 3, thin=True)
     W.window(6, 70, 3, 3, thin=True), S.window(2, 71, 2, 3, thin=True, lit=True), S.window(8, 71, 2, 3, thin=True)
     # 80 years of rising: the dough fills the upper floor, leans out over the walls and carries the roof
@@ -781,7 +804,7 @@ def umbrella_rack(w):
     f['west'].niche(1, 65, '~mannequin'), f['west'].niche(4, 65, '~mannequin')
     f['east'].niche(2, 65, '~sewing_machine', 1), f['east'].niche(3, 65, '~mannequin')
     for q in (f['west'], f['east']):
-        for u, c in zip(range(1, 5), ('crimson_planks', 'light_gray_wool', 'cyan_wool', 'cherry_planks')):
+        for u, c in zip(range(1, 5), ('niskowoda:brick_cloth', 'niskowoda:rose_cloth', 'niskowoda:teal_cloth', 'niskowoda:rose_cloth')):
             q.fill(u, 68, u, 68, c)
         q.fill(1, 67, 4, 67, LAMP)
         q.fill(0, 69, 5, 69, '~timber_beam[axis=z]')
@@ -942,11 +965,9 @@ def counter(w, x0, z0, x1, z1, base, goods, facing):
             k += 1
 
 
-FISH = ('#....##...', '##.######.', '.######=e#', '.oooooo=oo', '##.oooooo.', '#....oo...')
-LOAF = ('...##o##...', '.#o##o##o#.', '##o##o##o##', '###########', '.=========.')
 
 
-def stall(w, box, front, cloth_, goods, sign, key):
+def stall(w, box, front, cloth_, goods, sign):
     """Market stall with a tent roof, a lit back wall and its trade as a big sculpture on top."""
     F = faces(w, box)[front]
     W = F.W
@@ -970,18 +991,44 @@ def stall(w, box, front, cloth_, goods, sign, key):
     for u in range(-1, W + 1):                                  # beam that carries the cloth
         F.set(u, 69, '~timber_beam[axis=@ax]', -1)
     F.fill(1, 70, 1, 72, '~timber_beam', 0, 0) if W < 4 else None
-    off = (W - len(sign[0])) // 2
-    for d in (0, -1):
-        F.picture(off, 72, sign, key, d)
+    sign(F, W / 2, F.fill)
     B = faces(w, box)[OPP[front]]
     B.prop(0, 65, '~hymn_board', 1), B.prop(W - 1, 66, '~life_ring', 1)
 
 
+def big_herring(F, mid, put):
+    """The catch of the day, eleven blocks long: scales on the back, a pale belly, a bronze gill, an eye that glows."""
+    for u in range(-7, 10):
+        for y in range(72, 80):
+            for d in range(-3, 3):
+                a, b, c = u + .5 - mid, y + .5 - 75.4, d + .5
+                k = 1 - max(0, -a) * .055                                # thinner towards the tail
+                body = (a / 5.2) ** 2 + (b / (2.35 * k)) ** 2 + (c / (1.75 * k)) ** 2 <= 1
+                tail = -7.2 < a < -4 and abs(b) < (-a - 3.4) * .95 and abs(b) > (-a - 5.6) * .9 and abs(c) < 1
+                fin = -1.6 < a < 2 and 1.6 < b < 3.4 - .5 * abs(a - .8) and abs(c) < 1
+                if not (body or tail or fin):
+                    continue
+                m = '~verdigris_plate' if fin or tail else '~bronze_trim' if 2.2 < a < 3.1 else '~roof_teal' if b > -.1 else '~plaster_ivory'
+                if 3.1 < a < 4.1 and 0 < b < 1.1 and abs(c) > 1:
+                    m = LAMP
+                put(u, y, u, y, m, d)
+
+
+def big_loaf(F, mid, put):
+    """Bread as it should be: round, brown on top, floury below, cut four times."""
+    for u in range(-7, 10):
+        for y in range(72, 79):
+            for d in range(-3, 3):
+                a, b, c = u + .5 - mid, y + .5 - 73.6, d + .5
+                if b < -1.4 or (abs(a) / 5.4) ** 2.4 + (abs(b) / 2.9) ** 2 + (abs(c) / 2.6) ** 2.2 > 1:
+                    continue
+                cut = (a * 1.1 + c * .8 + .4) % 3.2 < 1.05 and b > .5
+                put(u, y, u, y, '~plaster_ivory' if cut else CRUST if b < -.4 else 'stripped_jungle_wood', d)
+
+
 def stalls(w):
-    fish = {'#': n('~roof_teal'), 'o': n('~plaster_ivory'), '=': n('~bronze_trim'), 'e': LAMP}
-    loaf = {'#': 'stripped_jungle_wood', 'o': n('~plaster_ivory'), '=': CRUST}
-    stall(w, (-61, -60, -22, -20), 'east', 'cyan_wool', ('crate_fish', 'lobster_pot', 'crate_fish'), FISH, fish)
-    stall(w, (-60, -58, 18, 19), 'north', 'cherry', ('crate_oranges', 'market_stall', 'crate_bells'), LOAF, loaf)
+    stall(w, (-61, -60, -22, -20), 'east', 'niskowoda:teal_cloth', ('crate_fish', 'lobster_pot', 'crate_fish'), big_herring)
+    stall(w, (-60, -58, 18, 19), 'north', 'niskowoda:rose_cloth', ('crate_oranges', 'market_stall', 'crate_bells'), big_loaf)
 
 
 def covers(w):
@@ -1154,10 +1201,10 @@ def streets(w):
     for u in (11, 24, 36, 46, 54):
         F.lamp(u, 69 if u == 11 else 70, 1 if u == 11 else 0)
     # Parasolnicza: umbrellas drying between the works and the wall
-    for x, z, y, c, c2 in ((-82, -33, 73, 'crimson', 'pale_oak'), (-81, -29, 72, 'cyan_wool', 'white_wool'), (-69, -30, 73, 'waxed_cut_copper', 'smooth_sandstone'), (-65, -31, 74, 'cherry', 'pale_oak')):
+    for x, z, y, c, c2 in ((-82, -33, 73, 'niskowoda:brick_cloth', 'niskowoda:sailcloth'), (-81, -29, 72, 'niskowoda:teal_cloth', 'niskowoda:sailcloth'), (-69, -30, 73, 'niskowoda:brick_cloth', 'niskowoda:sailcloth'), (-65, -31, 74, 'niskowoda:rose_cloth', 'niskowoda:sailcloth')):
         garland(w, (x, y + 2, -36), (x, y + 2, -27), 0)
         umbrella(w, x, y, z, c, c2)
-    for x, z, c, c2 in ((-78, -24, 'cherry', 'pale_oak'), (-74, -21, 'waxed_cut_copper', 'smooth_sandstone'), (-70, -24, 'cyan_wool', 'white_wool'), (-78, -19, 'light_gray_wool', 'white_wool'), (-70, -19, 'crimson', 'pale_oak')):      # in the works
+    for x, z, c, c2 in ((-78, -24, 'niskowoda:rose_cloth', 'niskowoda:sailcloth'), (-74, -21, 'niskowoda:brick_cloth', 'niskowoda:sailcloth'), (-70, -24, 'niskowoda:teal_cloth', 'niskowoda:sailcloth'), (-78, -19, 'niskowoda:rose_cloth', 'niskowoda:sailcloth'), (-70, -19, 'niskowoda:brick_cloth', 'niskowoda:sailcloth')):      # in the works
         umbrella(w, x, 71, z, c, c2, 2 if x == -74 else 1, 1)
     for x, z in ((-74, -24), (-79, -21), (-69, -21), (-74, -18)):
         w.fill(x, 71, z, x, 72, z, 'iron_chain', where='air'), w.fill(x, 70, z, x, 70, z, 'lantern[hanging=true]', where='air')
@@ -1185,7 +1232,7 @@ def wall_things(w):
     u = lambda z: 30 - z
     for z in (-32, -20, -8, 1, 8, 14, 26):
         C.lamp(u(z), 70 if z not in (1, 8) else 68)
-    C.awn(u(29), u(27), 68, 'waxed_cut_copper')
+    C.awn(u(29), u(27), 68, 'niskowoda:brick_cloth')
     for z, y, p in ((-25, 66, 'hymn_board'), (-21, 67, 'life_ring'), (10, 66, 'porthole'), (13, 66, 'porthole'), (2, 67, 'starfish_wall'), (4, 66, 'starfish_wall'), (-34, 69, 'deck_barometer')):
         C.prop(u(z), y, '~' + p)
     K = faces(w, (-43, -31, -27, -16))
@@ -1198,9 +1245,9 @@ def wall_things(w):
         for q in us:
             B[k].lamp(q, 67)
     U, D = faces(w, (-81, -67, -26, -17)), faces(w, (-81, -67, 6, 15))
-    U['south'].awn(1, 3, 67, 'crimson'), U['south'].awn(11, 13, 67, 'crimson'), U['north'].awn(1, 3, 67, 'crimson'), U['north'].awn(11, 13, 67, 'crimson')
+    U['south'].awn(1, 3, 67, 'niskowoda:brick_cloth'), U['south'].awn(11, 13, 67, 'niskowoda:brick_cloth'), U['north'].awn(1, 3, 67, 'niskowoda:brick_cloth'), U['north'].awn(11, 13, 67, 'niskowoda:brick_cloth')
     D['east'].window(4, 75, 2, 2, lit=True, sill=None), D['east'].fill(2, 71, 7, 71, '~hull_trim'), D['east'].fill(2, 72, 7, 72, '~plaster_ivory')
-    D['south'].awn(1, 3, 67, 'cyan_wool'), D['south'].awn(11, 13, 67, 'cyan_wool'), D['north'].awn(11, 13, 67, 'cyan_wool')
+    D['south'].awn(1, 3, 67, 'niskowoda:teal_cloth'), D['south'].awn(11, 13, 67, 'niskowoda:teal_cloth'), D['north'].awn(11, 13, 67, 'niskowoda:teal_cloth')
     for q, us in ((U['east'], (1, 8)), (D['east'], (1, 8)), (D['north'], (4,)), (D['south'], (4, 10)), (U['north'], (4, 10)), (U['south'], (4, 10))):
         for a in us:
             q.lamp(a, 69)
@@ -1279,7 +1326,7 @@ def build(w, rng):
 # == what differs between the two halves ===============================================================================
 def recoat(w):
     """The east half painted its houses in other colours, after a quarrel in the town council."""
-    P, R, C = 'niskowoda:plaster_', 'niskowoda:roof_', {'crimson': 'warped', 'cherry': 'waxed_cut_copper', 'pale_oak_s': 'smooth_sandstone_s', 'waxed_cut_copper': 'cherry', 'smooth_sandstone_s': 'pale_oak_s'}
+    P, R, C = 'niskowoda:plaster_', 'niskowoda:roof_', {n('~teal_cloth'): n('~rose_cloth'), n('~brick_cloth'): n('~teal_cloth'), n('~rose_cloth'): n('~brick_cloth')}
     for box, tab in (((-43, -27, -31, -16), {P + 'teal': P + 'rose', R + 'plum': R + 'teal'}), ((-46, 3, -28, 19), {P + 'rose': P + 'teal', R + 'teal': R + 'plum'}),
                      ((-81, -27, -66, -16), {R + 'plum': R + 'teal'}), ((-82, 5, -66, 16), {R + 'teal': R + 'plum'}),
                      ((-99, -36, -85, -20), {P + 'ivory': P + 'teal', P + 'rose': P + 'ivory', R + 'plum': R + 'teal', R + 'teal': R + 'plum'}),

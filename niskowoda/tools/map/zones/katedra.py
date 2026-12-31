@@ -211,8 +211,7 @@ def build(w, rng):
 
 
 def floors(w):
-    """The rose lay on this floor as light for four hundred years. When the window broke, the light forgot to leave: flat pastel
-    fields, whole where the tower protected them, washed thin around it. No strong contrast anywhere, fighters stay readable."""
+    """The rose lay on this floor as light for four hundred years. When the window broke, the light forgot to leave: stained slabs, whole where the tower protected them, washed thin around it. No strong contrast anywhere, fighters stay readable."""
     y = RYNEK - 1
     w.fill(-24, y, -25, -1, y, 18, Mix({N + 'paving_large': 5, N + 'paving': 2.2}, 9, 411))
 
@@ -230,8 +229,9 @@ def floors(w):
     r = lambda X, Z: np.hypot(X + .5, Z)
     w.put(box, lambda X, Y, Z: r(X, Z) < 11.6, N + 'paving_large')
     w.put(box, lambda X, Y, Z: np.abs(r(X, Z) - 11.1) < .52, N + 'cobbles')
-    w.put(box, lambda X, Y, Z: np.isin(lay(X, Z), (1, 2, 3)), N + 'plaster_rose')
-    w.put(box, lambda X, Y, Z: np.isin(lay(X, Z), (4, 5)), N + 'plaster_teal')
+    w.put(box, lambda X, Y, Z: np.isin(lay(X, Z), (2, 3)), N + 'paving_rose')
+    w.put(box, lambda X, Y, Z: np.isin(lay(X, Z), (1, 5)), N + 'paving_gold')
+    w.put(box, lambda X, Y, Z: lay(X, Z) == 4, N + 'paving_teal')
     # prints of the four corner piers of the tower
     for zz in (-9, 7):
         w.fill(-9, y, zz, -8, y, zz + 1, N + 'cathedral_stone')
@@ -713,8 +713,8 @@ def organ(w):
             w.set(x, 92, 13, N + 'hull_trim'), w.set(x, 92, 14, N + 'hull_trim'), w.set(x, 93, 14, N + 'timber_slab'), w.set(x, 93, 13, N + 'timber_slab')
         h = {-16: 81, -14: 82, -12: 83, -10: 90, -9: 89}[x]
         w.set(x, 75, z, N + 'bronze_trim')
-        w.fill(x, 76, z, x, h, z, 'bone_block')
-        w.set(x, 78, z, N + 'bronze_plate')
+        w.fill(x, 76, z, x, h, z, N + 'organ_pipe')
+        w.set(x, 77, z, N + 'organ_pipe_mouth')
         w.set(x, h + 1, z, N + 'bronze_slab')
     w.prop(-10, 94, 14, N + 'gull_nest', facing='north')
     for x in (-15, -10):                                   # light in the underside of the loft

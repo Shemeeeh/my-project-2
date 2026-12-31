@@ -410,5 +410,97 @@
  "block.niskowoda.lamp_medusa": {
   "pl": "Lampa z meduzą",
   "en": "Jellyfish Lamp"
+ },
+ "block.niskowoda.damp_sand": {
+  "pl": "Wilgotny piasek",
+  "en": "Damp Sand"
+ },
+ "block.niskowoda.sailcloth": {
+  "pl": "Płótno żaglowe",
+  "en": "Sailcloth"
+ },
+ "block.niskowoda.sailcloth_stairs": {
+  "pl": "Schody z płótna żaglowego",
+  "en": "Sailcloth Stairs"
+ },
+ "block.niskowoda.sailcloth_slab": {
+  "pl": "Płyta z płótna żaglowego",
+  "en": "Sailcloth Slab"
+ },
+ "block.niskowoda.teal_cloth": {
+  "pl": "Morskie płótno",
+  "en": "Teal Cloth"
+ },
+ "block.niskowoda.teal_cloth_stairs": {
+  "pl": "Schody z morskiego płótna",
+  "en": "Teal Cloth Stairs"
+ },
+ "block.niskowoda.teal_cloth_slab": {
+  "pl": "Płyta z morskiego płótna",
+  "en": "Teal Cloth Slab"
+ },
+ "block.niskowoda.brick_cloth": {
+  "pl": "Ceglaste płótno",
+  "en": "Brick Cloth"
+ },
+ "block.niskowoda.brick_cloth_stairs": {
+  "pl": "Schody z ceglastego płótna",
+  "en": "Brick Cloth Stairs"
+ },
+ "block.niskowoda.brick_cloth_slab": {
+  "pl": "Płyta z ceglastego płótna",
+  "en": "Brick Cloth Slab"
+ },
+ "block.niskowoda.rose_cloth": {
+  "pl": "Różowe płótno",
+  "en": "Rose Cloth"
+ },
+ "block.niskowoda.rose_cloth_stairs": {
+  "pl": "Schody z różowego płótna",
+  "en": "Rose Cloth Stairs"
+ },
+ "block.niskowoda.rose_cloth_slab": {
+  "pl": "Płyta z różowego płótna",
+  "en": "Rose Cloth Slab"
+ },
+ "block.niskowoda.organ_pipe": {
+  "pl": "Piszczałki organów",
+  "en": "Organ Pipes"
+ },
+ "block.niskowoda.organ_pipe_mouth": {
+  "pl": "Piszczałki organów z wargą",
+  "en": "Organ Pipes with Mouths"
+ },
+ "block.niskowoda.drowned_books": {
+  "pl": "Utopione książki",
+  "en": "Drowned Books"
+ },
+ "block.niskowoda.crypt_stars": {
+  "pl": "Kamień krypty z gwiazdami",
+  "en": "Starlit Crypt Stone"
+ },
+ "block.niskowoda.paving_rose": {
+  "pl": "Płyty z różowym światłem",
+  "en": "Rose-Lit Slabs"
+ },
+ "block.niskowoda.paving_teal": {
+  "pl": "Płyty z morskim światłem",
+  "en": "Sea-Lit Slabs"
+ },
+ "block.niskowoda.paving_gold": {
+  "pl": "Płyty ze złotym światłem",
+  "en": "Gold-Lit Slabs"
+ },
+ "block.niskowoda.boards_cream": {
+  "pl": "Kremowe deski kabiny",
+  "en": "Cream Cabin Boards"
+ },
+ "block.niskowoda.boards_teal": {
+  "pl": "Morskie deski kabiny",
+  "en": "Teal Cabin Boards"
+ },
+ "block.niskowoda.boards_rose": {
+  "pl": "Różowe deski kabiny",
+  "en": "Rose Cabin Boards"
  }
 }

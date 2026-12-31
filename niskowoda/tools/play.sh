@@ -26,7 +26,7 @@ rm -f "$OUT/game.log"; START=$(date +%s)
 timeout ${NK_TIMEOUT:-240} /usr/bin/xvfb-run -a -s "-screen 0 ${W}x${H}x24" "$JH/bin/java" -Xmx${NK_MEM:-2200M} -XX:+UseSerialGC -XX:TieredStopAtLevel=${NK_TIER:-4} \
   --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow \
   -Dfabric.development=true -Dfabric.defaultModDistributionNamespace=official -Dfabric.gameJarPath="$COMMON" -Dfabric.gameJarPath.client="$CLIENT" \
-  -Dfabric.classPathGroups="$G" -Dmixin.debug.export=false -Dniskowoda.script="$SCRIPT" -Dniskowoda.shots="$SHOTS" $NK_JVM \
+  -Dfabric.classPathGroups="$G" -Dmixin.debug.export=false -Dniskowoda.script="$SCRIPT" -Dniskowoda.shots="$SHOTS" -Dniskowoda.tools="$ROOT/tools" $NK_JVM \
   -cp "$G:$(cat $OUT/cp.txt)${NK_EXTRA_CP:+:$NK_EXTRA_CP}" net.fabricmc.loader.impl.launch.knot.KnotClient \
   --assetIndex $(ls ~/.gradle/caches/fabric-loom/assets/indexes | grep 26.4.1 | head -1 | sed 's/.json//') --assetsDir ~/.gradle/caches/fabric-loom/assets \
   --gameDir "$OUT/run" --width $W --height $H --username ${NK_NAME:-Tester} --version 26.4.1 --accessToken 0 > "$OUT/game.log" 2>&1 9>&- # a display left behind must not keep the slot

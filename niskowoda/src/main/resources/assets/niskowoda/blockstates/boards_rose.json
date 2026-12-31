@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/boards_rose"
+   },
+   {
+    "model": "niskowoda:block/boards_rose_1"
+   },
+   {
+    "model": "niskowoda:block/boards_rose_2"
+   }
+  ]
+ }
+}

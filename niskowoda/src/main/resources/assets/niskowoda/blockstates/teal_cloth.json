@@ -1,0 +1,17 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/teal_cloth",
+    "weight": 4
+   },
+   {
+    "model": "niskowoda:block/teal_cloth_1",
+    "weight": 4
+   },
+   {
+    "model": "niskowoda:block/teal_cloth_2"
+   }
+  ]
+ }
+}

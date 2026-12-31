@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_column",
+ "textures": {
+  "side": "niskowoda:block/drowned_books_2",
+  "end": "niskowoda:block/timber_planks"
+ }
+}

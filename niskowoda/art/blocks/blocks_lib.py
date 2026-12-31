@@ -68,6 +68,15 @@ RAMPS = {
     'glassmoss': '35514d 4a6b60 638672 7ea088 9cb8a0 bcd0ba dae5d3',
     'lead':     '1e1f28 2b2d37 3b3d47 4e5059 666870 85878a a7a8a6',
     'shell':    '8d7683 ab929a c7afae dcc7bf e9d9cd f3e8dc fbf6ec',
+    'damp':     '69606a 7f7472 938680 a5978c b4a698 c3b6a5 d6cab9',   # sand between the wet and the dry
+    'sail':     '8a8089 a89d9a c3b7ab d6cbbb e2d8c8 ece4d5 f7f2e6',
+    'tealcloth': '2b4b57 38626a 4a7a7e 619391 7aaaa3 98c0b5 bcd6ca',
+    'brickcloth': '4c3038 653e42 814e4b 9b6357 b07b69 c49882 dabba3',
+    'rosecloth': '5d4555 7d5f6c 99767c b4908f cbaaa4 dcc2b9 ecdcd0',
+    'stainrose': '54445a 6f5a6a 896f79 9f838a b2989a c5adaa d8c8c1',   # paving that kept the light of the rose window; as light as 'pave'
+    'stainteal': '435360 566c78 6a8484 7f9994 94aca5 abc1b7 c6d7cb',
+    'staingold': '5f4e52 7b685f 947f6b a99579 bda98c d0c0a4 e4d9c2',
+    'tin':      '4b4c5c 676977 868790 a5a4a5 c0bcb6 d8d3c8 efebdf',
 }
 def _hex(s):
     s = s.replace(' ', '')

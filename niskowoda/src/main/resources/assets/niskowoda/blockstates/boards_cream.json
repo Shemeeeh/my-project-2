@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/boards_cream"
+   },
+   {
+    "model": "niskowoda:block/boards_cream_1"
+   },
+   {
+    "model": "niskowoda:block/boards_cream_2"
+   }
+  ]
+ }
+}

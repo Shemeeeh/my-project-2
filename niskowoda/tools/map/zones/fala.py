@@ -455,8 +455,8 @@ def bed(X, Z):
 
 def seabed(w, wave):
     d, q = wave.d, wave.q
-    wet = lambda X, Y, Z: (3.2 * noise.fbm(X, 0, Z, 13, 2, 61) + np.clip((ring(X, Z) - along(BACK, shore(X, Z)) + 9) / 5.0, 0, 2) - .9).clip(0, 3.9)
-    w.terrain(-168, -120, -1, 119, bed, [(2, By(wet, [N + 'ribbed_sand', N + 'sea_sand', N + 'shell_sand', N + 'wet_sand'])), (None, 'stone')])
+    wet = lambda X, Y, Z: (3.2 * noise.fbm(X, 0, Z, 13, 2, 61) + np.clip((ring(X, Z) - along(BACK, shore(X, Z)) + 9) / 5.0, 0, 2) * 1.4 - .9).clip(0, 4.9)
+    w.terrain(-168, -120, -1, 119, bed, [(2, By(wet, [N + 'ribbed_sand', N + 'sea_sand', N + 'shell_sand', N + 'damp_sand', N + 'wet_sand'])), (None, 'stone')])
     # reefs left behind by the water, thicker where nobody walks
     r = lambda X, Y, Z: (noise.fbm(X, Y * 1.4, Z, 9, 2, 63) > .66 - .10 * (Y < 41)) & (Y < 40 + 7 * noise.fbm(X, 0, Z, 12, 2, 64)) & (ring(X, Z) > 2.5) & ((ring(X, Z) < 6) | (ring(X, Z) - along(BACK, shore(X, Z)) > -5))
     w.put((-168, 37, -118, -1, 47, -79), r, Mix({N + 'dead_coral_mauve': 3, N + 'dead_coral_bone': 3, N + 'mussel_bed': 2, N + 'sea_moss': 2, N + 'kelp_turf': 2}, 4, 65), where='air')

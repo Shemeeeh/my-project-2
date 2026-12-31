@@ -1,0 +1,44 @@
+# the whole way into a match with a real mouse and keyboard, no script shortcuts
+lobby
+wait 60
+units hero
+real click 0.304 0.81
+wait 30
+shot m1_picked_krynia
+real click 0.344 0.953
+wait 20
+real click 0.069 0.953
+wait 30
+shot m2_help
+real key Escape
+wait 30
+shot m3_back
+real click 0.5 0.953
+wait 30
+shot m4_ready
+joined
+wait 40
+self
+shot m5_match
+real key b
+wait 30
+shot m6_shop
+real click 0.35 0.45
+wait 30
+shot m7_shop_click
+real key b
+wait 20
+real turn 300 0
+wait 20
+shot m8_turned
+real hold 1 1.5
+wait 30
+self
+shot m9_shot
+real key e
+wait 30
+self
+shot m10_ability
+real key w 2
+wait 30
+self

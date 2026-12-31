@@ -37,7 +37,7 @@ def _wall(x, y, z):
 WALLS = [N + 'cathedral_bricks', N + 'crypt_stone', N + 'mussel_bed', N + 'crypt_plankton', N + 'plaster_teal_foot', N + 'plaster_teal_peeled', N + 'plaster_teal']
 WALL = By(_wall, WALLS)
 PLAIN = Mix({N + 'crypt_stone': 5, N + 'cathedral_bricks': 1.2}, 6, 414)
-STAR = N + 'crypt_plankton'
+STAR, STARS = N + 'crypt_plankton', N + 'crypt_stars'
 BONE, TRIM, STONE, BRICK = N + 'dead_coral_bone', N + 'verdigris_trim', N + 'cathedral_stone', N + 'cathedral_bricks'
 CARVED, ROSE, PILLAR = N + 'cathedral_carved', N + 'cathedral_rosette', N + 'cathedral_pillar'
 LAMP, MEDUSA, LENS = N + 'lamp_seafoam', N + 'lamp_medusa', N + 'lamp_lens'
@@ -50,10 +50,11 @@ def _sky(x, y, z):
     x, y, z = (np.asarray(q, float) for q in (x, y, z))
     s = z + .55 * (np.abs(x + .5) - 11) + 6 * (noise.fbm(x, 0, z, 13, 2, 420) - .5)
     band = np.exp(-(s / 4.2) ** 2)
-    return np.where(noise.white(x, y, z, 422) < .06 + .55 * band * (noise.fbm(x, 0, z, 4, 2, 421) > .40), 1, 0)
+    r, thick = noise.white(x, y, z, 422), band * (.55 + .9 * noise.fbm(x, 0, z, 4, 2, 421)) > .52
+    return np.where(thick, np.where(r < .22, 1, 2), np.where(r < .03, 1, np.where(r < .16, 2, 0)))
 
 
-SKY = By(_sky, [N + 'roof_teal', STAR])
+SKY = By(_sky, [N + 'roof_teal', STAR, STARS])
 RIB, RIBS, RIBT = STONE, N + 'cathedral_slab[type=top]', N + 'cathedral_stairs'
 FIELD = Mix({STONE: 4, BRICK: 1.1, N + 'crypt_tiles': 1}, 8, 415)
 FLOOR = Fam(N + 'crypt_tiles', N + 'crypt_slab', N + 'crypt_stairs', N + 'cathedral_wall', sub=N + 'crypt_stone')
@@ -484,10 +485,11 @@ def _way(x, y, z):
     """Vault of the passages: scales, and one river of plankton along the crown that shows the way to the pond."""
     x, y, z = np.broadcast_arrays(*(np.asarray(q, float) for q in (x, y, z)))
     d = np.abs(z + .5 - 2 - 1.6 * (noise.fbm(x, 0, 0, 9, 2, 425) - .5))
-    return np.where(noise.white(x, y, z, 426) < .9 * np.exp(-(d / .9) ** 2) + .02, 1, 0)
+    r = noise.white(x, y, z, 426)
+    return np.where(r < .8 * np.exp(-(d / .9) ** 2) + .01, 1, np.where(r > .72, 2, 0))
 
 
-WAY = By(_way, [N + 'roof_teal', STAR])
+WAY = By(_way, [N + 'roof_teal', STAR, STARS])
 TEALS = N + 'roof_teal_slab[type=top]'
 
 
@@ -566,8 +568,7 @@ def moray(w, A):
 
 # == the library of drowned books ====================================================================================
 LIB = (-77, -7, -63, 10)
-BOOKS = {'bookshelf': 4, 'chiseled_bookshelf[facing={out},slot_0_occupied=true,slot_1_occupied=true,slot_3_occupied=true,slot_4_occupied=true]': 2,
-         'chiseled_bookshelf[facing={out},slot_2_occupied=true,slot_5_occupied=true,slot_3_occupied=true]': 1, N + 'mussel_bed': .3, N + 'sea_moss': .3}
+BOOKS = {N + 'drowned_books': 9, N + 'mussel_bed': .3, N + 'sea_moss': .3}
 SMALL = ['bottle_ship', 'message_bottles', 'c3', 'sea_urchins', 'merchant_scales', 'c4', 'shells_scatter', 'candle_cluster', 'c2', 'anemone', 'crate_bells', 'gull_nest', 'coral_antler']
 
 
@@ -658,10 +659,11 @@ def library(w, rng):
 # == the two stairs ==================================================================================================
 def _well(x, y, z):
     x, y, z = np.broadcast_arrays(x, y, z)
-    return np.where(noise.white(x, y, z, 427) < .10, 1, 0)
+    r = noise.white(x, y, z, 427)
+    return np.where(r < .05, 1, np.where(r < .24, 2, 0))
 
 
-WELL = By(_well, [N + 'roof_teal', STAR])
+WELL = By(_well, [N + 'roof_teal', STAR, STARS])
 
 
 def stairway(w, box, path, width, spring, rise, cap, every=5, mask=None):

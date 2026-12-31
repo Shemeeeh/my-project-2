@@ -8,69 +8,96 @@ cmd tp 0 64 14
 look 180 0
 wait 10
 cmd spawn pustelnik 13
-cmd slow 3
 cam -9 68 9 -140 8
-wait 6
-shot b00_spawn
-wait 14
-shot b01_spawn
-wait 24
-shot b02_up
-cam around pustelnik 13 2 25
-wait 12
+wait 50
+cam off
+# it leaves people alone until it is hit
+face pustelnik
+hold p 30
+wait 30
+hud off
+cmd slow 3
+cam around pustelnik 14 3 40
+wait 5
 shot b03_roar
 wait 6
 shot b04_roar
+wait 8
+shot b05_roar
 units neutral
-wait 40
-cam around pustelnik 14 3 60
+wait 34
+cam around pustelnik 14 4 65
+wait 5
+shot b06_fight
+wait 5
+shot b07_fight
+wait 5
+shot b08_fight
+wait 5
+shot b09_fight
+wait 5
+shot b10_fight
+wait 5
+shot b11_fight
+wait 5
+shot b12_fight
+wait 5
+shot b13_fight
+wait 5
+shot b14_fight
+wait 5
+shot b15_fight
+wait 5
+shot b16_fight
+wait 5
+shot b17_fight
+wait 5
+shot b18_fight
+wait 5
+shot b19_fight
+wait 5
+shot b20_fight
+wait 5
+shot b21_fight
+wait 5
+shot b22_fight
+wait 5
+shot b23_fight
+cmd tp 0 64 15
+cam around pustelnik 17 4 70
 wait 6
-shot b05_attack
+shot b24_far
 wait 6
-shot b06_attack
-wait 8
-shot b07_attack
-wait 20
-shot b08_attack
-wait 12
-shot b09_attack
-wait 12
-shot b10_attack
-cmd tp 0 64 18
-cam around pustelnik 16 4 70
-wait 20
-shot b11_far
-wait 8
-shot b12_far
-wait 8
-shot b13_far
-wait 8
-shot b14_far
-wait 8
-shot b15_far
+shot b25_far
+wait 6
+shot b26_far
+wait 6
+shot b27_far
+wait 6
+shot b28_far
+wait 6
+shot b29_far
+wait 6
+shot b30_far
+wait 6
+shot b31_far
+wait 6
+shot b32_far
+wait 6
+shot b33_far
+wait 6
+shot b34_far
+wait 6
+shot b35_far
 units neutral
+self
 cmd slow 20
 cam off
 hud on
-cmd tp 0 64 14
-wait 20
 face pustelnik
 wait 6
-shot b16_player
-hud off
+shot b40_player
 cmd killboss
-cam around pustelnik 13 3 30
-cmd slow 5
-wait 24
-shot b17_death
-wait 24
-shot b18_death
-wait 28
-shot b19_death
-cmd slow 20
-wait 40
+wait 110
 units neutral
-cam off
-hud on
-wait 20
-shot b20_after
+shot b41_after

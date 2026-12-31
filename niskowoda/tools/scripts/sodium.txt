@@ -1,0 +1,21 @@
+# is all terrain there with Sodium? two spots, photographed soon and after a long wait
+lobby
+cmd sandbox hopsa
+joined
+hud off
+cmd tp -48 65 -6
+cam -45 68 -6 -70 0
+wait 100
+shot y1_early
+wait 700
+shot y1_late
+cmd tp -60 77 -44
+cam -60 80 -40 -150 -4
+wait 100
+shot y2_early
+wait 700
+shot y2_late
+cam -70 104 -60 -50 24
+wait 500
+shot y3_town
+fps 5

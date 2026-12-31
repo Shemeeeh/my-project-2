@@ -1,0 +1,17 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/sailcloth",
+    "weight": 4
+   },
+   {
+    "model": "niskowoda:block/sailcloth_1",
+    "weight": 4
+   },
+   {
+    "model": "niskowoda:block/sailcloth_2"
+   }
+  ]
+ }
+}

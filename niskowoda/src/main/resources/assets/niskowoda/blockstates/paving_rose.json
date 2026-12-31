@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/paving_rose"
+   },
+   {
+    "model": "niskowoda:block/paving_rose_1"
+   },
+   {
+    "model": "niskowoda:block/paving_rose_2"
+   }
+  ]
+ }
+}

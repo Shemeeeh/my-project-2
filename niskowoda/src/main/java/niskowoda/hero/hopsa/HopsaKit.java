@@ -67,6 +67,8 @@ public final class HopsaKit extends Kit {
 
 	private int load(int n) { return Math.round(n * h.stats.ammo); }
 	private boolean umbrella() { return m.tick < umbrellaUntil; }
+	/** Something keeps her foot on the ground. */
+	private boolean held() { return h.rooted() || h.status.has(Status.Type.GROUNDED); }
 	private boolean wantsLeap() { return h.player != null ? h.in.held(Input.JUMP) : botLeap; }
 	/** The gust on the breakwater carries her further. */
 	private boolean inGust() { return m.director.windy() && !h.onGround && h.pos.y > 72 && m.arena.inZone("falochron", h.pos); }
@@ -123,7 +125,7 @@ public final class HopsaKit extends Kit {
 
 	/** Holding jump on the ground: squat, then one long leap. Letting go early gives a shorter one. */
 	private void squat() {
-		boolean can = h.onGround && !h.forced() && !h.rooted() && !h.isBusy();
+		boolean can = h.onGround && !h.forced() && !held() && !h.isBusy();
 		if (can && wantsLeap() && ++squat < SQUAT) return;
 		if (can && squat > 0) {
 			float share = squat / (float) SQUAT; double run = h.def.speed * h.stats.speed / 20 * (1 + 0.5 * share);
@@ -159,7 +161,7 @@ public final class HopsaKit extends Kit {
 		if (stomping) splat(head);
 		if (foe) combat.weapon(h, u, marked ? CAP_KICK : u.kind == UnitKind.HERO ? HEAD_KICK : HEAD_KICK * 1.4f, "hopsa.glowa", head, false);
 		if (marked) dropCap(u);
-		if (step) ((Deployable) u).finish();
+		if (step) { ((Deployable) u).finish(); m.fx("hopsa.cap_off", h, head); }
 		if (u.model.equals("tarczak")) m.sound("dzwon.trafienie", head, 0.4f, 1.9f);
 		seeds = Math.max(seeds, load(step || marked ? CAP_SEEDS : u.kind == UnitKind.HERO ? HEAD_SEEDS : SEEDS));
 		chain = Math.min(CHAIN, chain + 1); fuseEnds = 0;
@@ -170,6 +172,7 @@ public final class HopsaKit extends Kit {
 	// ---------------------------------------------------------------- abilities
 
 	@Override protected boolean cast(int slot) {
+		if (slot == 1 && held()) return false;
 		switch (slot) { case 0 -> umbrellaUp(); case 1 -> peekLeap(); case 2 -> cap(); default -> openMoon(); }
 		return true;
 	}
@@ -261,7 +264,7 @@ public final class HopsaKit extends Kit {
 		h.sound("hopsa.a3");
 		m.projectile(h, "hopsa.kapsel", h.muzzle(), h.aimDir(20).scale(1.7)).radius(0.3).gravity(0.02).life(16)
 			.onUnit((p, hit) -> { combat.ability(h, hit.unit(), 20, "hopsa.kapsel"); if (hit.unit().kind == UnitKind.HERO || hit.unit().isBoss()) wear(hit.unit()); })
-			.onBlock((p, b) -> { Vec3 n = new Vec3(b.getDirection().getStepX(), b.getDirection().getStepY(), b.getDirection().getStepZ()); new Deployable(h, "hopsa_kapsel", b.getLocation().add(n.scale(0.35)), 1, 160).size(0.9, 0.15).ghost().spawn(); }).spawn();
+			.onBlock((p, b) -> { Vec3 n = new Vec3(b.getDirection().getStepX(), b.getDirection().getStepY(), b.getDirection().getStepZ()); new Deployable(h, "hopsa_kapsel", b.getLocation().add(n.scale(0.35)), 1, 160).size(0.9, 0.15).ghost().spawn(); m.sound("hopsa.impact", p.pos, 0.5f, 1.7f); }).spawn();
 	}
 
 	private void wear(Unit u) {
@@ -283,7 +286,7 @@ public final class HopsaKit extends Kit {
 		int crouch = 7, up = 14, hang = 10, down = 10, all = up + hang + down; Vec3 from = h.pos, to = h.aimGround(30); double roof = headroom(from), over = headroom(to);
 		stomping = false; h.busy(all + 6); h.play("ult", 0.85f); h.sound("hopsa.ult"); h.status.add(Status.Type.UNSTOPPABLE, "hopsa.ult", 1, all);
 		m.fx("hopsa.ult_up", h, from, Vec3.ZERO, (float) SKY, 0); m.zone(h, "hopsa.shadow", to, 4, all).spawn();
-		h.path(up, i -> { double t = Math.max(0, i + 1.0 - crouch) / (up - crouch); return from.add(0, roof * t * (2 - t), 0); }, 0, null);
+		h.path(up, i -> { double t = Math.max(0, i + 1.0 - crouch) / (up - crouch); return from.add(0, roof * t * (1.1 - 0.1 * t), 0); }, 0, null); // no step above 6 blocks: her own client would drop the path
 		h.after(up, () -> {
 			h.status.add(Status.Type.INVULNERABLE, "hopsa.ult", 1, hang + down); m.fx("hopsa.moon_hit", h, from.add(0, SKY + 1.9, 0)); m.sound("hopsa.ult_end", to, 2, 0.6f);
 			m.zone(h, "hopsa.bite", from, 1, 1 << 20).spawn(); // stays for the whole match, also for people who join later

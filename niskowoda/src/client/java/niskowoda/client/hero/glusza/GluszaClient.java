@@ -34,6 +34,8 @@ public final class GluszaClient extends HeroClient {
 	private static final double LOOK = Math.cos(Math.toRadians(30));
 	/** The thrown bell is bigger than the one on her neck. */
 	private static final float WORN = 0.66f, THROWN = 1.8f;
+	/** Height of the ghost bell above her feet. */
+	private static final double HANG = 4.4;
 	private static final SoundSource[] HUSHED = {SoundSource.WEATHER, SoundSource.BLOCKS, SoundSource.HOSTILE, SoundSource.NEUTRAL, SoundSource.PLAYERS, SoundSource.AMBIENT, SoundSource.RECORDS};
 
 	private static final class State {
@@ -188,7 +190,11 @@ public final class GluszaClient extends HeroClient {
 		Looks.onZone("glusza.ladowanie", new ZoneLook() { @Override public void draw(ZoneView z, Draw d, float pt) { float t = z.progress(pt), a = z.enemy() && z.a > 0 ? 0.25f : 1; d.ground(Mat.SOFT, "shadow", z.at(pt), 0.4f + t, 0, Draw.alpha(0xC00A1412, t * a)); d.ground(Mat.GLOW, "ring_dashed", z.at(pt), 1.5f - t * 0.4f, z.time(pt) * 6, Draw.alpha(0xB0BCD6B4, a * Math.min(1, t * 5))); } });
 		Looks.onFx("glusza.laduje", e -> { boolean secret = e.on() != null && e.on().enemy() && e.on().has(Status.Type.UNSEEN); Fx.mark("shadow", e.at(), 1.1f, 0, 50, 0x9010201E); if (secret) return; ink(e.at().add(0, 0.3, 0), 7, 0.15f, 0.9f); Fx.ring("ring", e.at(), 0.3f, 1.9f, 8, 0x9061947F); });
 
-		Looks.onFx("glusza.wstaje", e -> { UnitView u = e.on(); if (u == null) return; Fx.ring("ring_double", e.at(), 7, 0.8f, (int) e.a(), 0xD061947F); for (int i = 0; i < 4; i++) Fx.later(i * 4, () -> ink(u.pos.add(0, 0.4, 0), 5, 0.12f, 1.4f)); });
+		Looks.onFx("glusza.wstaje", e -> { UnitView u = e.on(); if (u == null) return; int n = (int) e.a();
+			// the dark runs together under her feet and the ghost of the great bell sinks out of the sky
+			Fx.paint(n, (d, t) -> { Vec3 at = u.at(World.partial); d.ground(Mat.SOFT, "shadow", at, 1 + 4.5f * t, 0, Draw.alpha(0xC00A1412, t)); d.ground(Mat.GLOW, "glusza_zeby", at, 9 - 2.5f * t, t * 40, Draw.alpha(0xD0BCD6B4, Math.min(1, t * 3))); d.mesh("glusza_dzwon", null, 0, at.add(0, HANG + 7 * (1 - t) * (1 - t), 0), 0, 0, 0, 1.9f, Draw.alpha(0x628BB698, t), 0); });
+			for (int i = 0; i < n - 4; i += 2) Fx.later(i + 1, () -> { for (int k = 0; k < 3; k++) { Vec3 out = Fx.flat(3.4 + Fx.random.nextDouble()); Fx.p("smoke").frames(4).at(u.pos.add(out).add(0, 0.15, 0)).vel(out.scale(-0.09).add(0, 0.015, 0)).size(1.1f, 0.5f).color(0xC0131F1C, 0x60203432).fade(0.3f, 0.3f).randomRoll().life(10).spawn(); } });
+		});
 		Looks.onZone("glusza.noc", new Night());
 		Looks.onFx("glusza.uderzenie", e -> {
 			UnitView u = e.on(); Vec3 c = e.at(); Fx.shake(c, 0.6f); Fx.ring("ring_double", c, 0.8f, 14, 13, 0xC0BCD6B4);
@@ -240,9 +246,9 @@ public final class GluszaClient extends HeroClient {
 			if (z.age % 3 == 0) Fx.p("smoke").frames(4).at(u.pos.add(Fx.flat(1.6)).add(0, 0.4, 0)).vel(0, 0.05, 0).size(1.1f, 1.8f).color(0xA0131F1C, 0x200A1412).fade(0.2f, 0.5f).randomRoll().life(26, 10).spawn();
 		}
 		@Override public void draw(ZoneView z, Draw d, float pt) {
-			UnitView u = World.unit(z.owner); if (u == null || u.dead()) return; if (inNight(z)) Vision.limit("glusza.noc", 9 + d.cam.distanceTo(World.self().center(pt)), NIGHT); float every = z.a, t = z.time(pt), in = Math.min(1, t / 10) * Math.min(1, Math.max(0, z.ticks - t) / 6f), k = t % every / every; Vec3 at = u.at(pt);
+			UnitView u = World.unit(z.owner); if (u == null || u.dead()) return; if (inNight(z)) Vision.limit("glusza.noc", 9 + d.cam.distanceTo(World.self().center(pt)), NIGHT); float every = z.a, t = z.time(pt), in = Math.min(1, Math.max(0, z.ticks - t) / 8f), k = t % every / every; Vec3 at = u.at(pt);
 			float swing = (float) Math.cos(Math.PI * t / every) * 30, struck = (float) Math.exp(-(t % every) * 0.35) * (t > every ? 1 : 0); int glow = Draw.mix(0x62, 0xC8, struck) << 24 | Draw.mix(0x8BB698, 0xEEF6DA, struck) & 0xFFFFFF;
-			d.mesh("glusza_dzwon", null, 0, at.add(Math.sin(Math.toRadians(swing)) * 1.4, 4.4 + (1 - in) * 2, 0), 0, 0, swing, 1.9f, Draw.alpha(glow, in), 0);
+			d.mesh("glusza_dzwon", null, 0, at.add(Math.sin(Math.toRadians(swing)) * 1.4, HANG, 0), 0, 0, swing, 1.9f, Draw.alpha(glow, in), 0);
 			d.ground(Mat.SOFT, "shadow", at, 5.5f, 0, Draw.alpha(0xC00A1412, in)); d.ground(Mat.GLOW, "glusza_zeby", at, 6.5f - 4.7f * k * k, t * 0.8f, Draw.alpha(k > 0.75f ? 0xE0E88478 : 0x90BCD6B4, in));
 		}
 	}
@@ -285,7 +291,7 @@ public final class GluszaClient extends HeroClient {
 	private void overlay(GuiGraphicsExtractor g) {
 		UnitView me = World.self(); if (!World.joined || me == null || me.dead() || Hud.hidden || Minecraft.getInstance().level == null) return; HudPen p = new HudPen(g, World.partial).begin();
 		if (hearing < 0.95f) edges(p, 0x0A1412, (1 - hearing) * 0.55f); if (me.model.equals("glusza") && hiding > 0.03f) edges(p, 0x0E2C26, hiding * 0.5f);
-		for (ZoneView z : World.zones.values()) if (z.kind.equals("glusza.noc") && !z.ended) { if (inNight(z)) watchOut(p, z, me); else if (World.unit(z.owner) == me) clock(p, z, false, 17); }
+		for (ZoneView z : World.zones.values()) if (z.kind.equals("glusza.noc") && !z.ended) { if (inNight(z)) watchOut(p, z, me); else if (World.unit(z.owner) == me) { edges(p, NIGHT, 0.6f); clock(p, z, false, 17); } }
 		p.end();
 	}
 

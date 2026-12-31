@@ -92,17 +92,17 @@ public final class PomaluKit extends Kit {
 	private void hurl() {
 		if (clip.left <= 0) return; clip.left--; Vec3 from = h.muzzle(); Loan l = paw.poll();
 		if (l != null && l.hole.distanceToSqr(h.pos) > 38 * 38) { l.close(); l = null; } // he walked too far away from it
-		if (l == null) l = borrow(m.ground(h.pos).add(h.lookFlat().scale(0.9)));
+		if (l == null) l = borrow(m.ground(h.pos).add(h.lookFlat().scale(0.9)), 0);
 		if (l != null) { l.hurl(from, h.stats.range * DEF.range); return; }
 		m.projectile(h, "pomalu.gruda", from, arc(from, h.aimPoint(DEF.range), Loan.THROW, Loan.DROP)).radius(0.4).gravity(Loan.DROP).life(60)
 			.onUnit((p, hit) -> { combat.weapon(h, hit.unit(), 40, "pomalu.gruda", hit.at(), hit.weak()); m.sound("pomalu.impact", hit.at(), 0.8f, 1.2f); }).spawn();
 	}
 
 	/** Digs one block out. The seventh debt calls the oldest one home. */
-	private Loan borrow(Vec3 near) {
+	private Loan borrow(Vec3 near, int toPaw) {
 		int n = 0; for (Loan l : loans) if (!l.paid()) n++; if (n >= PEGS) for (Loan l : loans) if (l.out()) { l.giveBack(0); break; }
 		Loan l = Loan.dig(this, near); if (l == null) return null;
-		loans.add(l); m.fx("pomalu.wyrywa", h, l.hole, Vec3.ZERO, l.stateId(), 0); blockSound(l.state, l.hole, false, 0.9f, 0.85f); return l;
+		loans.add(l); m.fx("pomalu.wyrywa", h, l.hole, Vec3.ZERO, l.stateId(), toPaw); blockSound(l.state, l.hole, false, 0.9f, 0.85f); return l;
 	}
 
 	private void reload() {
@@ -115,7 +115,7 @@ public final class PomaluKit extends Kit {
 
 	private void rip() {
 		int side = ripped % 3 == 0 ? 0 : ripped % 3 == 1 ? 1 : -1; ripped++;
-		Loan l = borrow(m.ground(h.pos.add(0, 0.5, 0)).add(h.lookFlat().scale(1.7)).add(Unit.dir(h.yaw + 90, 0).scale(side * 1.1))); if (l != null) paw.add(l);
+		Loan l = borrow(m.ground(h.pos.add(0, 0.5, 0)).add(h.lookFlat().scale(1.7)).add(Unit.dir(h.yaw + 90, 0).scale(side * 1.1)), 1); if (l != null) paw.add(l);
 		clip.left = Math.min(clip.size(), clip.left + 1); if (ripped >= need && !clip.reloading()) clip.left = clip.size();
 	}
 
@@ -213,12 +213,18 @@ public final class PomaluKit extends Kit {
 
 	private void forgive() { if (stick != null && !stick.dead) stick.end(); stick = null; notched = null; }
 
+	/** Is there enough ground that may be taken? Next to buildings there is not. */
+	private boolean mine(List<BlockPos> cells, int enough) {
+		int n = 0; for (BlockPos p : cells) if (!m.arena.isProtected(p) && !m.blocks.changed(p) && m.level.getBlockState(p).isSolidRender()) n++;
+		if (n < enough) m.fxTo(h, "ui.deny", h, h.center(), Vec3.ZERO, 0, 0); return n >= enough;
+	}
+
 	private boolean carpet() {
-		if (new Carpet(this).empty()) return false; h.busy(Ground.TELL + 6); h.hold(Ground.TELL + 4); h.play("a3"); h.sound("pomalu.a3", 0.8f, 0.8f); return true;
+		if (!mine(Ground.strip(m.level, m.ground(h.pos.add(0, 0.3, 0)), h.yaw), 12)) return false; new Carpet(this); h.busy(Ground.TELL + 6); h.hold(Ground.TELL + 4); h.play("a3"); h.sound("pomalu.a3", 0.8f, 0.8f); return true;
 	}
 
 	private boolean bigLoan() {
-		BlockPos top = under(h.aimGround(18)); clip.cancel(); h.busy(RUMBLE + 8); h.hold(RUMBLE + 4); h.play("ult"); h.sound("pomalu.ult", 1, 0.8f); h.status.add(Status.Type.UNSTOPPABLE, "pomalu.ult", 1, RUMBLE);
+		BlockPos top = under(h.aimGround(18)); if (!mine(Ground.large(top), 90)) return false; clip.cancel(); h.busy(RUMBLE + 8); h.hold(RUMBLE + 4); h.play("ult"); h.sound("pomalu.ult", 1, 0.8f); h.status.add(Status.Type.UNSTOPPABLE, "pomalu.ult", 1, RUMBLE);
 		m.zone(h, "pomalu.plat.warn", Vec3.atBottomCenterOf(top).add(0, 1, 0), 4.6f, RUMBLE).spawn(); h.afterUnlessStunned(RUMBLE, () -> new BigLoan(this, top)); return true;
 	}
 

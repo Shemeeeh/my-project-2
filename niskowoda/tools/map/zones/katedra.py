@@ -29,6 +29,7 @@ SALT = Fam(Mix({N + 'salt_brick': 6, N + 'salt_brick_cracked': 1.2, N + 'salt_br
 GREY = Fam(Mix({'stone_bricks': 5, 'cracked_stone_bricks': 1}, 5, 403), 'stone_brick_slab', 'stone_brick_stairs', 'stone_brick_wall')
 WET = _c(Mix({N + 'cathedral_stone': 5, N + 'cathedral_bricks': 5}, 5, 404))
 TILE = Fam(N + 'roof_teal', N + 'roof_teal_slab', N + 'roof_teal_stairs')
+MARBLE = Fam('smooth_quartz', 'smooth_quartz_slab', 'smooth_quartz_stairs')
 PLUM = Fam(N + 'roof_plum', N + 'roof_plum_slab', N + 'roof_plum_stairs')
 BRONZE = Fam(N + 'bronze_plate', N + 'bronze_slab', N + 'bronze_stairs')
 TRIM = Fam(N + 'bronze_trim', N + 'bronze_slab', N + 'bronze_stairs')
@@ -142,17 +143,17 @@ def capsule(X, Y, Z, a, b, r0, r1=None):
 def bell_shape(X, Y, Z, cx, y0, cz, r, h):
     """A church bell, hollow: flared lip, waist, round shoulder."""
     t = (Y - y0) / h
-    prof = np.where(t < .10, 1.0, np.where(t < .22, .90, np.where(t < .40, .78, np.where(t < .72, .70, .70 * np.sqrt(np.clip(1 - ((t - .72) / .30) ** 2, 0, 1))))))
+    prof = np.where(t < .16, 1.0, np.where(t < .33, .83, np.where(t < .5, .70, np.where(t < .74, .62, .62 * np.sqrt(np.clip(1 - ((t - .74) / .28) ** 2, 0, 1))))))
     d = np.hypot(X - cx, Z - cz)
-    return (t > 0) & (t < 1) & (d <= r * prof) & ~((d < r * prof - .95) & (t < .74))
+    return (t > 0) & (t < 1) & (d <= r * prof) & ~((d < r * prof - .8) & (t < .74))
 
 
-def bell(w, cx, y0, cz, r, h, rope=1):
+def bell(w, cx, y0, cz, r, h, rope=1, green=.70):
     """Bronze with a band of ornament over the lip and one at the shoulder; a lamp burns where the clapper hung."""
     q = int(np.ceil(r))
     lo, hi = y0 + max(1, round(h * .2)), y0 + round(h * .62)
     sculpt(w, (cx - q, y0, cz - q, cx + q, y0 + h, cz + q), lambda X, Y, Z: bell_shape(X, Y, Z, cx, y0, cz, r, h), [BRONZE, TRIM, VERDI],
-           pick=By(lambda X, Y, Z: np.where((Y == lo) | (Y == hi), 1, np.where(noise.fbm(X, Y * .4, Z, 3, 2, 499) > .70, 2, 0)), [0, 1, 2]))
+           pick=By(lambda X, Y, Z: np.where((Y == lo) | (Y == hi), 1, np.where(noise.fbm(X, Y * .4, Z, 3, 2, 499) > green, 2, 0)), [0, 1, 2]))
     core = lambda X, Y, Z: np.maximum(np.abs(X + .5 - cx), np.abs(Z + .5 - cz)) < .6
     top = y0 + h
     w.put((cx - 1, top, cz - 1, cx + 1, top + rope - 1, cz + 1), core, N + 'rope_block', 'air')
@@ -199,45 +200,34 @@ def build(w, rng):
     north_front(w)
     turrets(w)
     organ(w)
-    pews(w)
     sinkhole(w)
     ship(w)
+    lights(w)
+    pews(w, rng)
 
 
 def floors(w):
-    """Everything here is close in brightness (120..140 of 255) and differs only in hue: fighters stay readable.
-    The rose lay on this floor as light for four hundred years. When the window broke, the light forgot to leave."""
+    """The rose lay on this floor as light for four hundred years. When the window broke, the light forgot to leave: flat pastel
+    fields, whole where the tower protected them, washed thin around it. No strong contrast anywhere, fighters stay readable."""
     y = RYNEK - 1
     w.fill(-24, y, -25, -1, y, 18, Mix({N + 'paving_large': 5, N + 'paving': 2.2}, 9, 411))
 
-    def pol(X, Z):
-        dx, dz = X + .5, Z
-        return np.hypot(dx, dz), np.arctan2(dz, dx)
-
-    def current(X, Z, turn=0.):
+    def current(X, Z):
         """Arms of a whirl around the rose, disturbed a little by noise."""
-        r, th = pol(X, Z)
-        n = noise.fbm(X, 0, Z, 9, 2, 413)
-        return np.sin(4 * th + r * .36 + 2.4 * (n - .5) + turn), r
-    out = lambda X, Z: current(X, Z)[1] > 12.2
-    w.put((-24, y, -24, -1, y, 16), lambda X, Y, Z: (np.abs(current(X, Z)[0]) < .30) & out(X, Z), N + 'glass_gravel')
-    w.put((-24, y, -24, -1, y, 16), lambda X, Y, Z: (np.abs(current(X, Z)[0]) < .11) & out(X, Z) & (noise.fbm(X, 0, Z, 5, 2, 414) > .42), N + 'verdigris_tiles')
+        r, th = np.hypot(X + .5, Z), np.arctan2(Z, X + .5)
+        return np.sin(4 * th + r * .36 + 2.4 * (noise.fbm(X, 0, Z, 9, 2, 413) - .5)), r
+    w.put((-24, y, -24, -1, y, 16), lambda X, Y, Z: (np.abs(current(X, Z)[0]) < .24) & (current(X, Z)[1] > 12.5), N + 'glass_gravel')
 
-    # the rose, whole where the tower protected it, washed out around
     def lay(X, Z):
-        lead, g = rose(X + .5, -Z + .0)
-        n = noise.fbm(X, 0, Z, 4, 2, 417)
+        g = rose(X + .5, -Z + 0.)[1]
         dry = (np.abs(X + .5) < 8) & (np.abs(Z) < 8.5)
-        ok = dry | (n > .46)
-        return lead & ok, np.where(ok, g, 0), dry
-    box = (-11, y, -10, -1, y, 11)
-    w.put(box, lambda X, Y, Z: np.hypot(X + .5, Z) < 10.6, N + 'paving_large')
-    w.put(box, lambda X, Y, Z: lay(X, Z)[0], N + 'cobbles')
-    for k, b in ((2, 'dead_coral_mauve'), (3, 'dead_coral_mauve'), (1, 'dead_coral_mauve'), (4, 'verdigris_tiles'), (5, 'glass_gravel')):
-        w.put(box, lambda X, Y, Z: lay(X, Z)[1] == k, N + b)
-    ringed = lambda X, Z: np.abs(np.hypot(X + .5, Z) - 11.2) < .55
-    w.put((-13, y, -11, -1, y, 12), lambda X, Y, Z: ringed(X, Z) & (noise.fbm(X, 0, Z, 4, 2, 418) > .36), N + 'bronze_tiles')
-
+        return np.where(dry | (noise.fbm(X, 0, Z, 5, 2, 417) > .44), g, 0)
+    box = (-12, y, -10, -1, y, 11)
+    r = lambda X, Z: np.hypot(X + .5, Z)
+    w.put(box, lambda X, Y, Z: r(X, Z) < 11.6, N + 'paving_large')
+    w.put(box, lambda X, Y, Z: np.abs(r(X, Z) - 11.1) < .52, N + 'cobbles')
+    w.put(box, lambda X, Y, Z: np.isin(lay(X, Z), (1, 2, 3)), N + 'plaster_rose')
+    w.put(box, lambda X, Y, Z: np.isin(lay(X, Z), (4, 5)), N + 'plaster_teal')
     # prints of the four corner piers of the tower
     for zz in (-9, 7):
         w.fill(-9, y, zz, -8, y, zz + 1, N + 'cathedral_stone')
@@ -247,14 +237,14 @@ def floors(w):
         u, v = np.abs(X + .5), 5.0 - Z
         h = np.where(v < 1, 4.6, np.where(v < 2, 4.0, np.where(v < 6, 3.1, np.where(v < 7, 2.6, np.where(v < 8, 1.7, .9)))))
         return (v > 0 - grow) & (v < 9 + grow) & (u < h + grow)
-    w.put(box, lambda X, Y, Z: bellmask(X, Z, 1.), N + 'cobbles')
+    w.put(box, lambda X, Y, Z: bellmask(X, Z, 1.), N + 'paving_large')
     w.put(box, lambda X, Y, Z: bellmask(X, Z), N + 'bronze_tiles')
-    w.put(box, lambda X, Y, Z: bellmask(X, Z) & (np.abs(Z - 3) < .5), N + 'bronze_trim')
+    w.put(box, lambda X, Y, Z: bellmask(X, Z) & np.isin(Z, (3, -1)), N + 'bronze_trim')
     w.fill(-1, y, 5, -1, y, 6, N + 'bronze_plate')
     # sand that the sea forgot along the walls, wet at the rim
     sand = lambda X, Z: noise.fbm(X, 0, Z, 7, 2, 415) - .035 * np.minimum(np.minimum(X + 22, Z + 24), 18 - Z).clip(0)
-    w.put((-22, y, -24, -9, y, 16), lambda X, Y, Z: sand(X, Z) > .42, N + 'wet_sand')
-    w.put((-22, y, -24, -9, y, 16), lambda X, Y, Z: sand(X, Z) > .56, Mix({N + 'ribbed_sand': 2, N + 'shell_sand': 1}, 4, 416))
+    w.put((-22, y, -24, -9, y, 16), lambda X, Y, Z: sand(X, Z) > .46, N + 'wet_sand')
+    w.put((-22, y, -24, -9, y, 16), lambda X, Y, Z: sand(X, Z) > .60, Mix({N + 'ribbed_sand': 2, N + 'shell_sand': 1}, 4, 416))
 
 
 # -- west side: aisle wall, buttresses, transept gable ---------------------------------------------------------------------
@@ -324,10 +314,18 @@ def west_wall(w):
     for c2 in WINDOWS:
         w.put((-23, 74, int(c2 - 1.5), -23, 79, int(c2 + 1.4)), lambda X, Y, Z: ogive(Z + .5 - c2, Y + .5, 1.5, 75, 3), N + 'stained_glass_wave', 'air')
 
+    # the fishermen dry their nets in the lower halves of two windows (and nobody climbs in)
+    for c2 in (-13.5, 10.5):
+        w.put((-24, 68, int(np.floor(c2 - 2.5)), -24, 72, int(np.floor(c2 + 2.4))), lambda X, Y, Z: Y < 71.2 + 1.2 * np.abs(Z + .5 - c2) * .8, N + 'fishing_net', 'air')
+
     # west door: two orders of a pointed arch in patina, carved frieze
     sculpt(w, (-25, 64, -9, -21, 80, 2), lambda X, Y, Z: (X > -25) & (X < -24) & (Y > 64) & band(Z + 3, Y, 3, 69, 3.6, 1, 2), SALT)
     sculpt(w, (-24, 64, -9, -21, 80, 2), lambda X, Y, Z: (X > -24) & (X < -21) & (Y > 64) & band(Z + 3, Y, 3, 69, 3.6, 0, 1), [CARVED, SHAFT, SALT],
-           pick=By(lambda X, Y, Z: np.where(Y == 68, 2, np.where(Y < 68, 1, 0)), [0, 1, 2]))
+           pick=By(lambda X, Y, Z: np.where(Y == 68, 0, np.where(Y < 68, 2, np.where((Z + Y) % 2 == 0, 2, 0))), [0, 1, 2]))
+    sculpt(w, (-21, 69, -9, -21, 78, 2), lambda X, Y, Z: band(Z + 3, Y, 3, 69, 3.6, 1, 2), SALT, where='air')
+    for z in (-8, 1):
+        w.set(-25, 68, z, N + 'lamp_lens'), w.set(-25, 67, z, N + 'bronze_trim'), w.set(-25, 69, z, CARVED.block)
+    w.fill(-24, 64, -25, -24, 64, -9, N + 'salt_brick', where='niskowoda:cathedral*'), w.fill(-24, 64, 3, -24, 64, 18, N + 'salt_brick', where='niskowoda:cathedral*')
     w.fill(-25, 74, -7, -25, 74, 0, CARVED.block, where='air')
     sculpt(w, (-25, 74, -9, -25, 80, 2), lambda X, Y, Z: (Y > 74.9) & (Y < 80 - np.abs(Z + 3) * 1.1) & (X > -25), GREY)
     w.set(-25, 76, -4, N + 'cathedral_rosette'), w.set(-25, 76, -3, N + 'cathedral_rosette')
@@ -367,7 +365,7 @@ def piers(w):
     for zc, h in PIERS.items():
         z = zc - 1
         w.fill(-17, 64, z - 1, -13, 64, z + 3, WET.block)
-        w.fill(-17, 65, z - 1, -13, 65, z + 3, N + 'cathedral_slab')
+        w.fill(-17, 65, z - 1, -13, 65, z + 3, N + 'salt_brick_slab')
         w.fill(-16, 64, z, -14, 65, z + 2, STONE.block)
         # a cross of pillars with a thin shaft in every corner
         w.fill(-15, 66, z, -15, h - 1, z + 2, SHAFT.block), w.fill(-16, 66, z + 1, -14, h - 1, z + 1, SHAFT.block)
@@ -432,10 +430,10 @@ def arches(w):
     for zc in (-18, -10, 5):
         def fly(X, Y, Z):
             s = np.clip((X + 24.5) / 8.5, 0, 1)
-            under = 82 + 10 * np.sqrt(np.clip(1 - (1 - s) ** 2, 0, 1))
             over = 86.5 + 8 * s
+            under = over - 1.5 - 3.6 * np.abs(2 * s - 1) ** 2.4
             return (X > -24.5) & (X < -15.5) & (Y > under) & (Y < over)
-        sculpt(w, (-25, 82, zc, -16, 96, zc), fly, [SLATE, SALT], where='air', pick=By(lambda X, Y, Z: (Y > 85.6 + 8 * np.clip((X + 24.5) / 8.5, 0, 1) - .8).astype(int), [0, 1]))
+        sculpt(w, (-25, 82, zc, -16, 96, zc), fly, [SLATE, SALT], where='air', pick=By(lambda X, Y, Z: (Y + .5 > 85.9 + 8 * np.clip((X + 25) / 8.5, 0, 1)).astype(int), [0, 1]))
 
 
 # -- south front: portal, stepped gable, the clock that stopped at six ------------------------------------------------------
@@ -464,6 +462,13 @@ def south_front(w):
     # portal: pale ribs, slate orders, a patina ring inside
     sculpt(w, (-10, 64, 16, -1, 92, 18), lambda X, Y, Z: band(X, Y, 6, 78, 9, 0, 1) & (Z > 16) & (Z < 18), SALT)
     sculpt(w, (-10, 64, 19, -1, 92, 19), lambda X, Y, Z: band(X, Y, 6, 78, 9, 1, 2.2) & (Z < 20) & (Y > 64), SALT)
+    # flanks: pale plinth, string course, two low niches with the lamps of the night watch
+    w.fill(-24, 64, 18, -9, 64, 18, N + 'salt_brick', where='niskowoda:cathedral*')
+    w.fill(-24, 70, 19, -11, 70, 19, N + 'salt_brick_stairs[facing=north,half=top]', where='air')
+    for c in (-20, -15):
+        w.fill(c - 2, 65, 18, c + 1, 68, 18, N + 'salt_brick'), w.fill(c - 1, 69, 18, c, 69, 18, CARVED.block)
+        w.fill(c - 1, 66, 18, c, 68, 18, 'air'), w.fill(c - 1, 66, 17, c, 68, 17, STONE.block)
+        w.prop(c - 1, 66, 18, N + 'candle_cluster', facing='south'), w.prop(c, 66, 18, N + ('ship_lantern' if c == -15 else 'font_fish'), facing='south')
     # clock
     cy = 94.0
     face = lambda X, Y: np.hypot(X, Y - cy)
@@ -492,10 +497,11 @@ def forecourt(w):
     sculpt(w, (-12, 64, 19, -8, 88, 23), pier, [SLATE, SALT], where='air', pick=By(lambda X, Y, Z: np.isin(Y, (64, 65, 72, 83, 86)).astype(int), [0, 1]))
     for yy in (77, 78):
         w.fill(-10, yy, 21, -10, yy, 21, CARVED.block)
-    sculpt(w, (-9, 78, 21, -1, 86, 22), lambda X, Y, Z: ((Y > 85) & (Y < 86)) | ((X < -4) & (np.abs((Y - 85) - (-X - 9) * .0 + (-X - 4.2) * .95) < .75) & (Y < 85.2)), TIMBER, where='air')
-    w.fill(-3, 85, 21, -3, 85, 21, N + 'bronze_trim'), w.fill(-6, 85, 21, -6, 85, 21, N + 'bronze_trim')
-    bell(w, 0, 78, 22.0, 3.0, 6, rope=1)
+    sculpt(w, (-9, 78, 21, -1, 85, 22), lambda X, Y, Z: (Y > 85) | ((X < -4.5) & (np.abs(Y - 85 + (-X - 4.2) * .95) < .75)), TIMBER, where='air')
+    w.fill(-5, 85, 21, -5, 85, 22, N + 'bronze_trim')
+    bell(w, 0, 78, 22.0, 4.0, 7, rope=1, green=-1)
     w.fill(-10, 87, 21, -9, 87, 22, N + 'lamp_lens')
+    sconce(w, -8, 74, 21, 'west')
     sculpt(w, (-11, 88, 20, -9, 92, 23), lambda X, Y, Z: np.maximum(np.abs(X + 9), np.abs(Z - 22)) < 1.5 * (1 - (Y - 88) / 4), VERDI, where='air')
 
 
@@ -519,13 +525,21 @@ def great_stair(w):
     w.surface(-7, -36, -1, -11, lambda X, Z: prof(Z), edge, base=RYNEK)
     w.surface(-4, -36, -1, -11, lambda X, Z: prof(Z), mid, base=RYNEK)
     for zz in range(-36, -10):                        # side walls: 1.5 above the steps
-        f = float(prof(np.array([zz + .5]))[0])
+        f = float(max(prof(np.array([zz - .5, zz + .5, zz + 1.5]))))      # the higher neighbour counts: nobody hops onto the parapet
         w.fill(-8, RYNEK, zz, -8, int(f), zz, SLATE.block)
         w.set(-8, int(f), zz, N + 'salt_brick')
         w.set(-8, int(f) + 1, zz, N + ('salt_brick' if f % 1 else 'salt_brick_slab'))
+    for zz in range(-14, -36, -4):
+        f = float(max(prof(np.array([zz - .5, zz + .5, zz + 1.5]))))
+        w.set(-8, int(f) + 1, zz, N + 'salt_brick'), w.prop(-8, int(f) + 2, zz, N + 'candle_cluster', facing='east')
     # vaulted underpass: north-west market <-> north-east market
     w.tunnel(-8, -34, -1, -29, RYNEK, 4, 'x', 'round', 2, band=SLATE.block, where='solid')
     w.fill(-8, RYNEK - 1, -34, -1, RYNEK - 1, -29, N + 'paving')
+    for x in (-7, -4, -1):                                      # pale ribs, lamps let into the wall between them
+        w.fill(x, RYNEK, -35, x, RYNEK + 7, -28, N + 'salt_brick', where='niskowoda:cathedral*')
+    for zz in (-35, -28):
+        w.fill(-6, RYNEK + 3, zz, -5, RYNEK + 3, zz, N + 'lamp_lens'), w.fill(-6, RYNEK + 4, zz, -5, RYNEK + 4, zz, N + 'bronze_trim')
+        w.fill(-3, RYNEK + 1, zz, -2, RYNEK + 2, zz, CARVED.block)
     w.prop(-1, RYNEK + 5, -32, 'lantern', hanging='true')
     altar(w, -23.5, 70)
 
@@ -546,18 +560,25 @@ def north_front(w):
         q &= ~((Z < -24) & ogive(a - 16, Y, 2.8, 78, 5) & (Y > 70.4))
         return q
     sculpt(w, (-20, 64, -25, -1, 111, -24), body, [WET, SLATE, SLATE, SLATE, GREY, SALT], pick=rise_pick(62, 113, 6, 472))
+    w.put((-18, 71, -25, -15, 82, -25), lambda X, Y, Z: ogive(np.abs(X + .5) - 16, Y + .5, 2, 78, 4) & ((Y < 77) | (noise.fbm(X, Y, 0, 3, 2, 473) > .5)),
+          By(lambda X, Y, Z: np.where(np.isin(Y, (71, 76)), 1, 0), [N + 'stained_glass_wave', N + 'stained_glass_bell']), 'air')
+    w.fill(-21, 64, -25, -21, 86, -24, SLATE.block, where='air')            # corner between north wall and aisle wall
     # rings of the rose, one step out on both sides
     def rings(X, Y, Z):
         r = np.hypot(X, Y - CY)
         return (r > 10.4) & (r < 12) & ~hole(X, Y) & ((np.abs(X) > 7.6) | (Y > 88))
     sculpt(w, (-13, 80, -26, -1, 106, -26), rings, SALT)
     sculpt(w, (-13, 80, -23, -1, 106, -23), lambda X, Y, Z: rings(X, Y, Z) & (np.hypot(X, Y - CY) < 11.4), SALT)
-    # the glass, a sunset with eight moons: lead outside and inside, colour between
-    lead = lambda X, Y, Z: rose(X, Y - CY)[0] & ~hole(X, Y)
-    sculpt(w, (-12, 80, -25, -1, 106, -25), lead, STONE, where='air')
-    pane = lambda X, Y: np.where((np.hypot(X + .5, Y + .5 - CY) < 10.9) & ~hole(X + .5, Y + .5), rose(X + .5, Y + .5 - CY, R=11.2)[1], -1)
-    w.put((-12, 80, -24, -1, 105, -24), lambda X, Y, Z: pane(X, Y) >= 0, By(lambda X, Y, Z: pane(X, Y).clip(0),
-          ['cyan_stained_glass', 'yellow_stained_glass', 'orange_stained_glass', 'pink_stained_glass', N + 'wave_pale', N + 'lamp_lens', 'purple_stained_glass']), 'air')
+    # the glass, a sunset with eight moons, two panes deep; the lead lies flush on both sides
+    def cells(x, y):
+        """share of lead in a block, colour of its glass (-1 outside)"""
+        q = [(x + i, y + j) for i in (.25, .75) for j in (.25, .75)]
+        share = sum((rose(u, v - CY)[0] & ~hole(u, v)).astype(float) for u, v in q) / 4
+        inside = (np.hypot(x + .5, y + .5 - CY) < 10.9) & (sum(hole(u, v).astype(int) for u, v in q) < 2)
+        return np.where(inside, share, 0), np.where(inside, rose(x + .5, y + .5 - CY, R=11.2)[1], -1)
+    glass = By(lambda X, Y, Z: cells(X, Y)[1].clip(0), [N + 'wave_pale', 'yellow_stained_glass', 'orange_stained_glass', 'pink_stained_glass', N + 'wave_pale', N + 'lamp_lens', 'purple_stained_glass'])
+    w.put((-12, 80, -25, -1, 105, -24), lambda X, Y, Z: cells(X, Y)[1] >= 0, glass, 'air')
+    w.put((-12, 80, -25, -1, 105, -24), lambda X, Y, Z: (cells(X, Y)[0] >= .75) & (cells(X, Y)[1] < 4), STONE.block)
     for x, y in ((-9, 93), (-7, 99), (-2, 102), (-8, 88)):                    # invisible lights: the window glows at dusk
         w.set(x, y, -23, 'light[level=13]')
     # raking cornice of the gable
@@ -569,29 +590,61 @@ def north_front(w):
     # jambs: shafts
     w.fill(-9, 72, -26, -9, 80, -26, SHAFT.block)
     pinnacle(w, -13.5, -24.0, 93, 10, 1.5)
+    # inside, left and right of the glass: tall blind lancets with a plum cloth that dried stiff
+    for c, lo, hi in ((-11, 72, 82),):
+        frame = lambda X, Y, Z, g=0.: ogive(X + .5 - c, Y + .5, 1 + g, hi, 2 + g) & (Y >= lo - g)
+        w.put((c - 3, lo - 1, -24, c + 2, hi + 4, -24), lambda X, Y, Z: frame(X, Y, Z, 1.), N + 'salt_brick', 'solid')
+        w.put((c - 3, lo, -24, c + 2, hi + 4, -24), lambda X, Y, Z: frame(X, Y, Z), 'air')
+        w.put((c - 3, lo, -25, c + 2, hi + 4, -25), lambda X, Y, Z: frame(X, Y, Z), STONE.block)
+        w.fill(c - 1, lo + 1, -24, c, hi, -24, 'purple_terracotta')
+        for yy in (lo + 1, lo + 5, hi):
+            w.fill(c - 1, yy, -24, c, yy, -24, N + 'bronze_trim')
+        w.fill(c - 1, lo, -24, c, lo, -24, N + 'bronze_grate')
+    w.fill(-20, 70, -23, -14, 70, -23, N + 'salt_brick_stairs[facing=north,half=top]', where='air')
     # the north altar bell: the only one the tower left behind, on a beam jammed into its own hole
-    sculpt(w, (-9, 94, -26, -1, 96, -23), lambda X, Y, Z: (np.abs(Y - 95.2 - X * .0) < .6) & (np.abs(Z + 24) < .9) & (np.abs(X) < 7.5), TIMBER)
-    bell(w, 0, 88, -24.0, 3.0, 6)
+    sculpt(w, (-9, 94, -30, -1, 97, -17), lambda X, Y, Z: ((np.abs(Y - 95.5) < .5) & (np.abs(X) < 1) & (Z > -26) & (Z < -18.5)) | ((np.abs(Y - 94.5) < .5) & (np.abs(Z + 24) < 1.0) & (np.abs(X) < 4.5)), TIMBER)
+    bell(w, 0, 88, -21.0, 3.0, 6, green=2)
     saint(w, -11.0, 72, -27.0)
 
 
-def saint(w, cx, y, cz, fish=1):
-    """Twelve blocks of saint on a console, holding the catch of the day."""
-    # console
-    sculpt(w, (cx - 4, y - 5, cz - 3, cx + 3, y - 1, cz + 2), lambda X, Y, Z: (np.hypot(X - cx, (Z - cz - 1) * 1.1) < 2.6 * np.clip((Y - y + 5.5) / 5, 0, 1) ** .6) & (Z < cz + 2), [SLATE, SALT], pick=By(lambda X, Y, Z: (Y >= y - 1).astype(int), [0, 1]), where='air')
+def saint(w, cx, y, cz, S=MARBLE):
+    """A marble bishop of the herring fleet: mitre, a fish hook for a crozier, and the catch held up by its tail."""
+    sculpt(w, (cx - 4, y - 5, cz - 3, cx + 3, y - 1, cz + 2), lambda X, Y, Z: (np.hypot(X - cx, (Z - cz - 1) * 1.1) < 2.9 * np.clip((Y - y + 5.5) / 5, 0, 1) ** .6) & (Z < cz + 2), [SLATE, CARVED, SALT], pick=By(lambda X, Y, Z: np.where(Y >= y - 1, 2, np.where(Y >= y - 2, 1, 0)), [0, 1, 2]), where='air')
+    a = lambda X: np.abs(X - cx)
 
-    def robe(X, Y, Z):
-        t = (Y - y) / 8.0
-        rx = np.where(t < .1, 2.1, 1.75 - .35 * t + .55 * np.clip(t - .75, 0, 1) * 2)
-        body = (t > 0) & (t < 1.02) & (((X - cx) / rx) ** 2 + ((Z - cz) / (rx * .72)) ** 2 <= 1)
-        sleeve = capsule(X, Y, Z, (cx - 1.7, y + 7.2, cz), (cx - 1.9, y + 5.0, cz - 1.2), .85) | capsule(X, Y, Z, (cx + 1.7, y + 7.2, cz), (cx + 1.9, y + 5.0, cz - 1.2), .85)
-        return body | sleeve
-    sculpt(w, (cx - 4, y, cz - 3, cx + 3, y + 8, cz + 2), robe, SALT, where='air')
-    sculpt(w, (cx - 3, y + 8, cz - 2, cx + 2, y + 11, cz + 1), lambda X, Y, Z: ell(X, Y, Z, cx, y + 9.4, cz, 1.15, 1.5, 1.1), SALT, where='air')
-    # halo
-    sculpt(w, (cx - 3, y + 7, cz + 1, cx + 2, y + 13, cz + 1), lambda X, Y, Z: (np.hypot(X - cx, Y - y - 9.8) < 2.5) & (np.hypot(X - cx, Y - y - 9.8) > 1.5), BRONZE, where='air')
-    # fish
-    sculpt(w, (cx - 5, y + 3, cz - 3, cx + 4, y + 7, cz - 1), lambda X, Y, Z: ell(X, Y, Z, cx - .4, y + 4.9, cz - 1.7, 2.9, 1.15, .8) | ((X > cx + 2.0) & (X < cx + 3.6) & (np.abs(Y - y - 4.9) < (X - cx - 1.6) * .8) & (np.abs(Z - cz + 1.7) < .5)), TILE)
+    def body(X, Y, Z):
+        t = (Y - y) / 7.5
+        rx = np.interp(t, [0, .12, .5, .8, .93, 1], [2.5, 2.1, 1.6, 2.1, 1.7, .9])
+        rz = np.interp(t, [0, .5, .8, 1], [1.6, 1.1, 1.15, .8])
+        robe = (t > 0) & (t < 1) & (((X - cx) / rx) ** 2 + ((Z - cz) / rz) ** 2 <= 1.05)
+        head = (Y > y + 7) & (Y < y + 10) & (a(X) < 1) & (np.abs(Z - cz) < 1)
+        beard = (a(X) < .5) & (Z < cz - .9) & (Z > cz - 1.6) & (Y > y + 6) & (Y < y + 8)
+        arms = capsule(X, Y, Z, (cx - 1.6, y + 6.3, cz), (cx - 3.2, y + 5.6, cz - 1.3), .8) | capsule(X, Y, Z, (cx + 1.6, y + 6.3, cz), (cx + 2.7, y + 7.2, cz - 1.5), .8)
+        return robe | head | beard | arms
+    sculpt(w, (cx - 5, y, cz - 3, cx + 4, y + 10, cz + 2), body, S, where='air')
+    f = int(np.floor(cz)) - 1                                          # vestment: hem and stole
+    w.put((cx - 4, y, cz - 3, cx + 3, y, cz + 1), None, N + 'bronze_trim', S.block)
+    w.put((cx - 1, y + 1, f - 1, cx, y + 5, f), None, N + 'plaster_rose', S.block)
+
+    def mitre(X, Y, Z):
+        v = Y - y - 10
+        return (v > 0) & (v < 5) & (a(X) < np.interp(v, [0, .5, 2.5, 5], [1.2, 1.5, 1.5, 0.])) & (np.abs(Z - cz) < 1.0)
+    sculpt(w, (cx - 3, y + 9, cz - 2, cx + 2, y + 14, cz + 1), mitre, [SALT, TRIM], pick=By(lambda X, Y, Z: (Y == y + 10).astype(int), [0, 1]), where='air')
+    ring = lambda X, Y, Z: np.abs(np.hypot(X - cx, Y - y - 10.5) - 3.2) < .5
+    sculpt(w, (cx - 5, y + 6, cz + 1, cx + 4, y + 14, cz + 1), ring, BRONZE, where='air')
+    # crozier: a boat pole that ends in a fish hook, curling away from the saint
+    px, pz = int(cx - 4), int(np.floor(cz - 1.6))
+    w.fill(px, y - 2, pz, px, y + 11, pz, N + 'timber_fence', where='air')
+    hx, hy = px - 1.0, y + 12.5
+    hook = lambda X, Y, Z: ((np.abs(np.hypot(X - hx, Y - hy) - 1.5) < .5) & ~((Y < hy) & (X > hx - .5))) | ((np.abs(X - px - .5) < .5) & (Y < hy + .5)) | ((Y < hy - .4) & (Y > hy - 1.1) & (X < hx - .5) & (X > hx - 2.4))
+    sculpt(w, (px - 4, y + 11, pz, px + 1, y + 15, pz), hook, BRONZE)
+    # the fish
+    fx, fz = cx + 3.0, cz - 2.0
+    def fish(X, Y, Z):
+        v = y + 8.2 - Y                                              # 0 at the tail, 7 at the nose
+        r = np.interp(v, [0, .5, 1.2, 1.7, 3.2, 5.4, 7.4], [1.5, 1.4, .5, .6, 1.5, 1.3, .3])
+        return (v > 0) & (v < 7.4) & (np.abs(X - fx) < r) & (np.abs(Z - fz) < np.minimum(r, 1.0)) & ~((v < 1) & (np.abs(X - fx) < .5))
+    sculpt(w, (fx - 2, y, fz - 1, fx + 1, y + 8, fz + 1), fish, [TILE, VERDI], pick=By(lambda X, Y, Z: ((X + .5 < fx) | (Y > y + 6)).astype(int), [0, 1]))
 
 
 # -- turrets on the four corners ----------------------------------------------------------------------------------------------
@@ -627,44 +680,88 @@ def turrets(w):
 
 # -- organ: two halves left and right of the portal -----------------------------------------------------------------------------
 def organ(w):
-    """Loft on brackets. A great case of three towers, a small choir organ at the rail, and nobody has paid the tuner."""
+    """Loft on brackets. A case of five tin pipes that climbs to a tower beside the portal, a small choir organ at the rail,
+    and nobody has paid the tuner since the flood."""
     x0, x1 = -17, -8
     w.fill(x0, 69, 12, x1, 69, 15, N + 'hull_planks')
     w.fill(x0, 69, 12, x1, 69, 12, N + 'hull_trim')
     for x in (x0, -13, -12, x1):
         w.fill(x, 68, 15, x, 68, 15, N + 'hull_stairs[facing=south,half=top]', where='air')
         w.set(x, 68, 14, N + 'hull_slab[type=top]')
-    # case: base, posts between the fields, cornice
     w.fill(x0, 70, 15, x1, 74, 15, N + 'hull_planks')
     w.fill(x0, 74, 14, x1, 74, 14, N + 'hull_stairs[facing=south,half=top]')
     for x in (x0, -14, -11, x1):
         w.fill(x, 70, 14, x, 74, 14, N + 'hull_rib')
-    tin, old = 'bone_block', N + 'bronze_plate'
-    top = {-17: 86, -16: 89, -15: 92, -14: 88, -13: 85, -12: 85, -11: 88, -10: 92, -9: 89, -8: 86}
+    # case wall, stepping up with the pipes, a crown of trim on every step
+    top = {-17: 82, -16: 84, -15: 86, -14: 85, -13: 83, -12: 86, -11: 90, -10: 93, -9: 93, -8: 90}
+    pipes = {-16: 14, -14: 15, -12: 15, -10: 14, -9: 14}
     for x, h in top.items():
-        front = x in (-16, -15, -10, -9)
-        z = 14 if front else 15
-        w.fill(x, 75, 15, x, h - 2, 15, N + 'hull_planks')
-        w.set(x, 75, z, N + 'cathedral_wall[up=true,north=none,south=none,east=none,west=none]')
-        w.fill(x, 76, z, x, h, z, tin if x % 2 else old)
-        w.set(x, 78, z, N + 'bronze_trim')
-        if not front:
-            w.set(x, h + 1, z, N + 'bronze_slab')
-    # crowns over the two round towers
-    for x in (-16, -10):
-        h = top[x + (x == -16)] + 1
-        w.fill(x, h, 14, x + 1, h, 15, N + 'hull_trim')
-        w.fill(x, h + 1, 14, x + 1, h + 1, 15, N + 'timber_slab')
+        w.fill(x, 75, 15, x, h, 15, N + 'hull_rib')
+        w.set(x, h + 1, 15, N + 'hull_trim'), w.set(x, h + 2, 15, N + 'timber_slab')
+    for x in (x0, -15, -13, -11, x1):                      # posts between the pipes stand proud of them
+        w.fill(x, 75, 14, x, top[x] - 1, 14, N + 'hull_rib')
+        w.set(x, top[x], 14, N + 'timber_slab')
+    for x in (-16, -14, -12, -10, -9):
+        z = 13 if x in (-10, -9) else 14
+        if z == 13:
+            w.set(x, 74, 13, N + 'hull_stairs[facing=south,half=top]')
+            w.fill(x, 75, 14, x, 91, 14, N + 'hull_rib')
+            w.set(x, 92, 13, N + 'hull_trim'), w.set(x, 92, 14, N + 'hull_trim'), w.set(x, 93, 14, N + 'timber_slab'), w.set(x, 93, 13, N + 'timber_slab')
+        h = {-16: 81, -14: 82, -12: 83, -10: 90, -9: 89}[x]
+        w.set(x, 75, z, N + 'bronze_trim')
+        w.fill(x, 76, z, x, h, z, 'bone_block')
+        w.set(x, 78, z, N + 'bronze_plate')
+        w.set(x, h + 1, z, N + 'bronze_slab')
+    w.prop(-10, 94, 14, N + 'gull_nest', facing='north')
+    for x in (-15, -10):                                   # light in the underside of the loft
+        w.set(x, 69, 13, N + 'lamp_lens')
     # the choir organ and its lamps along the rail
     for x in range(x0 + 1, x1):
-        w.prop(x, 70, 13, N + ('organ_pipes' if x % 5 else 'lectern_book'), facing='north')
+        w.prop(x, 70, 13, N + ('organ_pipes' if x != -12 else 'lectern_book'), facing='north')
     for x in (x0, x1):
         w.set(x, 70, 12, N + 'hull_rib'), w.prop(x, 71, 12, N + 'ship_lantern', facing='north')
 
 
-def pews(w):
-    """All pews of the choir, stacked by the flood in the corner. 1.5 high at the rim, up to 5 at the walls."""
-    pass
+def pews(w, rng):
+    """All pews of the choir, stacked by the flood in the corner."""
+    def H(x, z):
+        h = 5.6 - 1.05 * np.hypot(x + 21, z + 23)
+        return int(h) if h >= 2.7 else 0
+    turn = ['east', 'south', 'west', 'north']
+    for x in range(-21, -16):
+        for z in range(-23, -18):
+            for k in range(H(x, z)):
+                y = RYNEK + k
+                if w.get(x, y, z) not in ('air', 'minecraft:air'):
+                    continue
+                if min(H(x + 1, z), H(x, z + 1)) > k and k < H(x, z) - 1:
+                    w.set(x, y, z, N + 'timber_planks')
+                else:
+                    w.prop(x, y, z, N + ('pew_broken' if rng.random() < .3 else 'church_pew'), facing=turn[int(rng.integers(4))])
+
+
+def sconce(w, x, y, z, wall, lamp='ship_lantern'):
+    """Lamp on a bronze bracket; wall = the side the bracket is fixed to."""
+    w.set(x, y, z, N + f'bronze_stairs[facing={wall},half=top]')
+    w.prop(x, y + 1, z, N + lamp, facing={'west': 'east', 'east': 'west', 'north': 'south', 'south': 'north'}[wall])
+
+
+def lights(w):
+    """Lamps: on the piers towards the nave, on long chains in the aisles, candles in the niches of the aisle wall."""
+    for zc in (-18, -10, 5):
+        sconce(w, -13, 70, zc, 'west')
+        w.fill(-20, 73, zc, -20, 88, zc, 'iron_chain[axis=y]', where='air')
+        w.prop(-20, 72, zc, 'lantern', hanging='true')
+    # niches: pointed, two blocks above the floor, a small saint and his candles
+    things = ['saint_fish', 'votive_stand', 'saint_fish', 'offering_box', 'votive_stand', 'saint_fish', 'font_fish', 'saint_fish']
+    for i, c in enumerate((-20, -17, -14, -11, 5, 8, 11, 14)):
+        sculpt(w, (-22, 65, c - 2, -22, 70, c + 1), lambda X, Y, Z: ogive(Z - c, Y, 1.99, 67.5, 2.2) & (Y > 65.5), SALT)
+        w.put((-22, 66, c - 1, -22, 68, c), None, 'air')
+        w.fill(-23, 66, c - 1, -23, 68, c, STONE.block)
+        w.prop(-22, 66, c - 1, N + things[i], facing='east')
+        w.prop(-22, 66, c, N + 'candle_cluster', facing=['east', 'south', 'north'][i % 3])
+    for z0, z1 in ((-23, -10), (4, 15)):                   # string course over them
+        w.fill(-21, 70, z0, -21, 70, z1, N + 'salt_brick_stairs[facing=west,half=top]', where='air')
 
 
 def sinkhole(w):
@@ -677,17 +774,58 @@ def sinkhole(w):
 
 # -- the votive ship ---------------------------------------------------------------------------------------------------------------
 def ship(w):
-    zc, y = 5.5, 86
-    def hull(X, Y, Z):
-        s = (Z - zc) / 7.0
-        half = 2.1 * np.sqrt(np.clip(1 - np.abs(s) ** 2.4, 0, 1)) * np.clip((Y - y + 1.2) / 3.0, 0, 1) ** .6
-        sheer = y + 3 + 1.6 * s ** 2
-        return (np.abs(X) < half) & (Y > y) & (Y < sheer)
-    sculpt(w, (-3, y, -2, -1, y + 5, 13), hull, [HULL, SALT], pick=By(lambda X, Y, Z: (Y >= y + 3).astype(int), [0, 1]))
-    for z, h in ((3, 9), (8, 7)):
-        w.fill(-1, y + 3, z, -1, y + 3 + h, z, N + 'timber_fence', where='air')
-        w.fill(-3, y + 6, z, -1, y + 8, z, 'white_wool')
+    """The votive ship of the herring fleet: three hundred years of waiting for water, then too much at once."""
+    zc, y = 5.0, 86
+
+    def half(Z, Y):
+        s = (Z - zc) / 8.0
+        bow = np.where(s < 0, 2.0, 5.0)                                  # sharp bow in the north, broad stern
+        return 2.9 * np.sqrt(np.clip(1 - np.abs(s) ** bow, 0, 1)) * np.interp(Y - y, [0, .5, 1.5, 3, 4.5], [.15, .45, .82, 1, 1])
+    sheer = lambda Z: y + 3.5 + 2.2 * np.clip(np.abs((Z - zc) / 8.0) - .45, 0, 1) ** 1.2 * 1.8
+    hull = lambda X, Y, Z: (np.abs(X) < half(Z, Y)) & (Y > y) & (Y < sheer(Z)) & ~((np.abs(X) < half(Z, Y) - 1.) & (Y > y + 3))
+    sculpt(w, (-4, y, -4, -1, y + 6, 13), hull, [HULL, Fam(N + 'hull_trim', N + 'hull_slab', N + 'hull_stairs')], pick=By(lambda X, Y, Z: (Y == y + 3).astype(int), [0, 1]))
+    w.fill(-1, y - 1, -1, -1, y - 1, 11, N + 'timber_beam[axis=z]')          # keel
+    w.fill(-1, y - 1, 12, -1, y + 3, 12, N + 'timber_beam')                  # rudder
+    w.fill(-1, y + 5, -6, -1, y + 5, -3, N + 'timber_beam[axis=z]')          # bowsprit
+    for z, h, yards in ((2, 9, ((5, 3, 2), (8, 2, 1))), (8, 8, ((4, 3, 2), (7, 2, 1)))):
+        w.fill(-1, y + 3, z, -1, y + 2 + h, z, N + 'timber_beam', where='air')
+        for yy, hw, tall in yards:                                           # yard and a sail full of old wind
+            w.fill(-hw - 1, y + yy + tall, z - 1, -1, y + yy + tall, z - 1, N + 'timber_beam[axis=x]')
+            w.put((-hw - 1, y + yy, z - 2, -1, y + yy + tall - 1, z - 1), lambda X, Y, Z: (Z == z - 1) == (X < -hw + 1), N + 'plaster_ivory', 'air')
+    w.fill(-1, y + 3, 5, -1, y + 12, 5, 'iron_chain[axis=y]', where='air')
+    w.prop(-3, y + 5, 11, N + 'ship_lantern', facing='south')
 
 
 def decorate(w, rng):
-    pass
+    """What must not repeat. West: the sea stayed. East: the parish came back and is tidying up."""
+    y = RYNEK
+    sea = ['sea_stars', 'shells_scatter', 'mussel_clump', 'sea_grass', 'kelp_tuft', 'barnacle_patch', 'tide_puddle', 'glass_shards', 'driftwood', 'anemone', 'sea_urchins']
+    folk = ['candle_cluster', 'glass_shards', 'shells_scatter', 'candle_cluster', 'message_bottles', 'sea_stars', 'rope_coil', 'umbrella', 'glass_shards', 'tide_puddle']
+    turn = ['north', 'south', 'east', 'west']
+
+    def edge(x, z):
+        """free floor beside a wall or a pier"""
+        return w.get(x, y, z) == 'minecraft:air' and w.solid(x, y - 1, z, x, y - 1, z).all() and \
+            any(w.solid(x + a, y, z + b, x + a, y, z + b).all() for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+    for x in range(-22, 22):
+        for z in list(range(-24, 16)) + [19, 20, 23, 24]:
+            if -9 <= x <= 8 or not edge(x, z) or (-8 < z < 2 and abs(x + .5) > 19):
+                continue
+            if rng.random() < .30:
+                w.prop(x, y, z, N + str(rng.choice(sea if x < 0 else folk)), facing=str(rng.choice(turn)))
+    # shards of the rose at the foot of the stair and under the hole
+    for x, z in ((-9, -12), (-10, -10), (9, -11), (-9, -20), (8, -14), (-11, -23), (10, -21), (8, -23)):
+        if w.get(x, y, z) == 'minecraft:air':
+            w.prop(x, y, z, N + 'glass_shards', facing=str(rng.choice(turn)))
+    # walls: starfish in the west, hymn numbers in the east (all of them wrong)
+    for x, yy, z, f, n in ((-21, 73, -21, 'east', 'starfish_wall'), (-21, 72, 6, 'east', 'starfish_wall'), (-21, 74, -9, 'east', 'starfish_wall'), (-21, 68, -8, 'east', 'life_ring'),
+                           (20, 68, 2, 'west', 'hymn_board'), (20, 73, -19, 'west', 'hymn_board'), (20, 73, 7, 'west', 'life_ring'), (20, 68, -8, 'west', 'hymn_board'),
+                           (-13, 68, -10, 'east', 'hymn_board'), (12, 68, 5, 'west', 'hymn_board'), (-13, 68, 5, 'east', 'starfish_wall'), (12, 68, -18, 'west', 'life_ring')):
+        if w.get(x, yy, z) == 'minecraft:air':
+            w.prop(x, yy, z, N + n, facing=f)
+    # what grew: sea grapes that glow a little, grey weed on the arches
+    vine = ('cave_vines_plant[berries=true]', 'cave_vines[berries=true]')
+    for bx0, dens, seed in (((-25, 82, -20, -15, 96, 7), .16, 1), ((-13, 84, 3, -2, 104, 6), .10, 2), ((-20, 70, -23, -9, 92, -20), .05, 3), ((-16, 67, 15, -9, 69, 15), .30, 4)):
+        w.hang(bx0, vine[0], dens, (2, 6), 5, 500 + seed, tip=vine[1])
+        m = (-1 - bx0[3], bx0[1], bx0[2], -1 - bx0[0], bx0[4], bx0[5])
+        w.hang(m, 'pale_hanging_moss', dens * 1.6, (2, 7), 5, 510 + seed, tip='pale_hanging_moss[tip=true]')

@@ -97,8 +97,8 @@ def lancet(cube, face, cx, y0, w, h, glass=None, frame=1.5, axis=None):
     cube.paint(face, fn)
 
 
-def ivy_fn(density=.8, thin=1.0):
-    """Leaves in clusters: 3 texel leaves on a jittered grid, thinner towards the free (lower) end."""
+def ivy_fn(density=.8, thin=1.0, climb=False):
+    """Leaves in clusters: 3 texel leaves on a jittered grid, thinner towards the free end (the lower one, or the upper one of a climber)."""
     def fn(t):
         S = 3
         shape = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool)
@@ -109,6 +109,7 @@ def ivy_fn(density=.8, thin=1.0):
         for gy in range(-1, t.h // S + 2):
             for gx in range(-1, t.w // S + 2):
                 f = gy * S / max(t.h, 1)
+                f = max(1 - f, 0) if climb else max(f, 0)
                 edge = min(gx * S, t.w - gx * S) / max(t.w / 2, 1)
                 if rng.random() > density * (1.12 - thin * f ** 1.6) * (.72 + .5 * edge):
                     continue
@@ -120,15 +121,15 @@ def ivy_fn(density=.8, thin=1.0):
                         u, v = x0 + xx, y0 + yy
                         if shape[yy, xx] and 0 <= u < t.w and 0 <= v < t.h:
                             on[v, u], tone[v, u], kind[v, u] = True, tn + (.12 if yy == 0 else -.06 if yy == 2 else .02), kd
-        t.lvl = .50 + tone + .12 * (1 - t.v / max(t.h, 1))
+        t.lvl = .50 + tone + .12 * (1 - t.v / max(t.h, 1)) + .05 * (t.n[1] > .5)
         t.set(kind & on, ramp=IVY2)
         t.lock[:] = True
         t.cut(~on)
     return fn
 
 
-def ivy(density=.8, thin=1.0):
-    return mat.custom(IVY, fn=ivy_fn(density, thin), level=.5, ao=0, contact=0, edge=0)
+def ivy(density=.8, thin=1.0, climb=False):
+    return mat.custom(IVY, fn=ivy_fn(density, thin, climb), level=.5, ao=0, contact=0, edge=0)
 
 
 # ------------------------------------------------------------------------------------------------ small paint helpers

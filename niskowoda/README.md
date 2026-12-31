@@ -27,7 +27,7 @@ Każdy potrzebuje tego samego pliku moda.
   spawn-protection=0
   ```
 
-Mieści się 8 graczy. Kto dołączy później, ogląda mecz i wejdzie do następnego.
+Mieści się 8 graczy. Kto dołączy w trakcie meczu, przejmuje jednego z botów. Dziewiąta osoba ogląda.
 
 ## Sterowanie
 

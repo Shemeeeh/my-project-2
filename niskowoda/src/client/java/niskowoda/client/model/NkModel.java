@@ -122,7 +122,7 @@ public final class NkModel {
 					if (t.t.length > 0) tr.add(t);
 				}
 			}
-			if (o.has("timeline")) for (var e : o.getAsJsonObject("timeline").entrySet()) { String s = e.getValue().isJsonArray() ? e.getValue().getAsJsonArray().get(0).getAsString() : e.getValue().getAsString(); events.add(Map.entry(Float.parseFloat(e.getKey()), s)); }
+			if (o.has("timeline")) for (var e : o.getAsJsonObject("timeline").entrySet()) { float at = Float.parseFloat(e.getKey()); if (e.getValue().isJsonArray()) for (JsonElement w : e.getValue().getAsJsonArray()) events.add(Map.entry(at, w.getAsString())); else events.add(Map.entry(at, e.getValue().getAsString())); }
 			tracks = tr.toArray(new Track[0]);
 		}
 

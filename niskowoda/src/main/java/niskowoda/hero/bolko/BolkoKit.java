@@ -250,7 +250,7 @@ public final class BolkoKit extends Kit {
 
 	private void rise(Deployable d) {
 		Vec3 w = h.in.move.scale(0.24);
-		d.vel = new Vec3(d.vel.x * 0.85 + w.x * 0.15, Math.min(0.34, (roof - d.pos.y) * 0.13), d.vel.z * 0.85 + w.z * 0.15); Body.move(d, d.vel, 0);
+		d.vel = new Vec3(d.vel.x * 0.85 + w.x * 0.15, Math.clamp((m.tick - d.bornTick - 3) / 5.0, 0, 1) * Math.min(0.34, (roof - d.pos.y) * 0.13), d.vel.z * 0.85 + w.z * 0.15); Body.move(d, d.vel, 0);
 		if (m.tick % 2 == 0 && below != null) below.moveTo(m.ground(d.pos.add(0, 0.3, 0)));
 	}
 

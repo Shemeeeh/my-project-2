@@ -47,8 +47,10 @@ public final class SirkielKit extends Kit {
 	/** Ticks until the cord is tight. */
 	public static final int TIGHT = 11;
 	private static final double MIN_AREA = 12, MAX_AREA = 150;
+	/** Zones that somebody has put on the floor and that a rubber takes away. Other zones only show a state or a warning. */
+	private static final Set<String> SMALL = Set.of("kafel.dym", "kafel.kromka", "glusza.cisza", "krynia.pas_wody", "krynia.pas_zaru.strip", "pomalu.dol", "sirkiel.figura", "sirkiel.cieciwa");
 	/** Ultimates that live as zones. The rubber only shortens them. */
-	private static final Set<String> GREAT = Set.of("hopsa.moon");
+	private static final Set<String> GREAT = Set.of("hopsa.moon", "sirkiel.kolo");
 
 	/** One point of the drawn line; joined = the pen did not leave the paper since the previous one. */
 	private record Dot(int id, Vec3 p, int born, boolean joined) {}
@@ -279,13 +281,15 @@ public final class SirkielKit extends Kit {
 		return true;
 	}
 
+	private boolean drawn(Zone z) { return !z.dead && z.team == h.team.opposite() && (SMALL.contains(z.kind) || GREAT.contains(z.kind)); }
+
 	/** Rubs out everything the enemy has made here. */
 	private void rub(Vec3 at) {
 		float r = 2.5f; int n = 0; Vec3 c = at.add(0, 0.5, 0);
 		for (Zone z : m.zones()) {
-			if (z.dead || z.team != h.team.opposite() || Math.abs(z.pos.y - at.y) > 5 || flat(z.pos, at) > r + z.radius * 0.7 && !(z.b >= 1 && z.a >= z.b && z.a <= 40 && z.inStrip(at, 4))) continue;
+			if (!drawn(z) || Math.abs(z.pos.y - at.y) > 5 || flat(z.pos, at) > r + z.radius * 0.7 && !(z.b >= 1 && z.a >= z.b && z.a <= 40 && z.inStrip(at, 4))) continue;
 			n++; m.fx("sirkiel.erased", null, z.pos, Vec3.ZERO, Math.min(4, z.radius), 0);
-			if (!GREAT.contains(z.kind)) z.cancel(); else if (z.ticks - z.age > 45) { z.ticks -= 40; m.sendZone(z); } else z.cancel();
+			if (SMALL.contains(z.kind)) z.cancel(); else if (z.ticks - z.age > 45) { z.ticks -= 40; m.sendZone(z); } else z.cancel();
 		}
 		for (TempBlocks.Group g : m.blocks.near(c, r)) {
 			if (g.by == null || g.by.team != h.team.opposite()) continue;
@@ -370,7 +374,7 @@ public final class SirkielKit extends Kit {
 	private Vec3 worthRubbing(Brain b) {
 		for (Hero o : combat.allyHeroesIn(h, h.pos, 14, true)) if (o.status.stunned() || o.status.has(Status.Type.ROOT) || o.status.has(Status.Type.SILENCE)) return o.pos;
 		for (Unit u : m.units()) if (u instanceof Deployable d && d.alive() && d.team == h.team.opposite() && d.dist(h) < 15) return d.pos;
-		for (Zone z : m.zones()) if (!z.dead && z.team == h.team.opposite() && z.ticks - z.age > 40 && z.radius > 1 && z.pos.distanceTo(h.pos) < 15) return z.pos;
+		for (Zone z : m.zones()) if (drawn(z) && z.ticks - z.age > 40 && z.pos.distanceTo(h.pos) < 15) return z.pos;
 		return null;
 	}
 }

@@ -126,6 +126,7 @@ iron = mat.iron(IRON, hammered=.35, shine=.3)
 frame = mat.iron(IRON, hammered=.2, rivets=True, rivet_every=5)
 eyelid = mat.plain(ROSE.tweak(dl=-.07), level=.6, ao=.25, contact=.3)
 lid_under = mat.iron(STEEL, level=.62, ao=0, contact=0, face=0, grad=0)
+rod = mat.iron(STEEL, hammered=.2, shine=.7, level=.5, ao=0, contact=0, grad=.3)
 steel = mat.iron(STEEL, hammered=.3, shine=.7, level=.5)
 pipe = mat.custom(IRON, fn=pipe_fn, level=.46, edge=1.2, name='pipe')
 brass = mat.brass(BRASS, shine=.8, hammered=.2, level=.52)
@@ -431,7 +432,7 @@ def arm(sd, s, S, E, H, mt):
     f.limb(E - u * 2.5, E + u * 1.8, 5.4, iron)
     f.limb(E, H, 4.8, pipe, grow=.6)
     h = f.bone('hand_' + sd, H)
-    h.limb(H - u * 7, H, 3.2, steel)                                                      # the pipes are telescopes: this one is hidden until he reaches far
+    f.bone('tele_' + sd, H).limb(H - u * 12, H, 3.4, rod)                               # the pipes are telescopes: this one is hidden until he reaches far
     return a, f, h
 
 

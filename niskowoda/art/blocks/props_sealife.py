@@ -128,7 +128,7 @@ def coral_brain(p, v):
         barnacles(p, [(3, 0, 3.4, 2.4), (4.4, 0, 1.8, 1.6)])
 
 
-@prop('anemone', 'sealife', 'Ukwiał', 'Anemone', sound='slime', shape=(3, 0, 3, 13, 8, 13), solid=False, variants=3)
+@prop('anemone', 'sealife', 'Ukwiał', 'Anemone', sound='slime_block', shape=(3, 0, 3, 13, 8, 13), solid=False, variants=3)
 def anemone(p, v):
     r = (CORAL_R, SEAGLASS, CORAL_L)[v]
     body, tn = mat.custom(r, fn=lambda t: t.add(t.ring % 3 == 0, -.7 * t.mat.st) if t.side else None, level=.42, edge=0), tips(r, 1.6)

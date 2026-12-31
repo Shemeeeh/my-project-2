@@ -35,6 +35,8 @@ INK, LINE = '#2a1c22', '#6e3a34'
 skin = mat.skin(SKIN)
 face = mat.skin(SKIN, level=.70, ao=.55, contact=.55)
 flush = mat.skin(FLUSH, level=.72, ao=.5, contact=.4)
+apple = mat.skin(SKIN.mix('#b0453c', .40), level=.66, ao=.5, contact=.5)
+snout = mat.skin(SKIN.mix('#c25a45', .20), level=.80, ao=.35, contact=.5)
 linen = mat.linen(LINEN, detail=.6, level=.60)
 sleeve = mat.linen(LINEN, detail=.6, level=.62, ao=.3, contact=.35)                            # arms move a lot: little baked shadow
 bare = mat.skin(SKIN, level=.68, ao=.15, contact=.2, grad=.3)
@@ -205,18 +207,19 @@ head = chest.bone('head', (0, 20.8, -.6), (8, 16, 3))
 skull = head.cube((-5, 22.6, -5), (10, 7.8, 9), face)
 head.cube((-4.1, 20.7, -4.6), (8.2, 2.4, 7), face)                                              # jaw line, narrower
 for k in (-1, 1):
-    c = head.cube((3.4 * k - 1.7, 22.6, -5.5), (3.4, 2.2, 2.4), flush, rot=(0, 0, 9 * k))       # cheeks, apple red from the wind
+    c = head.cube((3.4 * k - 1.7, 22.6, -5.5), (3.4, 2.2, 2.4), apple, rot=(0, 0, 9 * k))       # cheeks, apple red from the wind
+    c.art('north', '..o.' if k < 0 else '.o..', {'o': '+1'}, at=(0, 0))
     head.cube((3.0 * k - 1.2, 20.3, -4.9), (2.4, 1.8, 4), face, rot=(0, 0, 10 * k))             # jowls
     head.cube((5.1 * k - .5, 22.2, -2.6), (1, 1.4, 1), face)                                    # ear lobe with a copper ring
     head.box((5.5 * k, 21.6, -2.1), (.7, 1.3, .9), mat.flat('#e39a6c'), rot=(0, 0, 6 * k))
     for y, a in ((26.7, 24), (25.9, 2), (25.1, -20)):                                           # crow's feet run around the temple
         head.box((4.62 * k, y, -4.5), (1, .32, 1.3), crease, rot=(0, 0, a * k))
-head.box((-3.6, 23.1, -5.75), (.9, .9, .3), mat.flat('#6b3f36'))                                # a mole
+head.box((-3.7, 23.0, -5.75), (.65, .65, .3), mat.flat('#7a4a3c'))                                # a mole
 head.cube((-4.6, 27.4, -5.5), (9.2, 1.2, 1.2), face, rot=(6, 0, 0))                             # brow ridge
 nose = head.bone('nose', (0, 26, -5))
-nose.cube((-1.1, 24.4, -6.5), (2.2, 3.2, 1.8), face, rot=(-14, 0, 0))
-nose.cube((-2.4, 23.1, -6.5), (4.8, 1.5, 1.6), flush)
-nose.cube((-1.5, 23, -7.9), (3, 2.1, 2.6), flush, rot=(-8, 0, 0)).art('north', """
+nose.cube((-.8, 24.4, -6.4), (1.6, 3.4, 1.8), snout, rot=(-14, 0, 0), tone=-.04)
+nose.cube((-2.1, 23.1, -6.6), (4.2, 1.4, 1.6), snout, tone=-.10)
+nose.cube((-1.4, 23, -8), (2.8, 2, 2.7), snout, rot=(-8, 0, 0)).art('north', """
 o..
 ...
 """, {'o': '+1'}, at=(0, 0))
@@ -227,8 +230,8 @@ fold = head.bone('fold', (2.5, 23.2, -5.4), (0, 0, 21))                         
 fold.cube((2.35, 20.9, -5.47), (.34, 2.3, .5), crease)
 jaw = head.bone('jaw', (0, 22.2, -1))
 jaw.cube((-2.9, 19.9, -5.2), (5.8, 2, 4), face)
-jaw.cube((-1.6, 21.1, -5.65), (3.2, .8, .7), mat.skin(SKIN.mix('#a8453f', .42), level=.6))      # lower lip
-jaw.cube((-1.6, 19.5, -5.7), (3.2, 1.4, 1.4), face, rot=(-8, 0, 0))                             # chin
+jaw.cube((-1.3, 21.1, -5.6), (2.6, .7, .7), mat.skin(SKIN.mix('#a8453f', .42), level=.6))      # lower lip
+jaw.cube((-1.4, 19.4, -5.6), (2.8, 1.4, 1.4), face, rot=(-8, 0, 0), tone=.04)                             # chin
 mouth = head.bone('mouth', (0, 22, -5.4), (0, 0, 2))
 mouth.cube((-2.1, 21.8, -5.6), (4, .5, .3), ink)
 corner = mouth.bone('smirk', (1.8, 22, -5.4), (0, 0, 38))
@@ -468,6 +471,57 @@ def smooth_euler(R, bind):
 
 
 SIM = {}                                                                                        # simulated bucket motion of the first pass, chest space
+LIFT = {}                                                                                       # (clip, side) -> (times, units): how far a bucket would sink into the floor
+SLACK = 6.0                                                                                     # so much the chain can go slack; beyond that the yoke has to give way
+
+
+def give_way(c, name):
+    """A bucket that touches the ground stands on it: the links of its chain slide together, then the yoke is pushed up on that side."""
+    need = {}
+    for s in KS:
+        if (name, s) not in LIFT:
+            continue
+        T, V = LIFT[(name, s)]
+        if name == 'death':                                                                      # it tumbles: straight up, whatever way the chain points
+            c.adds.append(('bucket_' + s, 'pos', lambda t, T=T, V=V: np.stack([np.interp(t, T, V[:, k]) for k in range(3)], -1)))
+            continue
+        need[s] = lambda t, T=T, V=V: np.interp(t, T, V)
+        for b in ('chain_%s2', 'chain_%s3', 'chain_%s4', 'bucket_%s'):
+            c.adds.append((b % s, 'pos', lambda t, f=need[s]: np.stack([0 * t, np.minimum(f(t), SLACK) / 4, 0 * t], -1)))
+    if any(np.max(LIFT[(name, s)][1]) > SLACK for s in need):
+        def rest(s, t):
+            return np.maximum(need[s](t) - SLACK, 0) if s in need else 0 * t
+        c.adds.append(('yoke', 'rot', lambda t: np.stack([0 * t, 0 * t, np.degrees(np.arctan((rest('r', t) - rest('l', t)) / 21))], -1)))
+        c.adds.append(('yoke', 'pos', lambda t: np.stack([0 * t, np.minimum(rest('l', t), rest('r', t)), 0 * t], -1)))
+
+
+def sinking():
+    """Plays the files that were just written and notes where a bucket goes through the floor. True when something changed."""
+    from nk.runtime import Rig
+    rig, worst = Rig('krynia'), 0
+    for name, c in rig.clips.items():
+        ts = np.linspace(0, c['length'], int(round(c['length'] * 60)) + 1)
+        W = np.array(rig.play(name, ts))
+        for s in KS:
+            q = rig.B == rig.names.index('bucket_' + s)
+            low = (np.einsum('tij,qkj->tqki', W[:, rig.names.index('bucket_' + s), :3, :3], rig.V[q]) + W[:, rig.names.index('bucket_' + s), None, None, :3, 3])[..., 1].min((1, 2))
+            v = np.maximum(.2 - low, 0)
+            worst = max(worst, v.max())
+            if v.max() < .5:
+                continue
+            loop = c['loop'] is True
+            pad = np.concatenate([v[-7:-1], v, v[1:7]]) if loop else np.concatenate([np.repeat(v[:1], 6), v, np.repeat(v[-1:], 6)])
+            wide = np.array([pad[i - 3:i + 4].max() for i in range(3, len(pad) - 3)])
+            k = np.array([1, 2, 3, 2, 1]) / 9
+            v = np.convolve(wide, k, 'same')[3:-3]
+            old = LIFT.get((name, s))
+            if name == 'death':
+                R = W[:, rig.names.index('chain_%s4' % s), :3, :3]
+                LIFT[(name, s)] = (ts, v[:, None] * R[:, 1, :] / np.linalg.norm(R[:, 1, :], axis=1, keepdims=True) + (old[1] if old else 0))
+                continue
+            LIFT[(name, s)] = (ts, v * .95 + (np.interp(ts, *old) if old else 0))
+    print('buckets sink at most %.1f units' % worst)
+    return worst > 1
 
 
 class Act:
@@ -537,6 +591,7 @@ class Act:
 
     def done(self):
         c, L = self.c, self.L
+        give_way(c, self.name)
         n = max(int(round(L * 60)), 12)
         ts = np.linspace(0, L, n + 1)
         keyed = {b for b, _ in c.keys} | {b for b, _, _ in c.adds}
@@ -882,7 +937,7 @@ def clips():
     a = Act('a3', .6)
     B0 = {'body': dict(rot=(0, 0, 0), pos=(0, -.35, 0)), 'root': (0, 0, 0)}
     a.key(0, merge(CALM, U, B0, {'chain_l1': (0, 0, 0), 'chain_r1': (0, 0, 0), 'chain_l2': (0, 0, 0), 'chain_r2': (0, 0, 0)}))
-    a.key(.11, merge(STRAIN, {'body': dict(rot=(-4, -24, 0), pos=(0, -3.4, 0)), 'root': (0, -20, 0), 'torso': (-10, -16, 0), 'chest': (-10, -14, 0), 'head': (12, 24, 0), 'yoke': dict(rot=(0, -8, 0), pos=(0, -.4, 0)),
+    a.key(.11, merge(STRAIN, {'body': dict(rot=(-4, -24, 0), pos=(0, -2.6, 0)), 'root': (0, -20, 0), 'torso': (-8, -16, 0), 'chest': (-8, -14, 0), 'head': (12, 24, 0), 'yoke': dict(rot=(0, -8, -9), pos=(0, 1.4, 0)),
                               'chain_l1': (-20, 0, -10), 'chain_r1': (20, 0, 10)}), 'out_cubic')
     a.key(.35, merge(mood(jaw=16, brow_l=(-.3, 10), brow_r=(-.3, 10), lid_l=1.5, lid_r=1.4, smile=.6), {'body': dict(rot=(6, 14, 0), pos=(0, -1.6, 0)), 'root': (0, 250, 0), 'torso': (4, 12, 0), 'chest': (4, 12, 0), 'head': (0, 26, 0), 'yoke': dict(rot=(0, 8, 0), pos=(0, 1.2, 0)),
                               'yoke_l': (0, 0, -8), 'yoke_r': (0, 0, 8), 'chain_l1': (0, 0, -98), 'chain_r1': (0, 0, 98), 'chain_l2': (0, 0, -12), 'chain_r2': (0, 0, 12)}), 'in_quad')
@@ -1070,5 +1125,11 @@ def clips():
 if __name__ == '__main__':
     clips()
     m.save()
+    for _ in range(3):                                                                           # play it, lift the buckets off the floor, build again
+        if not sinking():
+            break
+        m.clips.clear()
+        clips()
+        m.save()
     for x in m.notes:
         print('note:', x)

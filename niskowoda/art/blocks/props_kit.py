@@ -285,6 +285,15 @@ class Prop(Group):
             os.makedirs(os.path.dirname(x), exist_ok=True)
         put(t, None, Image.fromarray(rgba))
         head = {k: v for k, v in out.items() if k != 'elements'}
+        # the game refuses elements outside -16..32: shrink the whole prop a little around its foot
+        k = min([1.0] + [(32 - o) / (e[q][n] - o) if e[q][n] > 32 else (o + 16) / (o - e[q][n]) for e in els for q in ('from', 'to') for n, o in enumerate((8, 0, 8)) if not -16 <= e[q][n] <= 32])
+        if k < 1:
+            k -= 1e-3
+            fit = lambda v: rn(np.array((8, 0, 8)) + (np.array(v, float) - (8, 0, 8)) * k)
+            for e in els:
+                e['from'], e['to'] = fit(e['from']), fit(e['to'])
+                if 'rotation' in e:
+                    e['rotation']['origin'] = fit(e['rotation']['origin'])
         txt = json.dumps(head, indent=1)[:-2] + ',\n "elements": [\n  ' + ',\n  '.join(json.dumps(e) for e in els) + '\n ]\n}\n'
         put(j, txt)
         used = int(self.m._used.sum())

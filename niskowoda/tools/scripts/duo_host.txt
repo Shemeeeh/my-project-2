@@ -1,0 +1,13 @@
+# two-player test, first game; see duo_guest.txt
+lobby
+host 25577
+wait 400
+shot d0_host_lobby
+cmd match hopsa 1
+joined
+wait 200
+units hero
+score
+shot d1_host
+wait 500
+score

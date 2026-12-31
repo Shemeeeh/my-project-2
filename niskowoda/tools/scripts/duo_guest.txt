@@ -1,0 +1,16 @@
+# two-player test, second game: NK_NAME=Second
+title
+join 127.0.0.1:25577
+wait 40
+shot d0_guest_lobby
+joined
+wait 160
+units hero
+self
+move 1 0
+hold p 60
+wait 100
+self
+shot d1_guest
+wait 200
+score

@@ -5,7 +5,9 @@ The wave is one implicit shape described along the shore: every column gets s (w
 the map; 121 = north-west corner; 162-262 = west; 303 = south-west corner; 424 = south, middle) and q (blocks out from the
 foot of the water). KEYS gives crest height, how far the water stands back and how much it curls for every s."""
 import numpy as np
-from nkmap import noise, By, Fam
+from PIL import Image, ImageDraw
+from scipy import ndimage
+from nkmap import World, noise, By, Fam, Mix
 from nkmap.layout import *
 from nkmap.palette import P
 
@@ -155,18 +157,19 @@ class Wave:
         # face: indigo foot, light crest, and streaks that follow the water
         t = np.interp(h, [0, .12, .30, .50, .72, .90, 1.0], [0, .5, 1.3, 2.3, 3.3, 4.2, 4.9])
         t = t + np.where(flow > .56, .4 + 1.3 * smooth((flow - .56) / .12), -1.0 * smooth((.44 - flow) / .12)) * smooth((h - .04) / .15)
+        t = t + 1.1 * smooth((S - 140) / 25) * smooth((325 - S) / 30) * smooth((h - .08) / .2)     # far from the lanes the haze eats dark water
         # foam drawn out of the crest: long fingers that grow thin on the way down, a lace edge around them
         pen = np.abs(flow - .60)
-        thick = .012 + .02 * noise.fbm(S, V, 0, 22, 2, 913) + (.10 + .16 * fK) * smooth((h - .74) / .26) ** 1.5
-        gate = noise.fbm(S, V * .5, 0, 26, 2, 911) + .9 * smooth((h - .55) / .4) - .62
-        t = np.where((gate > -.04) & (pen < thick + .035), np.maximum(t, 5.4), t)
+        thick = .012 + .02 * noise.fbm(S, V, 0, 22, 2, 913) + (.05 + .06 * fK) * smooth((h - .78) / .22) ** 1.5
+        gate = noise.fbm(S, V * .5, 0, 26, 2, 911) + .9 * smooth((h - .55) / .4) - .62 - 1.5 * fK * smooth((h - .48) / .2)
+        t = np.where((gate > -.02) & (pen < thick + .02), np.maximum(t, 5.4), t)
         t = np.where((gate > 0) & (pen < thick), 6.5, t)
         # foam that ran out over the sand
         f = 1.6 * (noise.fbm(S, V * 2, 0, 8, 3, 914) + .25) - h / .045
         t = np.where(f > .35, 6.5, np.where(f > 0, 5.4, t))
         t, fl = self.flat(t), self.flat(flow)
         # the falling lip: glass above and below, foam where it breaks
-        fringe = 1.2 + (3.5 * F + 5 * noise.fbm(s, 11, 0, 6, 2, 918)) * (0.3 + .7 * K)
+        fringe = 1.0 + (3.0 * F + 4 * noise.fbm(s, 11, 0, 6, 2, 918)) * (0.3 + .7 * K) * np.where(Y + 2.5 > self.top, 1, .55)
         o = 3.7 + 1.5 * (fl - .5) + .8 * u
         o = np.where(edge < fringe, 6.5, np.where(edge < fringe + 1.8, 5.4, o))
         t = np.where(self.lip, np.where(Y + 2.5 > self.top, o, np.maximum(np.minimum(t, 4.4), o)), t)
@@ -208,9 +211,10 @@ class Wave:
         self.eye = claw
 
 
-# skin and what shines through it, from the foot to the crest
-SKIN = [(N + 'wave_abyss', N + 'black_silt'), (N + 'wave_deep', N + 'black_silt'), (N + 'wave_mid', 'blue_ice'), (N + 'wave_glass', 'blue_ice'),
-        (N + 'wave_pale', 'packed_ice'), (N + 'wave_lace', 'snow_block'), (N + 'wave_foam', 'snow_block')]
+# skin and what is behind it, from the foot to the crest. The clear water blocks have no top and bottom face, so what is
+# behind shows raw on every ledge: keep it in the colour of water
+SKIN = [(N + 'wave_abyss', N + 'black_silt'), (N + 'wave_deep', 'cyan_terracotta'), (N + 'wave_mid', 'prismarine'), (N + 'wave_glass', 'prismarine'),
+        (N + 'wave_pale', N + 'plaster_teal'), (N + 'wave_lace', N + 'plaster_teal'), (N + 'wave_foam', 'snow_block')]
 
 
 def shell(m):
@@ -228,30 +232,472 @@ def water(w, wave):
     wave.skin = skin = shell(wave.solid)
     w.put(ALL, cell(wave.solid & ~skin & ~wave.over), By(cell(k), [b for _, b in SKIN]))
     w.put(ALL, cell(skin), By(cell(k), [a for a, _ in SKIN]))
+    # thin water that is seen from below or from above needs a block with all six faces; the sea behind is not seen through at all
+    flat = np.zeros_like(skin)
+    flat[1:] |= skin[1:] & ~wave.solid[:-1]
+    flat[:-1] |= skin[:-1] & ~wave.solid[1:]
+    w.put(ALL, cell(flat & wave.over & (k < 5)), 'cyan_stained_glass')
+    w.put(ALL, cell(skin & ~wave.over & (k < 5) & (wave.q > QC + 1.5) & (wave.q + wave.flat(wave.push) > 6)), By(cell(k), ['dark_prismarine', 'dark_prismarine', 'dark_prismarine', 'prismarine', 'prismarine']))
 
 
 def spray(w, wave):
-    """Drops that left the lip and never came down."""
+    """Drops that left the lip and never came down: clusters torn off the fingers, single beads further out."""
     s, q, H = wave.s[None], wave.q[None], wave.H[None]
     K = along(CURL, wave.s)[None]
-    Lr = lip(wave.s)[0][None]
-    out = -q - Lr                                                              # in front of the edge
-    up = wave.Y - H
-    near = np.exp(-(np.maximum(out, 0) / 5.0) - np.maximum(up, 0) / 5.0 - np.maximum(-up - 12, 0) / 3.0)
-    p = near * K * .075 * smooth((noise.fbm(s, 3, 0, 14, 2, 951) - .35) / .3) * (out > -Lr - 2)
-    m = (noise.white(wave.X, wave.Y, wave.Z, 952) < p) & ~wave.solid & (wave.Y > 100) & (wave.Y < 143)
-    w.put(ALL, cell(m), {N + 'wave_foam': 4, 'snow[layers=4]': 2, 'snow[layers=2]': 2}, where='air')
+    Lr, _, _, F = (v[None] for v in lip(wave.s))
+    out, up = -q - Lr, wave.Y - H                                              # in front of the edge, above the crest
+    near = np.exp(-np.maximum(out, 0) / 3.0 - np.maximum(up, 0) / 3.2 - np.maximum(-up - 10, 0) / 3.0)
+    p = near * K * smooth((noise.fbm(s, 3, 0, 11, 2, 951) - .52) / .25) * (out > -Lr) * (.4 + F)
+    n = noise.white(wave.X, wave.Y, wave.Z, 952)
+    lumps = ndimage.binary_dilation(n < p * .0045, np.ones((2, 2, 2), bool)) & (noise.white(wave.X, wave.Y, wave.Z, 953) < .8)
+    m = (lumps | (n < p * .009)) & ~wave.solid & (wave.Y > 100) & (wave.Y < 143)
+    m &= np.sqrt((wave.X + 120) ** 2 + (wave.Y - 118) ** 2 + (wave.Z - 70) ** 2) > 14            # the intro camera starts here
+    w.put(ALL, cell(m & lumps), N + 'wave_foam', where='air')
+    w.put(ALL, cell(m & ~lumps), {'snow[layers=4]': 2, 'snow[layers=2]': 2, 'snow[layers=6]': 1}, where='air')
+
+
+# ---------------------------------------------------------------- shapes caught in the water --------------------------
+class Art:
+    """A small drawing in block units (x to the right as seen from the town, y up). ink 0 = black, 1 = far away; lamps glow."""
+    R = 8
+
+    def __init__(self, wide, high):
+        self.w, self.h = wide, high
+        self.im = {k: Image.new('L', (wide * self.R, high * self.R), 0) for k in ('ink', 'haze', 'lamp', 'pale')}
+
+    def _p(self, pts):
+        return [(x * self.R, (self.h - y) * self.R) for x, y in pts]
+
+    def poly(self, pts, k='ink', v=255):
+        ImageDraw.Draw(self.im[k]).polygon(self._p(pts), fill=v)
+        return self
+
+    def line(self, pts, t=1.0, k='ink', v=255):
+        ImageDraw.Draw(self.im[k]).line(self._p(pts), fill=v, width=max(1, int(t * self.R)), joint='curve')
+        return self
+
+    def oval(self, x, y, rx, ry, k='ink', v=255):
+        ImageDraw.Draw(self.im[k]).ellipse([(x - rx) * self.R, (self.h - y - ry) * self.R, (x + rx) * self.R, (self.h - y + ry) * self.R], fill=v)
+        return self
+
+    def rect(self, x0, y0, x1, y1, k='ink', v=255):
+        return self.poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], k, v)
+
+    def smooth(self, pts, k='ink', v=255):
+        return self.poly(World.catmull([(*p, 0) for p in pts + pts[:1]], .5)[:, :2], k, v)
+
+    def look(self, k, U, V):
+        """Share of ink around the points U, V (block units)."""
+        a = ndimage.uniform_filter(np.asarray(self.im[k], np.float32) / 255, self.R)
+        i, j = np.round((self.h - V) * self.R).astype(int), np.round(U * self.R).astype(int)
+        ok = (i >= 0) & (j >= 0) & (i < a.shape[0]) & (j < a.shape[1])
+        return np.where(ok, a[i.clip(0, a.shape[0] - 1), j.clip(0, a.shape[1] - 1)], 0)
+
+
+def three_master():
+    a = Art(56, 46)
+    a.smooth([(6, 13), (5, 9), (9, 4), (18, 2), (34, 2), (43, 5), (49, 11), (40, 9.5), (28, 9), (16, 10), (13, 13.5)])
+    a.line([(46, 10), (55, 15)], .9).line([(9, 13), (9, 19)], .8)
+    for x, top, sails in ((14, 34, 2), (26, 44, 3), (38, 39, 3)):
+        a.line([(x, 8), (x + .6, top)], 1.0)
+        a.line([(x, top - 1), (x - 5, top + .4)], .9)
+        y = 14.5
+        for i in range(sails):
+            hgt, half = (9.5, 5.8) if i == 0 else (8 - i * .9, 5.2 - i * 1.0)
+            a.poly([(x - half, y), (x + half + 1.4, y + .6), (x + half + 2.2, y + hgt * .5), (x + half, y + hgt - 1.6), (x - half + .6, y + hgt - 1.6), (x - half + 1.6, y + hgt * .5)], 'haze')
+            a.line([(x - half - .8, y + hgt - .8), (x + half + 1, y + hgt - .8)], .8)
+            y += hgt
+    a.poly([(42, 30), (44, 12), (52, 14)], 'haze').line([(38.5, 37), (54, 15)], .5)
+    for x in (9, 17, 22, 27, 32, 37):
+        a.rect(x, 5.6, x + 1, 6.6, 'lamp')
+    return a.rect(8.4, 19, 9.6, 20.4, 'lamp')
+
+
+def whale():
+    a = Art(58, 26)
+    a.smooth([(6, 11), (9, 7), (17, 4.5), (27, 5), (37, 8.5), (45, 13), (50, 17.5), (46, 17), (37, 16.5), (26, 18), (15, 18), (8, 15)])
+    a.smooth([(48, 15), (55, 14), (57.5, 17), (52, 18.5), (52, 24), (48.5, 24), (47, 19)])
+    a.poly([(18, 6), (25, 7), (33, 1), (30, .3), (22, 2)]).poly([(33, 16.5), (37, 19.5), (37.5, 16)])
+    for y in (6.5, 8.6, 10.7):
+        a.line([(7.5 + (10 - y) * .3, y), (18, y - .8), (25, y + .4)], .55, 'ink', 0).line([(7.5 + (10 - y) * .3, y), (18, y - .8), (25, y + .4)], .7, 'haze')
+    a.rect(14, 12, 15.2, 13.2, 'pale')
+    for x, y, r in ((9, 21, .9), (12, 23.5, .7), (7, 24.6, .6)):
+        a.oval(x, y, r, r, 'pale')
+    return a
+
+
+def calf():
+    a = Art(24, 12)
+    a.smooth([(2, 5), (5, 2.6), (11, 2.6), (17, 5.5), (20, 8), (15, 8.4), (8, 8.4), (3.5, 7.5)])
+    return a.poly([(19, 7), (23, 6.6), (21, 9), (21, 11.6), (18.6, 9)]).poly([(8, 3.4), (12, 3.6), (13, .6)])
+
+
+def shoal(rng):
+    """They all swim one way, apart from Wiesiek."""
+    a = Art(50, 34)
+    for i, (x, y) in enumerate(((6, 17), (13, 24), (14, 11), (21, 18), (23, 28), (24, 6), (31, 23), (32, 12), (40, 17.5), (41, 28), (42, 7))):
+        n, d = 4.0 + 1.1 * (i % 3 == 0), -1 if i == 7 else 1
+        a.smooth([(x - n * d, y), (x - n * .3 * d, y + n * .42), (x + n * .6 * d, y + n * .12), (x + n * .6 * d, y - n * .12), (x - n * .3 * d, y - n * .42)])
+        a.poly([(x + n * .5 * d, y), (x + n * 1.15 * d, y + n * .42), (x + n * 1.15 * d, y - n * .42)])
+    return a
+
+
+def drowned_street():
+    """The street behind the wave: everybody is at home, the tram is late."""
+    a = Art(66, 36)
+    a.rect(0, 0, 66, 2.4)
+    for x, wd, h, r in ((1, 9, 13, 6), (10.6, 7, 19, 5), (18, 10, 12, 8), (45, 9, 15, 7), (54.5, 10, 11, 6)):
+        a.rect(x, 0, x + wd, h, 'haze').poly([(x - .8, h), (x + wd / 2, h + r), (x + wd + .8, h)], 'haze')
+        for yy in np.arange(5, h - 1, 4.4):
+            for xx in np.arange(x + 1.6, x + wd - 1.6, 3):
+                if (xx * 7 + yy * 3) % 5 > 1.9:
+                    a.rect(xx, yy, xx + 1.1, yy + 1.8, 'lamp')
+    a.rect(31, 0, 37, 24, 'haze').poly([(30, 24), (34, 35), (38, 24)], 'haze').rect(33, 17, 35, 19.4, 'lamp')
+    a.rect(38.5, 2, 39.5, 11).line([(39, 10.6), (42, 10.6)], .8).rect(41.2, 8.6, 42.6, 10.2, 'lamp')
+    a.smooth([(9, 3.6), (9, 9), (10.5, 10.4), (28, 10.4), (29.5, 9), (29.5, 3.6)]).line([(18, 10), (23, 14.5)], .6).line([(0, 14.6), (66, 14.6)], .35)
+    for x in np.arange(10.6, 28, 3.1):
+        a.rect(x, 6, x + 1.9, 8.4, 'lamp')
+    for x in (13, 25):
+        a.oval(x, 3, 1.4, 1.4)
+    return a
+
+
+def jellies():
+    a = Art(48, 34)
+    for x, y, r in ((14, 22, 8.5), (32, 27, 5.5), (39, 14, 4.2)):
+        a.poly([(x + r * np.cos(t), y + r * .82 * np.sin(t)) for t in np.linspace(0, np.pi, 24)] + [(x - r * .6, y - 1), (x - r * .2, y + .4), (x + r * .2, y - 1), (x + r * .6, y + .4)], 'pale')
+        for i, k in enumerate(np.linspace(-.75, .75, 5)):
+            n = r * (1.5 + .5 * (i % 2))
+            a.line([(x + k * r + 1.1 * np.sin(t * .9 + i), y - t) for t in np.linspace(0, n, 18)], .8, 'pale')
+        a.oval(x, y + r * .36, max(1, r * .2), max(1, r * .16), 'lamp')
+    return a
+
+
+def octopus():
+    """It keeps the umbrella up and the street light on."""
+    a = Art(54, 36)
+    a.smooth([(20, 13), (18, 20), (20, 27), (27, 30), (34, 27), (36, 20), (34, 13), (27, 11)])
+    arms = [[(21, 14), (13, 10), (8, 14), (4, 11), (3, 6)], [(23, 13), (18, 6), (11, 6), (8, 2)], [(26, 12), (24, 5), (27, 1)], [(30, 12), (33, 5), (39, 3), (42, 6)],
+            [(33, 14), (40, 10), (46, 11), (49, 6)], [(20, 17), (12, 19), (9, 25), (11, 29)], [(34, 17), (42, 17), (46, 22), (45, 26)]]
+    for p in arms:
+        c = World.catmull([(*q, 0) for q in p], .4)[:, :2]
+        for i, (x, y) in enumerate(c):
+            r = 2.0 - 1.3 * i / len(c)
+            a.oval(x, y, r, r)
+    a.poly([(3, 29), (6, 33.5), (11, 35), (16, 33.5), (19, 29), (15, 30.2), (11, 29.2), (7, 30.2)]).line([(11, 35), (11, 24)], .7)
+    a.line([(45, 20), (45, 32)], .9).line([(45, 32), (41, 32)], .8).rect(40, 29.4, 42, 31.4, 'lamp')
+    return a.rect(23, 19, 24.6, 21, 'pale').rect(29.6, 19, 31.2, 21, 'pale')
+
+
+def anchor():
+    a = Art(30, 40)
+    a.line([(15, 4), (15, 30)], 2.2).line([(9, 26), (21, 26)], 1.8)
+    a.line([(4, 13), (7, 7), (15, 4), (23, 7), (26, 13)], 2.4).poly([(1, 11), (4.5, 17), (8, 11)]).poly([(22, 11), (25.5, 17), (29, 11)])
+    a.oval(15, 32, 2.6, 2.6).oval(15, 32, 1.3, 1.3, 'ink', 0)
+    for i in range(3):
+        a.oval(15 + (i % 2) * .5, 35.5 + i * 2.2, 1.2, 1.4)
+    return a
+
+
+def stamp(w, wave, art, at, y, tilt=0.0, far=0):
+    """Hang a drawing into the skin of the wave: its middle `at` blocks along the shore (0 = north, minus = west), foot at y."""
+    for side in ((-1, 1) if abs(at) < art.w / 2 + 8 else (int(np.sign(at)),)):
+        U = side * wave.s[None] - at + art.w / 2
+        V = wave.Y + .5 - y - tilt * (U - art.w / 2)
+        deep = wave.q[None] + wave.flat(wave.push)
+        m = wave.solid & (deep < 5) & ~wave.lip & (wave.Y + 4 < wave.top[None]) & (U > -8) & (U < art.w + 8) & (V > -8) & (V < art.h + 8)
+        yy, zz, xx = np.nonzero(m)
+        u, v = np.broadcast_to(U, m.shape)[m], np.broadcast_to(V, m.shape)[m]
+        ink, haze, lamp, pale = (art.look(k, u, v) for k in ('ink', 'haze', 'lamp', 'pale'))
+        t = wave.sides[side][m]                                                  # what is there now, earlier drawings included
+        a = ndimage.gaussian_filter(sum(np.asarray(art.im[k], np.float32) for k in ('ink', 'haze', 'pale')).clip(0, 255) / 255, 3.2 * Art.R, mode='constant')
+        pad = np.pad(a, 8 * Art.R)
+        i, j = np.round((art.h - v + 8) * Art.R).astype(int).clip(0, pad.shape[0] - 1), np.round((u + 8) * Art.R).astype(int).clip(0, pad.shape[1] - 1)
+        halo = np.minimum(1, pad[i, j] * 2.2)
+        dark = pale.max() > .5 and ink.max() < .5                                # glowing animals want dark water around them
+        t = np.where((t > 5) & ((halo < .5) | (t > len(SKIN))), t, np.where(halo > .12, (np.minimum(t, 1.6) if dark else np.minimum(np.maximum(t, 1.9 + 2.3 * halo), 4.4)), t))
+        t = np.where(haze > .5, 1.4 + .5 * far, t)
+        t = np.where(ink > .5, .4 + far, t)
+        t = np.where(pale > .5, 4.5, t)
+        t = np.where(lamp > .45, len(SKIN) + .5, t)
+        wave.sides[side][m] = t
+        k = np.floor(t).astype(int).clip(0, len(SKIN))
+        full = np.zeros(m.shape, np.uint8)
+        full[m] = k
+        lampb = N + ('lamp_medusa' if dark else 'lamp_lens')
+        box = ALL if side < 0 else (0, 32, -120, 167, 143, 119)
+        c = cell if side < 0 else (lambda a: lambda X, Y, Z: a[Y - 32, Z + 120, 167 - X])
+        w.put(box, c(m & wave.skin), By(c(full), [a for a, _ in SKIN] + [lampb]))
+        w.put(box, c(m & ~wave.skin & ~wave.over), By(c(full), [b for _, b in SKIN] + ['shroomlight']))
+
+
+# ---------------------------------------------------------------- the sea bed ---------------------------------------------
+def bed(X, Z):
+    """Height of the sand: flat ribs near the town, a dune where the wave stopped."""
+    q = ring(X, Z) - along(BACK, shore(X, Z))
+    return 37.5 + 4.0 * smooth((q + 14) / 14) + 3.5 * (noise.fbm(X, 0, Z, 24, 3, 3) - .4) + .8 * noise.fbm(X, 9, Z, 6, 2, 4)
 
 
 def seabed(w, wave):
-    w.terrain(-168, -120, -1, 119, lambda X, Z: 36.5 + 5 * (noise.fbm(X, 0, Z, 22, 3, 3) - .4) + 2 * noise.fbm(X, 9, Z, 6, 2, 4),
-              [(2, P['dno']), (None, 'stone')])
+    d, q = wave.d, wave.q
+    wet = lambda X, Y, Z: (3.2 * noise.fbm(X, 0, Z, 13, 2, 61) + np.clip((ring(X, Z) - along(BACK, shore(X, Z)) + 9) / 5.0, 0, 2) - .9).clip(0, 3.9)
+    w.terrain(-168, -120, -1, 119, bed, [(2, By(wet, [N + 'ribbed_sand', N + 'sea_sand', N + 'shell_sand', N + 'wet_sand'])), (None, 'stone')])
+    # reefs left behind by the water, thicker where nobody walks
+    r = lambda X, Y, Z: (noise.fbm(X, Y * 1.4, Z, 9, 2, 63) > .66 - .10 * (Y < 41)) & (Y < 40 + 7 * noise.fbm(X, 0, Z, 12, 2, 64)) & (ring(X, Z) > 2.5) & ((ring(X, Z) < 6) | (ring(X, Z) - along(BACK, shore(X, Z)) > -5))
+    w.put((-168, 37, -118, -1, 47, -79), r, Mix({N + 'dead_coral_mauve': 3, N + 'dead_coral_bone': 3, N + 'mussel_bed': 2, N + 'sea_moss': 2, N + 'kelp_turf': 2}, 4, 65), where='air')
+    w.put((-168, 37, 73, -1, 45, 118), r, Mix({N + 'dead_coral_mauve': 3, N + 'dead_coral_bone': 3, N + 'mussel_bed': 2, N + 'kelp_turf': 2}, 4, 66), where='air')
+
+
+def dress_bed(w, rng, x0, x1, z0, z1, n):
+    """Life that sat down where the water left it."""
+    kinds = ['kelp_tall', 'kelp_tuft', 'sea_grass', 'anemone', 'coral_antler', 'coral_fan', 'sea_stars', 'shells_scatter', 'sea_urchins', 'mussel_clump', 'tube_sponge', 'coral_brain', 'giant_clam', 'driftwood', 'tide_puddle']
+    p = np.array([5, 4, 5, 2, 3, 3, 1, 2, 1, 2, 2, 1.5, 1, 1.5, 2.0])
+    top = w.top(x0, z0, x1, z1, 60)
+    for _ in range(n):
+        x, z = int(rng.integers(x0, x1 + 1)), int(rng.integers(z0, z1 + 1))
+        y = int(top[z - z0, x - x0]) + 1
+        if noise.fbm(x, 0, z, 11, 2, 67) > .47 and w.get(x, y, z) == 'minecraft:air' and 34 < y < 50 and 'wave' not in w.get(x, y - 1, z):
+            w.prop(x, y, z, N + str(rng.choice(kinds, p=p / p.sum())), facing=str(rng.choice(['north', 'south', 'east', 'west'])))
+
+
+def kelp(w, rng, spots):
+    """Groves of tall kelp that still stand as if there were water around them. Some berries of light are left."""
+    for x, z, h in spots:
+        y = int(w.top(x, z, x, z, 60)[0, 0]) + 1
+        if not 34 < y < 50 or w.get(x, y, z) != 'minecraft:air' or 'wave' in w.get(x, y - 1, z):
+            continue
+        h = int(h * rng.uniform(.6, 1.1))
+        if rng.random() < .5:
+            for i in range(0, h, 2):
+                if w.get(x, y + i, z) == 'minecraft:air':
+                    w.prop(x, y + i, z, N + 'kelp_tall', facing=str(rng.choice(['north', 'south', 'east', 'west'])))
+        else:
+            w.fill(x, y, z, x, y + h - 1, z, {'cave_vines_plant[berries=false]': 7, 'cave_vines_plant[berries=true]': 1}, where='air')
+
+
+# ---------------------------------------------------------------- big things in the bays -------------------------------
+def frame(p0, p1, roll=0.0):
+    """Local axes of a thing that lies from p0 to p1: -> fn(X,Y,Z) = (along, up, across) in blocks."""
+    p0, p1 = np.array(p0, float), np.array(p1, float)
+    a = (p1 - p0) / np.linalg.norm(p1 - p0)
+    c = np.cross(a, [0, 1, 0.])
+    c /= np.linalg.norm(c)
+    u = np.cross(c, a)
+    cr, sr = np.cos(np.radians(roll)), np.sin(np.radians(roll))
+    u, c = u * cr + c * sr, c * cr - u * sr
+
+    def f(X, Y, Z):
+        d = (X + .5 - p0[0], Y + .5 - p0[1], Z + .5 - p0[2])
+        return tuple(d[0] * k[0] + d[1] * k[1] + d[2] * k[2] for k in (a, u, c))
+    return f
+
+
+def lighthouse(w, wave):
+    """It began to fall eighty years ago. The wave holds it, the keeper has not noticed: the lamp is burning."""
+    p0, p1 = (-80, 36, -101), (-59, 84, -90)
+    L = float(np.linalg.norm(np.subtract(p1, p0)))
+    f = frame(p0, p1)
+    box = (-94, 34, -112, -50, 100, -80)
+    rad = lambda l: 6.6 - 2.3 * smooth(l / L) ** .8
+
+    def shell_(X, Y, Z):
+        l, u, c = f(X, Y, Z)
+        r = np.hypot(u, c)
+        return (l > -6) & (l < L) & (r < rad(l)) & (r > rad(l) - 1.35)
+    band = lambda X, Y, Z: ((f(X, Y, Z)[0] + .5 * noise.fbm(X, Y, Z, 5, 2, 71)) // 8 % 2).astype(int) * 2 + (noise.fbm(X, Y, Z, 6, 2, 72) > .74)
+    w.put(box, lambda X, Y, Z: (f(X, Y, Z)[0] < L) & (f(X, Y, Z)[0] > -6) & (np.hypot(*f(X, Y, Z)[1:]) < rad(f(X, Y, Z)[0]) - 1.3), 'air', where='!niskowoda:wave_*')
+    w.put(box, shell_, By(band, [N + 'plaster_ivory', N + 'plaster_ivory_peeled', N + 'old_brick', N + 'salt_brick_mossy']))
+    # a stair of light: windows that climb around it
+    for i, l in enumerate(np.arange(9, L - 5, 6.5)):
+        a = 2.2 + i * .9
+
+        def win(X, Y, Z, l=l, a=a):
+            q, u, c = f(X, Y, Z)
+            return (np.abs(q - l) < 1.3) & (np.hypot(u - rad(l) * np.sin(a), c - rad(l) * np.cos(a)) < 1.4) & (np.hypot(u, c) < rad(l))
+        w.put(box, win, N + 'lamp_lens', where='!air')
+    # gallery, lantern room, cap
+    part = lambda a, b, r0, r1: lambda X, Y, Z: (f(X, Y, Z)[0] >= a) & (f(X, Y, Z)[0] < b) & (np.hypot(*f(X, Y, Z)[1:]) >= r0) & (np.hypot(*f(X, Y, Z)[1:]) < r1)
+    w.put(box, part(L - 2.4, L - 1.2, 0, 5.4), N + 'cathedral_bricks')
+    w.put(box, part(L - 1.2, L + .2, 0, 6.6), N + 'bronze_plate')
+    w.put(box, part(L + .2, L + 1.3, 5.6, 6.6), N + 'bronze_grate')
+    w.put(box, part(L + .2, L + 6.2, 0, 3.7), N + 'lamp_lens')
+    w.put(box, lambda X, Y, Z: part(L + .2, L + 6.2, 2.6, 3.8)(X, Y, Z) & (np.abs(np.sin(2 * np.arctan2(f(X, Y, Z)[1], f(X, Y, Z)[2]))) < .30), N + 'bronze_trim')
+    w.put(box, part(L + 6.2, L + 7.4, 0, 5.2), N + 'verdigris_plate')
+    w.put(box, lambda X, Y, Z: (f(X, Y, Z)[0] >= L + 7.4) & (np.hypot(*f(X, Y, Z)[1:]) < 4.3 - (f(X, Y, Z)[0] - L - 7.4) * .95), N + 'verdigris_tiles')
+    # somebody propped it up with what was at hand
+    for (x, z), (tx, ty, tz) in (((-57, -85), (-65, 68, -91)), ((-56, -95), (-65, 66, -96)), ((-68, -83), (-72, 54, -93))):
+        w.curve([(x, 38, z), (tx, ty, tz)], N + 'timber_beam[axis=y]', .75, where='air')
+    for x, y, z in ((-57, 39, -85), (-56, 40, -95), (-68, 39, -83)):
+        w.fill(x - 1, y - 2, z - 1, x + 1, y + 1, z + 1, N + 'cask')
+
+
+def steamer(w, wave):
+    """The evening boat 'Zaraz Wracam' came through the wave as far as the wheelhouse."""
+    p0, p1 = (78, 94, -118), (55, 80, -82.5)
+    L = float(np.linalg.norm(np.subtract(p1, p0)))
+    f = frame(p0, p1, 9)
+    D, B = 11.5, 7.6
+    box = (44, 62, -118, 92, 125, -80)
+
+    def hull(X, Y, Z, t=0.0):
+        l, u, c = f(X, Y, Z)
+        k = np.clip(l / L, 0, 1)
+        sheer = 2.2 * smooth((k - .55) / .45)
+        v = np.clip((u + D) / (D + sheer), 0, 1)
+        half = B * np.maximum(0, 1 - np.clip((k - .50 - .10 * v) / (.44 + .06 * v), 0, 1) ** 2.0) ** .75 * (.30 + .70 * v ** .55)
+        return (l > 0) & (np.abs(c) < half - t) & (u > -D + t * .9) & (u < sheer), l, u, c, sheer
+    w.put(box, lambda X, Y, Z: hull(X, Y, Z)[0], By(lambda X, Y, Z: np.select([hull(X, Y, Z)[2] < -5.6, hull(X, Y, Z)[2] < -4.4, hull(X, Y, Z)[2] < -1.2, True],
+        [0, 1, 2, 3]).astype(int), [N + 'tarred_planks', N + 'bronze_plate', N + 'hull_planks', N + 'plaster_ivory']))
+    w.put(box, lambda X, Y, Z: hull(X, Y, Z, 1.1)[0] & (hull(X, Y, Z)[2] > -1.1), 'air')                     # bulwark
+    w.put(box, lambda X, Y, Z: hull(X, Y, Z, 1.1)[0] & (hull(X, Y, Z)[2] <= -1.1) & (hull(X, Y, Z)[2] > -2.2), N + 'timber_planks')
+    # portholes: people are still having supper
+    w.put(box, lambda X, Y, Z: hull(X, Y, Z)[0] & ~hull(X, Y, Z, 1.2)[0] & (np.abs(f(X, Y, Z)[1] + 3.0) < .6) & (np.abs((f(X, Y, Z)[0] - 1) % 4 - 2) < .62) & (f(X, Y, Z)[0] < L - 6), N + 'lamp_lens')
+    blk = lambda l0, l1, u0, u1, c0: lambda X, Y, Z: (f(X, Y, Z)[0] >= l0) & (f(X, Y, Z)[0] < l1) & (f(X, Y, Z)[1] >= u0) & (f(X, Y, Z)[1] < u1) & (np.abs(f(X, Y, Z)[2]) < c0)
+    w.put(box, blk(L - 28, L - 15, -1.1, 3.4, 5.0), N + 'plaster_ivory')
+    w.put(box, lambda X, Y, Z: blk(L - 28, L - 14.8, .7, 2.3, 5.1)(X, Y, Z) & ((f(X, Y, Z)[0] % 3 < 1.7) | (np.abs(f(X, Y, Z)[2]) < 3.2)), N + 'lamp_lens')
+    w.put(box, blk(L - 29, L - 13.6, 3.4, 4.5, 6.0), N + 'roof_plum')
+    w.put(box, blk(L - 21, L - 16, 4.5, 8.0, 3.2), N + 'plaster_teal')
+    w.put(box, blk(L - 20, L - 15.8, 5.6, 7.1, 3.3), N + 'lamp_lens')
+    w.put(box, blk(L - 22, L - 15, 8.0, 9.0, 4.1), N + 'roof_plum')
+    g = lambda l, u, c: tuple(np.array(p0, float) + l * A + u * U + c * C)
+    A = np.subtract(p1, p0) / L
+    C = np.cross(A, [0, 1, 0.])
+    C /= np.linalg.norm(C)
+    U = np.cross(C, A)
+    w.line(g(L - 25, 4, 0), g(L - 26.5, 17, 0), By(lambda X, Y, Z: (f(X, Y, Z)[1] > 13).astype(int) + 2 * ((f(X, Y, Z)[1] > 10) & (f(X, Y, Z)[1] <= 13)), [N + 'tarred_planks', N + 'tarred_planks', N + 'plaster_ivory']), 2.2)
+    m0, m1 = g(L - 9, -1, 0), g(L - 10, 15, 0)
+    w.line(m0, m1, N + 'timber_beam[axis=y]', .6)
+    w.set(*(int(np.floor(v)) for v in g(L - 10.2, 16, 0)), N + 'lamp_lens')
+    for p, q in ((g(L - 10, 14, 0), g(L - 1, 3, 0)), (g(L - 10, 14, 0), g(L - 25, 15, 0))):
+        n = 14
+        for i in range(1, n):
+            x, y, z = (int(np.floor(a + (b - a) * i / n - (1.4 * np.sin(np.pi * i / n) if j == 1 else 0))) for j, (a, b) in enumerate(zip(p, q)))
+            w.set(x, y, z, ['white_wool', N + 'roof_teal', N + 'plaster_rose', N + 'bronze_plate'][i % 4] if i % 2 else N + 'rope_block')
+    # the anchor went down first
+    x, y, z = (int(np.floor(v)) for v in g(L - 5, -3, 5.0))
+    low = int(w.top(x, z, x, z, 58)[0, 0]) + 1
+    w.fill(x, low + 1, z, x, y, z, 'iron_chain[axis=y]', where='air')
+    w.prop(x, low, z, N + 'anchor_leaning', facing='south')
+
+
+def bones(w, x0, z, n, y):
+    """A whale that had more time than the others."""
+    w.curve([(x0 - 6, y + 3, z), (x0 + 6, y + 7, z - 1), (x0 + n * 3, y + 5.4, z + 1), (x0 + n * 3 + 11, y + .6, z + 4)], 'bone_block', 1.15, .6)
+    for i in range(n):
+        x, r = x0 + i * 3, 8.6 * np.sin(np.pi * (i + 1.6) / (n + 2.4)) + 1
+        for s in (-1, 1):
+            w.curve([(x, y + 6.6, z), (x + .6, y + 6.6 + r * .22, z + s * r * .5), (x + 1.2, y + 3.4 + r * .2, z + s * r * .86), (x + .4, y - 1, z + s * r * .62)], 'bone_block', .6)
+    w.ellipsoid(x0 - 11, y + 3, z, 6.4, 3.6, 4.2, 'bone_block')
+    w.ellipsoid(x0 - 16, y + 1.4, z, 6.0, 1.9, 2.6, 'air')
+    for s in (-3.8, 3.8):
+        w.sphere(x0 - 9, y + 4, z + s, 1.5, 'air')
+
+
+def cabin(w, x, z, col, roof, lit=False, lean=0):
+    """Beach cabin 4 x 4, door to the town."""
+    y = int(np.median(w.top(x, z, x + 3, z + 3, 60))) + 1
+    w.fill(x, y - 3, z, x + 3, y, z + 3, N + 'timber_planks')
+    for i in range(5):
+        dx = (i * lean) // 4
+        w.put((x + dx, y + 1 + i, z, x + 3 + dx, y + 1 + i, z + 3), lambda X, Y, Z: (X == x + dx) | (X == x + 3 + dx) | (Z == z) | (Z == z + 3), By(lambda X, Y, Z: X % 2, [col, N + 'plaster_ivory']))
+    w.fill(x + 1, y + 1, z + 3, x + 2, y + 3, z + 3, 'air' if lit else N + 'timber_beam[axis=y]')
+    if lit:
+        w.fill(x + 1, y + 4, z + 1, x + 2, y + 4, z + 2, N + 'lamp_lens')
+        w.prop(x + 1, y + 1, z + 1, N + 'bathtub', facing='south')
+    w.gable(x + lean, z, x + 3 + lean, z + 3, y + 6, roof, 'z', over=1)
+
+
+def road(w, wave):
+    """The street to the harbour goes on into the wave, lamps and all. The tram was just coming out."""
+    pts = [(-28, -78.5), (-31, -83), (-38, -88), (-44, -94), (-47, -101), (-48.5, -110)]
+    c = World.catmull([(x, 0, z) for x, z in pts], .4)[:, [0, 2]]
+
+    def dist(X, Z):
+        d = np.full(np.broadcast(X, Z).shape, 99.0)
+        for x, z in c[::2]:
+            d = np.minimum(d, np.hypot(X + .5 - x, Z + .5 - z))
+        return d
+    y = 40
+    w.put((-64, y + 1, -106, -27, y + 9, -79), lambda X, Y, Z: dist(X, Z) < 3.6 + 1.3 * (Y - y), 'air', where='!niskowoda:wave_*')
+    w.put((-64, y - 6, -106, -27, y - 1, -79), lambda X, Y, Z: dist(X, Z) < 3.6 + 1.3 * (y - Y), N + 'sea_sand', where='air')
+    w.put((-64, y - 3, -106, -27, y, -79), lambda X, Y, Z: dist(X, Z) < 2.9 + .8 * noise.fbm(X, 0, Z, 4, 1, 81), By(lambda X, Y, Z: np.select([dist(X, Z) > 2.4, np.abs(dist(X, Z) - 1.25) < .4], [1, 2], 0),
+          [Mix({N + 'cobbles': 5, N + 'sea_sand': 1.4}, 4, 82).blocks[0], N + 'paving', N + 'black_silt']))
+    for i, side in ((8, 1), (20, -1), (32, 1), (44, -1), (58, 1)):
+        x, z = c[i]
+        dx, dz = c[i + 1] - c[i - 1]
+        n = np.hypot(dx, dz)
+        px, pz = int(np.floor(x + side * dz / n * 3.4)), int(np.floor(z - side * dx / n * 3.4))
+        w.fill(px, y - 2, pz, px, y, pz, N + 'paving')
+        w.prop(px, y + 1, pz, N + 'street_lamp_pole')
+        w.prop(px, y + 2, pz, N + ('street_lamp_bent' if i == 32 else 'street_lamp'), facing='south')
+    # tram, half in the water
+    f = frame((-49.5, y + 1.0, -112), (-45, y + 1.0, -92), 0)
+    bx = (-56, y, -114, -38, y + 9, -90)
+    L = float(np.hypot(4.5, 20))
+    blk = lambda l0, l1, u0, u1, c0: lambda X, Y, Z: (f(X, Y, Z)[0] >= l0) & (f(X, Y, Z)[0] < l1) & (f(X, Y, Z)[1] >= u0) & (f(X, Y, Z)[1] < u1) & (np.abs(f(X, Y, Z)[2]) < c0)
+    w.put(bx, blk(0, L, .1, 5.2, 2.6), By(lambda X, Y, Z: np.select([f(X, Y, Z)[1] < 1, f(X, Y, Z)[1] < 2.2], [0, 1], 2), [N + 'tarred_planks', N + 'roof_teal', N + 'plaster_ivory']))
+    w.put(bx, lambda X, Y, Z: blk(0, L + .1, 2.3, 4.2, 2.8)(X, Y, Z) & ((f(X, Y, Z)[0] % 2.6 < 1.7) & (np.abs(f(X, Y, Z)[2]) > 1.6) | (np.abs(f(X, Y, Z)[2]) < 1.6) & (f(X, Y, Z)[0] > L - 1.2)), N + 'lamp_lens')
+    w.put(bx, blk(0, L + .8, 5.2, 6.3, 2.9), N + 'verdigris_plate')
+    w.fill(-39, y - 3, -94, -38, y, -92, N + 'paving')
+    w.prop(-39, y + 1, -94, N + 'tram_stop', facing='west')
+    w.prop(-39, y + 1, -92, N + 'town_bench', facing='west')
+    w.prop(-38, y + 1, -93, N + 'umbrella', facing='south')
+
+
+def rowing_boat(w, x, y, z, axis='x', sail=False):
+    """Somebody went out before breakfast."""
+    f = (lambda X, Z: (X + .5 - x, Z + .5 - z)) if axis == 'x' else (lambda X, Z: (Z + .5 - z, X + .5 - x))
+    def m(X, Y, Z):
+        a, c = f(X, Z)
+        k = np.abs(a) / 5.6
+        return (k < 1) & (np.abs(c) < 2.3 * np.sqrt(np.maximum(0, 1 - k ** 2.2)) * np.where(Y < y + .5, .7, 1)) & (Y >= y + (k > .75)) & (Y <= y + 1 + (k > .8))
+    b = (x - 7, y, z - 7, x + 7, y + 3, z + 7)
+    w.put(b, m, By(lambda X, Y, Z: (Y > y).astype(int), [N + 'tarred_planks', N + 'hull_planks']))
+    w.put(b, lambda X, Y, Z: (np.abs(f(X, Z)[0]) < 3.6) & (np.abs(f(X, Z)[1]) < 1.2) & (Y == y + 1), 'air')
+    if sail:
+        w.fill(x, y + 1, z, x, y + 11, z, N + 'timber_beam[axis=y]')
+        for i in range(8):
+            n = 6 - (i * 6) // 9
+            dx, dz = (1, 0) if axis == 'x' else (0, 1)
+            w.fill(x + dx, y + 3 + i, z + dz, x + dx * n, y + 3 + i, z + dz * n, 'white_wool' if i % 3 else N + 'plaster_rose')
+    else:
+        w.fill(x - 3, y + 1, z, x - 3, y + 3, z, N + 'timber_fence')
+        w.prop(x - 3, y + 4, z, N + 'ship_lantern')
+    w.prop(x + 2, y + 1, z, N + ('crate_fish' if not sail else 'crate_cat'), facing='south')
 
 
 def build(w, rng):
-    wave = Wave()
+    global WAVE
+    WAVE = wave = Wave()
     seabed(w, wave)
     water(w, wave)
     spray(w, wave)
     # nobody leaves over the edge: the old water line stays as an invisible wall
     w.put((-168, 44, -120, -1, 118, 119), lambda X, Y, Z: (ring(X, Z) > 0) & (ring(X, Z) <= 1.2), 'barrier', 'air')
+
+
+# the bays lie behind the invisible wall: there the two sides may differ in earnest
+ASYMMETRIC = [(-100, 32, -119, -26, 142, -80), (25, 32, -119, 99, 142, -80), (-60, 95, -120, -4, 142, -80), (3, 95, -120, 59, 142, -80)]
+
+
+def decorate(w, rng):
+    wave = WAVE
+    wave.sides = {-1: wave.tone.copy(), 1: wave.tone.copy()}
+    for art, at, y, tilt, far in ((three_master(), 0, 71, .05, 0), (shoal(rng), -38, 80, -.08, 0), (jellies(), 39, 76, 0, 0), (whale(), -99, 80, .16, 0), (calf(), -72, 74, .2, 1),
+                                  (drowned_street(), 104, 76, 0, 0), (anchor(), -140, 74, .1, 1), (octopus(), 142, 78, 0, 0),
+                                  (jellies(), -384, 84, 0, 0), (whale(), 384, 88, -.1, 1), (shoal(rng), 340, 84, 0, 0), (three_master(), -338, 82, .05, 1)):
+        stamp(w, wave, art, at, y, tilt, far)
+    lighthouse(w, wave)
+    road(w, wave)
+    steamer(w, wave)
+    bones(w, 52, -90, 8, 40)
+    for i, (x, z, col, roof) in enumerate(((-97, -84, 'plaster_rose', 'roof_teal'), (-91, -86, 'plaster_teal', 'roof_plum'), (-85, -89, 'plaster_rose', 'roof_teal'), (-79, -87, 'plaster_teal', 'roof_plum'))):
+        cabin(w, x, z, N + col, Fam(N + roof), lit=i == 2, lean=i % 2)
+    for i, (x, z, col, roof) in enumerate(((84, -88, 'plaster_teal', 'roof_plum'), (90, -85, 'plaster_rose', 'roof_teal'), (36, -87, 'plaster_rose', 'roof_plum'))):
+        cabin(w, x, z, N + col, Fam(N + roof), lit=i == 1, lean=0)
+    for x, sail in ((-43, False), (39, True)):                                    # out before breakfast, right on the crest
+        z = int(CZ - BZ - np.interp(abs(x), _t, BACK) - QC + 1)
+        rowing_boat(w, x, int(w.top(x - 2, z, x + 2, z, 142).max()) + 0, z, 'x', sail)
+    for x0, x1 in ((-99, -28), (27, 98)):
+        kelp(w, rng, [(int(x), int(z), 6 + 9 * noise.fbm(x, 0, z, 9, 1, 91)) for x, z in zip(rng.integers(x0, x1, 260), rng.integers(-106, -80, 260)) if noise.fbm(x, 0, z, 10, 2, 92) > .62])
+        dress_bed(w, rng, x0, x1, -108, -80, 900)

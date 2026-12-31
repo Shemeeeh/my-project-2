@@ -3,7 +3,11 @@ package niskowoda.client.hero.hopsa;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import niskowoda.client.fx.Draw;
 import niskowoda.client.fx.Fx;
@@ -37,6 +41,8 @@ public final class HopsaClient extends HeroClient {
 		/** Where the sole was lately, oldest first. */
 		final List<Vec3> trail = new ArrayList<>();
 		int ultAt = -99, bonkAt = -99;
+		/** Height that the camera of her own player follows, now and a tick ago. */
+		double eye, eyeBefore;
 	}
 	private static State state(UnitView u) { if (!(u.data instanceof State)) u.data = new State(); return (State) u.data; }
 
@@ -65,7 +71,8 @@ public final class HopsaClient extends HeroClient {
 	}
 
 	@Override public void tick(UnitView u) {
-		State s = state(u); s.trail.add(u.socket("sole")); if (s.trail.size() > 9) s.trail.remove(0);
+		State s = state(u); if (Math.abs(u.pos.y - s.eye) > 8) s.eye = u.pos.y; s.eyeBefore = s.eye; s.eye = Math.clamp(s.eye + (u.pos.y - s.eye) * 0.13, u.pos.y - 1.5, u.pos.y + 1.2);
+		s.trail.add(u.socket("sole")); if (s.trail.size() > 9) s.trail.remove(0);
 		int chain = (int) u.aux[1]; Vec3 sole = u.socket("sole"), back = u.velocity().scale(0.2);
 		if (chain >= 3) Fx.p("star").at(sole).spread(0.25).vel(back).size(0.2f, 0).glow().color(chain == 5 ? GOLD : CREAM, MINT).randomRoll().spin(12).life(9, 4).spawn();
 		if (u.flag(1)) Fx.p("streak").at(u.center(1).add(Fx.ball(0.9))).vel(0, 0, Math.signum(World.match.wind) * 0.9).stretch(1.4f).size(0.1f, 0.03f).color(0x90FFFFFF, 0x20C8E8E0).glow().life(6).spawn(2);
@@ -79,7 +86,7 @@ public final class HopsaClient extends HeroClient {
 		State s = state(u); int chain = (int) u.aux[1]; float ult = World.tick - s.ultAt + pt; boolean fast = u.flag(2) || ult > LEAVE && ult < CRASH;
 		if (chain > 0 || fast) { int c = Draw.mix(MINT, GOLD, chain / 5f); d.ribbon(Mat.GLOW, "beam_soft", s.trail, fast ? 1.1f : 0.25f + chain * 0.09f, Draw.alpha(c, 0), Draw.alpha(c, fast ? 0.8f : 0.35f + chain * 0.1f)); }
 		if (s.umbrella.x > 0.03f) umbrella(u, d, pt, s.umbrella.x);
-		if (u.animator() != null && u.animator().current().equals("ult_loop")) d.mesh("hopsa_odlamek", u.socket("odlamek"), u.bodyYaw(), 0, 0, 1);
+		if (u.animator() != null && u.animator().current().equals("ult_loop")) d.mesh("hopsa_odlamek", "fall", ult / 20, u.socket("odlamek"), u.bodyYaw(), 0, 0, 1, -1, 0);
 		if (u.mine() && !u.onGround() && !u.is(UnitView.S_FORCED)) trampolines(u, d, pt);
 	}
 
@@ -97,6 +104,7 @@ public final class HopsaClient extends HeroClient {
 		}
 		if (u.mine() || !u.ally()) return;
 		// friends see where to jump
+		UnitView me = World.self(); if (me != null && !me.dead() && me.pos.distanceTo(u.pos) < 5) World.hint(I18n.get("hero.niskowoda.hopsa.wskocz", Minecraft.getInstance().options.keyJump.getTranslatedKeyMessage().getString()));
 		Vec3 top = dome(at, yaw, 0, 0, size); float hop = (float) Math.abs(Math.sin((World.tick + pt) * 0.25)) * 0.3f; flat(d, "hopsa_batut", top.add(0, 0.06, 0), 1.3f, (World.tick + pt) * 3, 0xE0FFF6C8); d.sprite(Mat.GLOW, "arrow_up", top.add(0, 0.75 + hop, 0), 0.55f, 180, 0xF0FFF6C8);
 	}
 
@@ -131,7 +139,7 @@ public final class HopsaClient extends HeroClient {
 
 	@Override public void register() {
 		SkyMoon sky = new SkyMoon(); ClientTickEvents.END_CLIENT_TICK.register(mc -> sky.sync());
-		Looks.onProjectile("hopsa.pestka", new Seed()); Looks.onProjectile("hopsa.kapsel", new Cap()); Looks.onZone("hopsa.cap_worn", new CapWorn());
+		Looks.onProjectile("hopsa.pestka", new Seed()); Looks.onProjectile("hopsa.kapsel", new Cap()); Looks.onZone("hopsa.cap_worn", new CapWorn()); Looks.onUnit("hopsa_kapsel", HopsaClient::step);
 		Looks.onFx("hopsa.cap_off", e -> { Fx.p("dot").mesh("hopsa_kapsel").at(e.at().add(0, 0.2, 0)).vel(0.05, 0.3, 0.03).gravity(0.045).collide().size(0.9f).spin(24).life(30).spawn(); glitter(e.at(), 8); });
 
 		Looks.onFx("hopsa.step", e -> {
@@ -242,6 +250,12 @@ public final class HopsaClient extends HeroClient {
 		}
 	}
 
+	/** A cap stuck to a wall: a step in the air for her alone. */
+	private static void step(UnitView u, Draw d, float pt) {
+		float t = World.tick - u.bornTick + pt; Vec3 at = u.at(pt).add(0, 0.08, 0); d.mesh("hopsa_kapsel", t < 8 ? "stick" : "idle", t / 20, at, u.yaw, 90, 0, 1.3f, -1, 0); if (!u.ally() || t > 130 && (int) (t / 3) % 2 == 1) return;
+		flat(d, "hopsa_batut", at.add(0, -0.12, 0), 1.5f, t * 3, Draw.alpha(GOLD, 0.75f)); float glint = t % 34 / 10; if (glint < 1) d.sprite(Mat.ADD, "glint", at.add(d.right.scale(0.25)).add(0, 0.15, 0), 0.8f * (float) Math.sin(glint * Math.PI), glint * 60, 0xE0FFF6DC);
+	}
+
 	/** What the foe has left in the pockets: a = unit, b = four cooldowns of 6 bits. Only Hopsa's team can read it. */
 	private static final class Pocket implements ZoneLook {
 		@Override public void draw(ZoneView z, Draw d, float pt) {
@@ -272,7 +286,8 @@ public final class HopsaClient extends HeroClient {
 		@Override public void tick(ZoneView z) { if (z.age % 2 == 0) Fx.p("moon_dust").at(z.pos.add(Fx.flat(z.radius * Math.sqrt(Fx.random.nextDouble())))).vel(0, 0.05, 0).size(0.18f, 0.05f).color(0xE0F4F0DC, 0x40B9B6C8).glow().fade(0.2f, 0.5f).life(34, 14).spawn(); }
 		@Override public void draw(ZoneView z, Draw d, float pt) {
 			float t = z.time(pt), in = Math.min(1, t / 8), out = Math.min(1, (z.ticks - t) / 12f), on = Math.min(in, out); Vec3 at = z.at(pt); double sink = (1 - out) * 1.8;
-			d.mesh("hopsa_odlamek", at.add(0, 0.1 - sink, 0), 30, 14, 9, 1.25f); d.ground(Mat.GLOW, "circle", at, z.radius, 0, Draw.alpha(0x30C8D0FF, on)); d.ground(Mat.GLOW, "ring", at, z.radius, t * 0.5f, Draw.alpha(0xA0E8ECFF, on));
+			float left = z.ticks - t; String clip = t < 12 ? "land" : left < 16 ? "gone" : "idle"; d.mesh("hopsa_odlamek", clip, (left < 16 ? 16 - left : t) / 20, at.add(0, -0.1, 0), 30, 14, 9, 1.25f, -1, 0);
+			d.ground(Mat.GLOW, "circle", at, z.radius, 0, Draw.alpha(0x30C8D0FF, on)); d.ground(Mat.GLOW, "ring", at, z.radius, t * 0.5f, Draw.alpha(0xA0E8ECFF, on));
 			float wave = t % 40 / 40; d.ground(Mat.GLOW, "ring", at, z.radius * (1 - wave), 0, Draw.alpha(0x70E8ECFF, on * wave * (1 - wave) * 4));
 			for (int i = 0; i < 7; i++) { double a = i * 0.9 + t * 0.012, r = 1.7 + i % 4 * 0.95; d.mesh("hopsa_odlamek", at.add(Math.cos(a) * r, in * (0.7 + i % 3 * 0.55) + Math.sin(t * 0.07 + i * 2) * 0.22 - sink, Math.sin(a) * r), i * 70 + t * 1.3f, t * 0.9f + i * 40, 0, 0.13f + i % 3 * 0.05f); }
 		}
@@ -302,15 +317,20 @@ public final class HopsaClient extends HeroClient {
 
 	@Override public float zoom(UnitView u) { int t = World.tick - state(u).ultAt; return u.flag(0) ? 1.08f : t > LEAVE && t < CRASH ? 1.18f : 1 + 0.015f * World.gauges[2] + 0.05f * World.gauges[4]; }
 
-	/** Up to the moon, over to the target, down with the piece. */
+	/** Up to the moon, over to the target, down with the piece. The rest of the time she hops in the picture instead of the picture hopping with her. */
 	@Override public float tilt(UnitView u) {
 		float t = World.tick - state(u).ultAt + World.partial; if (t < 0 || t > CRASH + 6) return 0;
 		return -34 * ramp(t, 3, LEAVE + 3) + 70 * ramp(t, BONK + 3, DIVE) - 36 * ramp(t, CRASH - 4, CRASH + 5);
 	}
 
 	@Override public Vec3 camera(UnitView u) {
-		float t = World.tick - state(u).ultAt + World.partial; if (t < 0 || t > CRASH + 6) return Vec3.ZERO;
-		float far = ramp(t, 2, BONK) - ramp(t, CRASH - 6, CRASH + 5); return new Vec3(0, -0.9 * far, 5.5 * far);
+		State s = state(u); float pt = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true), t = World.tick - s.ultAt + pt, far = t < 0 || t > CRASH + 6 ? 0 : ramp(t, 2, BONK) - ramp(t, CRASH - 6, CRASH + 5);
+		Vec3 feet = u.at(pt); double calm = Mth.lerp(pt, s.eyeBefore, s.eye) - feet.y; if (calm > 0.05) calm = Math.min(calm, room(feet.add(0, 1.9, 0), 1.6)); return new Vec3(0, calm * (1 - far) - 0.9 * far, 5.5 * far);
+	}
+
+	/** Free height above a point, at most so much. */
+	private static double room(Vec3 p, double most) {
+		Minecraft mc = Minecraft.getInstance(); HitResult hit = mc.level.clip(new ClipContext(p, p.add(0, most, 0), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player)); return hit.getType() == HitResult.Type.MISS ? most : Math.max(0, hit.getLocation().y - p.y - 0.3);
 	}
 
 	private static float ramp(float t, float from, float to) { return (float) Mth.smoothstep(Math.clamp((t - from) / (to - from), 0, 1)); }

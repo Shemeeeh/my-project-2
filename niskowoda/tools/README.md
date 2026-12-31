@@ -4,6 +4,7 @@
 |---|---|
 | `tools/check.sh [hero/<id> ...]` | compiles everything with javac in about 15 s. With arguments: the core plus only these packages, so that half-written work of others does not matter |
 | `tools/play.sh <script> [folder]` | starts the real game without a display, runs the script, writes screenshots to `/tmp/nk/$NK_AGENT/shots`, prints `[nk]` lines and errors. At most two games run at once, others wait |
+| `tools/serve.sh [seconds]` | starts a dedicated server with the compiled mod and stops it again; Minecraft asks for its EULA in `/tmp/nk/<name>/server/eula.txt` first |
 | `tools/sheet.py out.png a.png b.png --cols 3 --width 640` | one picture from many screenshots |
 | `tools/lang.py` | merges `art/lang/*.json` into the language files |
 | `tools/nk`, `tools/map`, `tools/audio` | models, arena, sound; each has its own README |
@@ -28,6 +29,7 @@ One command per line, `#` starts a comment. 20 ticks = 1 second.
 | `hud on/off`, `screen shop/map/none`, `pick <hero>` | interface |
 | `play <unit> <clip>` | plays a clip on this client only |
 | `units [hero/minion/...]`, `self`, `score`, `fps [s]`, `log text` | prints facts |
+| `host <port>`, `join <address>` | two-player test: the first game runs `lobby`, `host 25577`; the second starts with `title`, `join 127.0.0.1:25577` and `NK_NAME=Second` |
 | `until_over [seconds]` | waits for the end of the match or for that match time |
 | `cmd ...` | server commands below |
 

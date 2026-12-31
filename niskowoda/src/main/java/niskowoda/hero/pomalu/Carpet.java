@@ -28,8 +28,6 @@ final class Carpet {
 		m.zone(h, "pomalu.dywan", feet, (float) Ground.FAR, Ground.TELL + Ground.PULL + Ground.STAY + Ground.BACK).yaw(yaw).data((float) Ground.FAR, (float) (Ground.HALF * 2)).onTick(this::tick).onEnd(z -> { if (taken != null) m.blocks.remove(taken); }).spawn();
 	}
 
-	boolean empty() { return cells.isEmpty(); }
-
 	private void tick(Zone z) {
 		if (z.age < Ground.TELL && (h.dead || h.status.stunned())) { z.end(); return; }
 		if (z.age == Ground.TELL) pull(); else if (z.age == Ground.TELL + Ground.PULL + Ground.STAY) back();

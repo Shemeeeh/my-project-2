@@ -336,7 +336,7 @@ def float_glass(t):
 def fl_oat(i, at, cord, r, dl, dh, rr):
     b = hips.bone('float%d' % i, at, rr)
     x, y, z = at
-    b.cube((x - .4, y - cord - .4, z - .4), (.8, cord + .6, .8), rope)
+    b.cube((x - .5, y - cord - .4, z - .5), (1, cord + .6, 1), rope)
     b.cube((x - .8, y - cord - .8, z - .8), (1.6, 1, 1.6), rope)
     c = y - cord - r - .3
     gm = mat.custom(SEA.tweak(dl=dl, dh=dh), fn=float_glass, level=.62, edge=.7)

@@ -18,13 +18,13 @@ BELLY = ramp('#c79d8f', dark=0.28, light=0.13)
 VERDI = ramp('#5f9583', dark=0.26, light=0.16)
 BRONZE = metal_ramp('#9a7038')
 RUST = '#8a5238'
-OAK = ramp('#6d5646', dark=.24, light=.16)
-STRAW = ramp('#a08858', dark=.28, light=.15)
+OAK = ramp('#6d5646', n=4, dark=.24, light=.16)
+STRAW = ramp('#a08858', n=4, dark=.28, light=.15)
 MOON = ramp('#e6ebe6', dark=.24, light=.04)
 AMBER = ramp(['#8a4312', '#b8631a', '#e0902c', '#f5b548', '#ffd97e', '#ffeeb8'])
-FEATHER = ramp('#e9e6dd', dark=.28, light=.06)
-ROSE = ramp('#a5606a', dark=.26, light=.15)
-ENAMEL = ramp('#33584f', dark=.18, light=.16)
+FEATHER = ramp('#e9e6dd', n=4, dark=.28, light=.06)
+ROSE = ramp('#a5606a', n=4, dark=.26, light=.15)
+ENAMEL = ramp('#33584f', dark=.18, light=.16, n=4)
 INK = '#241a2b'
 BEAK = '#b3532f'
 
@@ -32,9 +32,12 @@ shell = mat.shell(CHIT, gloss=.45, level=.54, detail=.8, contact=.5)
 shell_f = mat.shell(CHIT, gloss=.4, level=.57, freckles=FRECK, share=.07, contact=.5)
 joint = mat.shell(WINE, gloss=.3, level=.52, contact=.5)
 belly = mat.skin(BELLY, level=.50, contact=.5)
+padm = mat.plain(BELLY, level=.62, detail=.3, contact=.3, ao=.6)
 ivory = mat.bone(IVORY, level=.62, cracks=.1)
-mitre_m = mat.bone(IVORY, level=.66, cracks=.0, detail=.6)
-horn = mat.shell(CHIT_D, gloss=.3, level=.40)
+mitre_m = mat.bone(IVORY, level=.70, cracks=.0, detail=.5, ao=0, contact=0, edge=0)
+mitre_w = mat.plain(WINE, level=.50, ao=0, contact=0, edge=0)
+tooth = mat.bone(IVORY, level=.70, cracks=0, detail=.4, ao=.25, contact=0, edge=0)
+horn = mat.shell(CHIT_D, gloss=.5, level=.50, ao=.5, contact=0)
 barn = mat.bone('#d2c6ae', level=.60)
 eye = mat.plain(MOON, level=.68)
 iron = mat.iron('#4b4650', hammered=.2, patina=RUST, patina_share=.16)
@@ -46,8 +49,8 @@ enamel = mat.plain(ramp('#e9dfc8', dark=.28, light=.07), level=.66)
 sign_m = mat.plain(ENAMEL, level=.5, gloss=.4)
 lamp_m = mat.plain(AMBER, level=.72, glow=.8)
 feather = mat.plain(FEATHER, level=.66)
-black = mat.plain(ramp('#3a3440', dark=.12, light=.14), level=.5)
-beak = mat.plain(BEAK, level=.55)
+black = mat.plain(ramp('#3a3440', n=4, dark=.12, light=.14), level=.5)
+beak = mat.plain(ramp(BEAK, n=4), level=.55)
 cloth = mat.cloth(ROSE, folds=.7, level=.55)
 cloth_end = mat.cloth(ROSE, folds=.7, level=.55, ragged=5)
 V = lambda *a: np.array(a, float)
@@ -75,18 +78,40 @@ def growth(cx, cz, step=7):
     return fn
 
 
+def pad(t):
+    """Soft underside: a pale field with arched creases, so the raised claw has a face of its own."""
+    x, z = t.lpos[..., 0] - t.cube.lo[0], t.lpos[..., 2] - t.cube.lo[2]
+    w = t.cube.hi[0] - t.cube.lo[0]
+    k = np.floor(z + 3.4 * (2 * x / w - 1) ** 2) % 6
+    t.add(k == 0, -.16)
+    t.add(k == 1, .08)
+    t.lock[:] = True
+    t.set(t.border < 1, ramp=WINE, level=.44, lock=True)
+
+
+def segments(t):
+    """Soft folds of the belly, seen from the side."""
+    k = np.floor(t.bpos[..., 1] + .8 * np.sin(t.bpos[..., 0] * .3 + t.bpos[..., 2] * .3)) % 5
+    t.add(k == 0, -.12)
+    t.add(k == 4, .06)
+
+
+def comb(t):
+    """Grooves of the organ it grumbles with."""
+    if t.w >= 6:
+        t.add((t.v > 1) & (t.v < t.h - 2) & (t.u > 0) & (t.u < t.w - 1) & (t.v % 2 == 0), -.12)
+
+
 body.cube((-25, 27, -34), (50, 17, 50), shell_f).paint('up', growth(0, 14))
-body.cube((-20, 21, -32), (40, 8, 44), belly)
-body.cube((-14, 29, 14), (28, 13, 20), belly, rot=(-14, 0, 0))                          # the soft tail that holds the tower
+body.cube((-20, 21, -32), (40, 8, 44), belly, faces={'down': padm}).paint('down', lambda t: pad(t)).paint('sides', segments)
+body.cube((-14, 29, 14), (28, 13, 20), belly, rot=(-14, 0, 0), faces={'down': padm}).paint('down', lambda t: pad(t)).paint('sides', segments)                          # the soft tail that holds the tower
 body.cube((-21, 42, -34), (42, 7, 25), shell_f, rot=(7, 0, 0)).paint('up', growth(0, 14))
 for k in (-1, 1):
     body.cube((k * 28 - 6, 29, -31), (12, 12, 26), shell, rot=(0, k * 8, k * -20))
     body.cube((k * 26 - 7, 28, -4), (14, 12, 24), shell, rot=(0, k * -8, k * -16))
-    for x, y, z, q in ((30, 41, -28, 6), (32.5, 40, -15, 5), (30, 40, 3, 6)):
+    for x, y, z, q in ((30, 41, -28, 6), (32.5, 40, -13, 5.5)):
         body.box((k * x, y, z), (q, q, q), ivory, rot=(45, k * 20, 35))
 barnacle(body, -22, 48, -15, 7, (4, 14, 6))
-barnacle(body, -16.5, 48.4, -11, 4.5, (0, 40, -4))
-barnacle(body, 24, 47, -19, 5, (4, 24, -10))
 
 # ---------------------------------------------------------------- head
 head = body.bone('head', (0, 37, -34))
@@ -98,55 +123,57 @@ head.cube((-10.5, 24, -50), (21, 10, 7), belly).art('north', """
 """, {'d': '-1.6'}, at=('center', 2))
 head.cube((-15.5, 40.6, -50.5), (31, 4, 15), shell_f, rot=(5, 0, 0)).paint('up', growth(0, 6, 5))      # the brim
 for k in (-1, 1):
-    head.cube((k * 12.4 - 3.5, 28.5, -51), (7, 10, 9), joint, rot=(0, k * -14, k * 9))          # cheeks
+    head.cube((k * 12.4 - 3.5, 28.5, -51), (7, 10, 9), joint, rot=(0, k * -14, k * 9)).paint('ns ew', comb)          # cheeks
     head.box((k * 14, 45, -48.6), (5, 5, 5), ivory, rot=(45, k * 16, 35))
 
-# the mitre, a little askew: ivory in front, wine behind
+# the mitre, a little askew: two pointed shields one behind the other, ivory in front, wine behind
 mt = head.bone('mitre', (0, 44, -44), (-5, 0, -3))
-front = mt.cube((-7.5, 45, -49.5), (15, 15, 3), mitre_m)
-q = 15 / np.sqrt(2)
-mt.box((0, 60, -48), (q, q, 2.9), mitre_m, rot=(0, 0, 45))
-mt.cube((-6.5, 45, -47), (13, 14, 3), inner)
-mt.cube((-8.5, 45, -44.5), (17, 18, 3), joint)
-q = 17 / np.sqrt(2)
-mt.box((0, 63, -43), (q, q, 2.9), joint, rot=(0, 0, 45))
-for side in (-1, 1):                                                                 # bronze piping along the gable
-    bar(mt, (side * 7.9, 60, -49.2), (0, 68.2, -49.2), (side, 1, 0), 2.6, 1.6, bronze, grow=.5)
-bd = mt.cube((-9, 43.5, -51), (18, 4, 10), bronze)
+HW = ([45, 59, 73], [7.4, 8.8, 0])                                                   # half width of the shield at a height
+
+
+def shield(up, wide, lines):
+    def fn(t):
+        x, y = t.bpos[..., 0], t.bpos[..., 1] - up
+        ax = np.abs(x)
+        hw = np.interp(y, *HW) + wide
+        if lines:
+            t.add(1, .10 * np.clip((y - 45) / 28, 0, 1) - .03)
+            t.set(ax < 2.1, ramp=BRONZE, level=.52, lock=True)                              # orphrey: wine between two gold threads
+            t.set(ax < 1.1, ramp=WINE, level=.52, lock=True)
+            t.set((ax < .6) & (np.floor(y) % 4 == 1), ramp=BRONZE, level=.80, lock=True)
+            t.add((ax > 2.1) & (ax < 3.1), -.10)
+            t.add((hw - ax < 2.2) & (ax > 2.1), -.12)
+        else:
+            t.set(hw - ax < 1.6, ramp=CHIT, level=.62, lock=True)
+        t.cut(ax > hw - .2)
+    return fn
+
+
+sh_ = mt.plane((-9, 45, -49.4), (18, 28, 0), mitre_m)
+sh_.paint('north', shield(0, 0, True))
+F_, f_ = (VERDI, 4), (VERDI, 2)
+sh_.art('north', """
+....fFFFFf....
+..fFFLLLLFFf.f
+.FFLLLLLLLLFfF
+FoFLfLLfLLfFFF
+FFFFFFLLFFFFfF
+..fFFFFFFFFf.f
+....fffff.....
+""", {'F': (VERDI, 3), 'L': (VERDI, 5), 'f': (VERDI, 1), 'o': INK}, at=('center', 15))
+mt.plane((-10, 45, -43), (20, 32, 0), mitre_w).paint('north', shield(3, 1, False))
+mt.cube((-6.5, 45, -48.6), (13, 13, 5.4), inner)
+for side in (-1, 1):                                                                 # the rim gives the front shield its thickness
+    bar(mt, (side * 7.3, 45, -48.5), (side * 8.7, 59, -48.5), (side, 0, 0), 3, 1.1, bronze, grow=.2)
+    bar(mt, (side * 8.7, 59, -48.5), (0, 73, -48.5), (side, 1, 0), 3, 1.1, bronze, grow=.4)
+bd = mt.cube((-9.2, 43.4, -51), (18.4, 4, 10), bronze)
 bd.art('north', """
 ..................
 ..ww..ii..ww..ii..
 ..ww..ii..ww..ii..
 ..................
 """, {'w': (WINE, 3), 'i': (IVORY, 4)}, at=(0, 0))
-front.art('north', """
-.....w.www.w...
-.....w.wgw.w...
-.....w.www.w...
-.....w.wgw.w...
-...............
-...............
-...............
-...............
-...............
-...............
-.....w.www.w...
-.....w.wgw.w...
-.....w.www.w...
-.....w.wgw.w...
-.....w.www.w...
-""".replace('w.w', 'wwW').replace('W.w', 'Www').replace('Www', 'www').replace('wwW', 'www').replace('W', 'w'), {'w': (WINE, '-0.5'), 'g': (BRONZE, 5)}, at=(-1, 0))
-fish = mt.cube((-6, 50, -50.3), (12, 6, 1), bronze)
-fish.art('north', """
-...#####...#
-.########.##
-##o#########
-#+##########
-.########.##
-...#####...#
-""", {'#': '+0.5', 'o': INK, '+': '-1', '.': 'cut'}, at=(0, 0))
-fish.drop = {'up', 'down', 'east', 'west', 'south'}
-barnacle(mt, 8.4, 58, -44, 4, (0, 10, -70))
+barnacle(mt, 9.4, 56, -45, 4.4, (0, 10, -80))
 
 # eyes on stalks under heavy brows: big, wet, tired
 EYE = """
@@ -172,6 +199,16 @@ for s, k, L, tilt in (('l', -1, 14, 12), ('r', 1, 11, -15)):
     e = st.bone('eye_' + s, (x, y, -44), (-4, 8 * k, -tilt * .6))
     b = e.cube((x - 6, y, -50), (12, 12, 12), eye)
     b.art('north', EYE, IRIS, at=(0, 0))
+
+    def white(t):                                                                          # the iris bulges round the corner; a few tired veins
+        z, y_ = t.lpos[..., 2] - t.cube.lo[2], t.v
+        ring = (y_ > 1) & (y_ < 10)
+        t.color(ring & (z < 1), '#46766f')
+        t.color(ring & (z > 1) & (z < 2) & (y_ > 2) & (y_ < 9), '#6f9c8e')
+        t.add(y_ > 7, -.10)
+        t.add(1, -.022 * np.maximum(z - 2, 0))
+        t.set((z > 7) & ((y_ == 5) | (y_ == 8) & (z > 9)) | (z > 9) & (y_ == 4), ramp=BELLY, level=.62, lock=True)
+    b.paint('ew', white)
     e.cube((x - 5, y - 1.8, -50.8), (10, 3.6, 11), joint)                              # the bag under the eye
     l = e.bone('lid_' + s, (x, y + 12.5, -44))
     d = 2.6 if s == 'l' else 3.8
@@ -197,7 +234,7 @@ for i, (x, w, L, z, r, mt_) in enumerate(((-6.2, 7, 17, -51.2, -6, bristle), (-1
 # antennae
 for s, k in SIDES:
     q = head.chain('antenna_%s' % s, 4, (k * 12, 40, -50), lambda i: (2.6 - i * .5, 2.6 - i * .5, 19), lambda i: (joint, shell, ivory, ivory)[i], axis='-z',
-                   first=(16, -52 * k, 0), curve=lambda i: (8 - 7 * i, -7 * k, 0) if i else (16, -52 * k, 0), overlap=.6)
+                   curve=lambda i: ((34, -54 * k, 0), (10, -4 * k, 0), (-22, -8 * k, 0), (-26, -8 * k, 0))[i], overlap=.6)
     m.spring([b.name for b in q], stiffness=38, damping=5, gravity=.05, drag=.7, max=34, inertia=.8)
 
 # ---------------------------------------------------------------- six legs, knees as high as a first floor
@@ -207,20 +244,28 @@ LEG = [((-20, 33, -25), (-50, 59, -39), (-63, 26, -52), (-69, 0, -56)),
 for i, (h, kn, an, toe) in enumerate(LEG):
     h, kn, an, toe = (V(*q) for q in (h, kn, an, toe))
     a = body.bone('leg_l%d' % (i + 1), h)
-    bar(a, h, kn, (-1, 1, 0), 13, 11, shell, grow=1).paint('up ns down', rings((.16, 11, WINE, .02), (.34, 1, None, -.2), (.86, 2, FRECK, .08)))
-    bar(a, h * .52 + kn * .48 + V(-2.6, 3.4, 0), kn + V(-2.4, 3.6, 0), (-1, 1, 0), 8.6, 8, shell_f, grow=1.5).paint('up ns', rings((.12, 1.6, FRECK, .06), (.62, 1.4, FRECK, .05)))
+    seam = lambda at: ((at, 1, None, -.2), (at + .035, 1.2, None, .09))
+    bar(a, h, kn, (-1, 1, 0), 13, 11, shell, grow=1).paint('up ns down', rings((.14, 12, WINE, .02), *seam(.33), wob=0))
+    bar(a, h * .52 + kn * .48 + V(-2.6, 3.4, 0), kn + V(-2.4, 3.6, 0), (-1, 1, 0), 8.6, 8, shell_f, grow=1.5).paint('up ns', rings((.16, 1.6, FRECK, .06), (.30, 1, FRECK, .04), wob=0))
     b = a.bone('shin_l%d' % (i + 1), kn)
     b.box(kn, (11.4, 11.4, 11.4), joint, rot=(0, 0, 45))
     b.box(kn + V(-5.6, 7.4, 0), (5.6, 5.6, 5.6), ivory, rot=(45, 0, 22))
-    bar(b, kn, an, (-1, -.2, 0), 9.6, 9.6, shell, grow=1).paint('up ns down', rings((.84, 2, FRECK, .07), (.92, 5, WINE, .02)))
-    bar(b, kn * .74 + an * .26 + V(-2.4, 0, 0), kn * .18 + an * .82 + V(-2, 0, 0), (-1, -.2, 0), 6.8, 7.4, shell_f, grow=0).paint('up ns', rings((.3, 1.4, FRECK, .05), (.7, 1.4, FRECK, .05)))
+    bar(b, kn, an, (-1, -.2, 0), 9.6, 9.6, shell, grow=1.6).paint('up ns down', rings((.93, 7.5, WINE, .03), (.845, 1, WINE, .16), (.93, 1, None, -.12), *seam(.80), wob=0))
+    bar(b, kn * .78 + an * .22 + V(-2.4, 0, 0), kn * .24 + an * .76 + V(-2, 0, 0), (-1, -.2, 0), 6.8, 7.4, shell_f, grow=0).paint('up ns', rings((.74, 1.6, FRECK, .06), (.88, 1, FRECK, .04), wob=0))
     c = b.bone('tip_l%d' % (i + 1), an)
-    c.box(an, (8.4, 8.4, 8.4), joint, rot=(0, 0, 30))
-    mid = an * .52 + toe * .48 + V(-1.6, 0, 0)
-    bar(c, an, mid, (-1, 0, 0), 6.6, 6.6, shell, grow=.8).paint('up ns down', rings((.9, 2.4, IVORY, .04)))
-    bar(c, mid + V(0, 1, 0), toe + V(0, .6, 0), (-1, 0, 0), 4, 4, horn, grow=0)
+    mid = an * .50 + toe * .50 + V(-1.8, 0, 0)
+    bar(c, an, mid, (-1, 0, 0), 6.4, 6.4, shell, grow=1).paint('up ns down', rings((.84, 2.6, IVORY, .04), (.70, 1, None, -.16)))
+    bar(c, mid + V(0, 1.4, 0), toe + V(0, .7, 0), (-1, 0, 0), 4.6, 4.6, horn, grow=0).paint('up ns down', rings((.22, 1, None, .12), (.85, 5, None, -.10)))
     m.foot(c, toe)
     m.mirror(a.name)
+
+def molars(t):
+    """A solid ridge cut into teeth."""
+    k = np.floor(t.lpos[..., 0] - t.cube.lo[0] + .01) % 5
+    t.add(k == 0, -.30)
+    t.add(k == 2, .08)
+    t.lock[:] = True
+
 
 # ---------------------------------------------------------------- the crusher: its right claw, a door with a grudge
 a = body.bone('arm_r', (19, 33, -32))
@@ -232,25 +277,31 @@ bar(f, (43, 42, -46), (45, 34, -62), (0, 1, 0), 14, 14, shell, grow=1)
 bar(f, (43.6, 40, -50), (44.2, 37.4, -55), (0, 1, 0), 16.4, 16.4, iron, grow=0)
 cl = f.bone('claw_r', (45, 34, -63), (-24, 24, 0))
 cl.box((45, 34, -64), (13, 13, 10), joint)
-cl.cube((33, 23, -90), (25, 21, 25), shell_f)                                            # the palm: three boxes, no flat sides
-cl.cube((36, 19, -88), (18, 29, 21), shell)
-cl.cube((35, 24.5, -93), (21, 18, 32), shell)
-for x, y, z, q in ((40, 48, -72, 5.5), (47, 49, -80, 7.5), (54.5, 44, -73, 5), (57.6, 38, -83, 6), (58, 31, -74, 4.5)):
+cl.cube((33, 23, -90), (25, 21, 25), shell_f, faces={'down': padm}).paint('down', pad)                      # the palm: three boxes, no flat sides
+cl.cube((36, 19, -88), (18, 29, 21), shell, faces={'down': padm}).paint('down', pad)
+cl.cube((35, 24.5, -93), (21, 18, 32), shell, faces={'down': padm}).paint('down', pad)
+for x, y, z, q in ((40, 48, -72, 5.5), (47, 49, -80, 7.5), (57.6, 38, -82, 6)):
     cl.box((x, y, z), (q, q, q), ivory, rot=(45, 20, 35))
-barnacle(cl, 32.4, 36, -78, 6, (0, 10, 82))
-F = [V(45, 28, -90), V(45.6, 23, -104), V(45, 26, -115), V(43.6, 32, -122)]               # fixed finger below, curling up
-for (u, v), (w, h_), mt_ in zip(zip(F[:-1], F[1:]), ((18, 12), (13, 9), (7, 6)), (shell, joint, ivory)):
-    bar(cl, u, v, (0, 1, 0), w, h_, mt_, grow=1.2)
-for z, x, w in ((-97, 41, 5), (-101, 49, 5.5), (-109, 45, 4.5)):
-    cl.cube((x - w / 2, 27, z - w / 2), (w, 5.5, w), ivory, rot=(0, 10, 8))
+barnacle(cl, 32.4, 36, -78, 6.4, (0, 10, 82))
+
+
+def finger(bone, pts, sizes, mats, side, teeth):
+    """Three segments with a curl; `side` is where the teeth stand, two rows of them."""
+    for (u, v), (w, h_), mt_ in zip(zip(pts[:-1], pts[1:]), sizes, mats):
+        c_ = bar(bone, u, v, (0, 1, 0), w, h_, mt_, grow=1.2, tone=.17 if mt_ is ivory and side > 0 else 0, faces={'down': padm} if side > 0 and mt_ is not ivory else None)
+        if side > 0 and mt_ is not ivory:
+            c_.paint('down', pad)
+    for a_, b_, dx, dy, q in teeth:                                                         # a square bar on its edge: a ridge
+        bar(bone, V(*a_) + V(dx, dy, 0), V(*b_) + V(dx, dy, 0), (1, 1, 0), q, q, tooth, grow=0).paint('up down ns', molars)
+
+
+F = [V(45, 28, -90), V(45.6, 23, -104), V(45, 26, -115), V(43.8, 33, -122)]               # fixed finger below, curling up
+finger(cl, F, ((18, 12), (12.4, 8.6), (6, 5.4)), (shell, joint, ivory), 1, ((F[0], F[1], -4.6, 6, 6.4), (F[0], F[1], 5, 6, 5.6), (F[1] * .9 + F[2] * .1, F[2] * .8 + F[1] * .2, 0, 4.4, 5.4)))
 p = cl.bone('pinch_r', (45, 41, -90), (20, 0, 0))
 p.box((45, 41, -90), (16, 11, 11), joint, rot=(45, 0, 0))
-F = [V(45, 42, -90), V(44.6, 48.5, -104), V(44.8, 46, -115), V(45.6, 39, -122)]
-for (u, v), (w, h_), mt_ in zip(zip(F[:-1], F[1:]), ((15, 11), (11, 9), (6.4, 6)), (shell_f, joint, ivory)):
-    bar(p, u, v, (0, 1, 0), w, h_, mt_, grow=1.2)
-for z, x, w in ((-100, 45.5, 5.5), (-108, 43, 4.5)):
-    p.cube((x - w / 2, 39, z - w / 2), (w, 5.5, w), ivory, rot=(0, 14, -6))
-q = f.chain('chain', 4, (50, 32, -52), lambda i: ((3, 1.2), (1.2, 3))[i % 2] + (5.5,), iron, axis='-y', first=(0, 0, 0), overlap=.6)
+F = [V(45, 42, -90), V(44.6, 48.5, -104), V(44.8, 46, -115), V(45.4, 38, -122)]
+finger(p, F, ((15, 11), (11, 8.6), (5.6, 5.4)), (shell_f, joint, ivory), -1, ((F[0] * .8 + F[1] * .2, F[1], 0, -5.6, 6.6), (F[1] * .8 + F[2] * .2, F[2], 0, -4.4, 5.4)))
+q = f.chain('chain', 2, (50, 32, -52), lambda i: ((3.4, 1.4), (1.4, 3.4))[i % 2] + (6.5,), iron, axis='-y', first=(0, 0, 0), overlap=.6)
 m.spring([b.name for b in q], stiffness=14, damping=3, gravity=.9, max=60)
 
 # ---------------------------------------------------------------- the left claw keeps the crosier: a street lamp, roots and all
@@ -273,7 +324,6 @@ X, Z = -42, -78.5
 lp.cube((X - 2, 6, Z - 2), (4, 96, 4), iron)
 lp.cube((X - 3.5, 8, Z - 3.5), (7, 13, 7), iron)
 lp.cube((X - 3, 46, Z - 3), (6, 3, 6), iron)
-lp.cube((X - 3, 84, Z - 3), (6, 3, 6), iron)
 lp.box((X, 5, Z), (12, 7, 11), rough, rot=(8, 20, 10))                                     # a lump of pavement still on it
 lp.box((X + 4, 2.4, Z + 2), (7, 5, 7), rough, rot=(0, 50, -14))
 sg = lp.cube((X - 27, 58, Z - .6), (25, 9, 1.2), sign_m, rot=(0, 0, -4))
@@ -296,17 +346,17 @@ bar(lp, (X + 9, 103, Z), (X + 13, 116, Z), (0, 0, 1), 2, 2, iron)
 ln = lp.bone('lantern', (X + 24, 105, Z))
 ln.cube((X + 23, 102, Z - 1), (2, 4, 2), iron)
 ln.cube((X + 18, 99, Z - 6), (12, 3, 12), iron)
-ln.box((X + 24, 102.6, Z), (7, 2.6, 7), iron)
 ln.cube((X + 21, 87, Z - 3), (6, 12, 6), inner)                                              # what is left when the light goes out
 ln.cube((X + 19, 85, Z - 5), (10, 2, 10), iron)
 lt = ln.bone('light', (X + 24, 93, Z))
-lt.cube((X + 19.5, 87, Z - 4.5), (9, 12, 9), lamp_m)
+lt.cube((X + 19.5, 87, Z - 4.5), (9, 12, 9), lamp_m).paint('sides', lambda t: (
+    t.add((np.abs(t.u - 4) + np.abs(t.v - 6.5) * .6 < 3.2), .16), t.add((np.abs(t.u - 4) + np.abs(t.v - 7) * .8 < 1.8), .14), t.add(t.v < 2, -.16), t.add((t.u == 0) | (t.u == t.w - 1), -.14)))
 m.spring('lantern', stiffness=16, damping=2.2, gravity=.8, max=40, inertia=.8)
 # rubble for the throw: scaled to nothing by `idle`, only `throw` shows it
 rb = m['claw_r'].bone('rubble', (45, 36, -112))
 rb.box((45, 36, -112), (20, 16, 18), ashlar, rot=(14, 20, 10))
 rb.box((50, 43, -106), (11, 10, 11), rough, rot=(30, 50, 20))
-m.floating.add('rubble')
+m.floating.update(('rubble', 'lamp', 'lantern', 'light', 'hand_hour', 'hand_min', 'ivy_wall'))
 
 # ================================================================ THE TOWER
 CX, CZ = 0, 14
@@ -314,7 +364,7 @@ tw = body.bone('tower', (0, 44, CZ), (7, 0, 5))
 B = lambda b, x0, y0, z0, w, h, d, mt, **kw: b.cube((CX + x0, y0, CZ + z0), (w, h, d), mt, **kw)
 base = B(tw, -22, 41, -22, 44, 11, 44, ashlar)
 for x, y, z, s, r in ((-20, 40, -19, (12, 9, 11), (10, 14, 12)), (19, 41, -20, (11, 10, 12), (-8, 30, -14)), (22, 40, 8, (9, 10, 14), (0, 12, -10)),
-                      (-22, 41, 12, (9, 9, 13), (6, -10, 16)), (6, 40, 22, (14, 9, 8), (-12, 8, 4))):
+                      (6, 40, 22, (14, 9, 8), (-12, 8, 4))):
     tw.box((CX + x, y, CZ + z), s, rough, rot=r)
 shaft = B(tw, -18, 51, -18, 36, 30, 36, ashlar)
 B(tw, -20.5, 51, -20.5, 41, 3, 41, trim)
@@ -326,7 +376,7 @@ for kx in (-1, 1):                                                              
 B(tw, -20, 81, -20, 40, 3, 40, trim)
 clock_s = B(tw, -17, 83, -17, 34, 22, 34, ashlar)
 B(tw, -20, 105, -20, 40, 4, 40, trim)
-STAINED = [ramp('#7d9a94', dark=.2, light=.12), ramp('#8c4a55', dark=.2, light=.12), ramp('#c9b98f', dark=.2, light=.1), None, ramp('#5f7d8a', dark=.2, light=.12)]
+STAINED = [ramp('#7d9a94', dark=.2, light=.12, n=4), ramp('#8c4a55', dark=.2, light=.12, n=4), ramp('#c9b98f', dark=.2, light=.1, n=4), None, ramp('#5f7d8a', dark=.2, light=.12, n=4)]
 for f_, k in (('north', -8), ('north', 8), ('east', -8 + CZ), ('east', 8 + CZ), ('west', -8 + CZ), ('west', 8 + CZ), ('south', -9), ('south', 9)):
     lancet(shaft, f_, k, 57, 7, 20, STAINED if f_ != 'south' else None)
 for f_ in ('east', 'west'):
@@ -374,7 +424,7 @@ B(tw, -20, 132, -20, 40, 4, 40, trim)
 tw.cube((CX - 15, 127.4, CZ - 2), (30, 4, 4), oak)
 bell = tw.bone('bell', (CX, 128, CZ))
 bell.cube((CX - 2, 124, CZ - 3), (4, 5, 6), iron)
-bell.cylinder((CX, 121.4, CZ), 5, 5, bronze)
+bell.cube((CX - 4.6, 119, CZ - 4.6), (9.2, 5, 9.2), bronze, rot=(0, 22, 0))
 bell.cylinder((CX, 116, CZ), 6.6, 7, bronze)
 for c in bell.cylinder((CX, 111.6, CZ), 8.8, 2.6, bronze):
     c.paint('sides', lambda t: t.add(t.v == 1, -.12))
@@ -387,8 +437,8 @@ m.spring('clapper', stiffness=14, damping=1.6, gravity=.9, max=30)
 # corner pinnacles, one lost
 for kx, kz in ((-1, -1), (1, -1), (-1, 1)):
     B(tw, kx * 17 - 3, 135, kz * 17 - 3, 6, 8, 6, small)
-    B(tw, kx * 17 - 3.6, 142.6, kz * 17 - 3.6, 7.2, 2, 7.2, trim)
-    B(tw, kx * 17 - 2, 144.4, kz * 17 - 2, 4, 6, 4, trim, rot=(0, 45, 0))
+    B(tw, kx * 17 - 3.5, 142, kz * 17 - 3.5, 7, 2, 7, trim)
+    B(tw, kx * 17 - 2, 143.8, kz * 17 - 2, 4, 6, 4, trim, rot=(0, 45, 0))
 B(tw, 17 - 3, 135, 17 - 3, 6, 3, 6, rough, rot=(0, 14, 8))
 
 
@@ -398,7 +448,7 @@ def tiles(t, x, y):
     t.add(((t.h - 1 - t.v) % 4 == 0), -.12)
     t.add(((t.h - 1 - t.v) % 4 == 3), .06)
     t.add(((t.u + row * 3) % 6 == 0) & ((t.h - 1 - t.v) % 4 != 3), -.07)
-    t.set(t.noise(5, salt=9) > .62, ramp=ramp(RUST, dark=.2, light=.14))
+    t.set(t.noise(5, salt=9) > .62, ramp=ramp(RUST, n=4, dark=.2, light=.14))
 
 
 y0, y1, r0, r1 = 135.6, 151, 15.4, 6.6
@@ -421,7 +471,6 @@ def twigs(t):
 for r in (0, 45):
     n = tw.box((CX, 151.4, CZ), (17 - r / 30, 4.6 - r / 200, 17 - r / 30), straw, rot=(0, r + 8, 0))
     n.paint('sides', twigs).paint('up', lambda t: t.add(t.border > 2, -.16))
-bar(tw, (CX - 11, 152.6, CZ + 4), (CX + 3, 154, CZ - 10), (0, 1, 0), 1, 1, straw)
 sk = tw.bone('stork', (CX + 1, 153.6, CZ), (0, 32, 0))
 sk.cube((CX + .4, 153, CZ - .6), (1.2, 8, 1.2), beak)
 sk.cube((CX - 3, 157, CZ - 2), (1.1, 4, 1.1), beak, rot=(40, 0, 0))
@@ -441,15 +490,10 @@ for s, k in SIDES:
     w.cube((CX + k * 3.5 - .6, 160.4, CZ - 4), (1.2, 4.4, 12), feather, rot=(12, 0, 0)).paint('all', lambda t: t.set(t.lpos[..., 2] > CZ + 2.4 - .5 * (t.lpos[..., 1] - 160), ramp=black.r, level=.45, lock=True))
 
 # ---------------------------------------------------------------- ivy, from the root of the tower up to the clock
+iw = tw.bone('ivy_wall', (CX, 50, CZ))
 for (x, y, z), s, dn, th, sd in (((-23.6, 50, CZ - 23.5), (13, 40, 0), .92, .9, 1), ((-23.5, 50, CZ - 23.4), (0, 34, 24), .85, .9, 2), ((-20.9, 82, CZ - 20), (0, 22, 13), .8, 1.0, 3),
                                  ((12.4, 50, CZ + 23.5), (11, 26, 0), .9, .8, 4)):
-    # grows upwards: thin end on top
-    fn = ivy_fn(dn, th)
-    def up(t, fn=fn):
-        t.v = t.h - 1 - t.v
-        fn(t)
-        t.v = t.h - 1 - t.v
-    tw.plane((CX + x, y, z), s, mat.custom(IVY, fn=lambda t: None, level=.5, ao=0, contact=0, edge=0), seed=sd).paint('north west', lambda t, d=dn, h=th: vine(t, d, h))
+    iw.plane((CX + x, y, z), s, ivy(dn, th, True), seed=sd)
 for i, (x, z, w) in enumerate(((-9, CZ - 20.3, 8), (13, CZ - 20.4, 6))):
     a = tw.bone('ivy%d1' % (i + 1), (CX + x, 106, z))
     a.plane((CX + x - w / 2, 96, z), (w, 10, 0), ivy(1.1, .2))
@@ -459,13 +503,16 @@ for i, (x, z, w) in enumerate(((-9, CZ - 20.3, 8), (13, CZ - 20.4, 6))):
 
 # ---------------------------------------------------------------- a torn banner on the back
 BELL_ART = """
-...i...
-..iii..
-..iii..
-..iii..
-.iiiii.
-iiiiiii
-...i...
+.....i.....
+....iii....
+...iiiii...
+...iiiii...
+...iiiii...
+...iiiii...
+..iiiiiii..
+.iiiiiiiii.
+...........
+....iii....
 """
 tw.cube((CX - 10, 103.6, CZ + 20), (20, 1.6, 1.6), oak)
 flag = tw.chain('banner', 3, (CX, 104, CZ + 21), (15, 0, 14), lambda i: (cloth, cloth, cloth_end)[i], axis='-y')
@@ -477,7 +524,6 @@ m.spring([b.name for b in flag], stiffness=22, damping=3.6, gravity=.45, drag=1.
 
 # ================================================================ PAINT THAT IGNORES BORDERS
 m.decal(spots(5, .30, 3) & facing((0, 1, 0), .8) & band('y', 46, 160), ramp=MOSS, bones=['tower'], mats=[trim, rough, ashlar])
-m.decal(below(9, rough=2.5), level=-.06, bones=['tip_l1', 'tip_l2', 'tip_l3'])
 m.spotlight((0, 52, -52), 30, .07)
 
 # ================================================================ RIG

@@ -1,5 +1,8 @@
 # Kafel: the whole kit in one go. 4 = an enemy, 1 = a friend.
 lobby
+lobby
+lobby
+lobby
 cmd sandbox kafel
 joined
 wait 60

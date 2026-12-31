@@ -208,7 +208,7 @@ def animate(m, hands):
     h = on(c)
     h.pipe(0, (7.6, 25, -3), 14, 16)
     h.add('aim', lambda t: np.stack([8 * np.sin(2 * np.pi * (t / L - .2)), 7 * np.sin(2 * np.pi * (t / L - .45)), 0 * t], -1))
-    cir = lambda a: (-10.5 + 1.5 * np.cos(a), 28.5 + 7.5 * np.sin(a), -3 + 7.5 * np.cos(a))
+    cir = lambda a: (-11 + 1.5 * np.cos(a), 28.5 + 7.5 * np.sin(a), -7 + 5 * np.cos(a))                 # never round the shoulder: the angles must close with the loop
     for i in range(6):                                                                              # one arm windmills
         a = -2 * np.pi * i / 6 + 1
         p = np.array(cir(a))

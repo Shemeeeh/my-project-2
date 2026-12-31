@@ -2,7 +2,7 @@ lobby
 pick zefka
 wait 25
 shot z00_lobby
-cmd sandbox zefka krynia
+cmd sandbox zefka zefka
 joined
 wait 45
 cmd tp -20 77 -44
@@ -26,9 +26,9 @@ hold j 60
 wait 45
 self
 shot z04_top
-cmd bring 4 0 0 24
+cmd bring 5 0 0 24
 wait 8
-face 4
+face 5
 units hero
 hold p 50
 wait 4
@@ -56,9 +56,9 @@ cam off
 wait 60
 # low and quick
 cmd heal
-cmd bring 4 0 0 12
+cmd bring 5 0 0 12
 wait 8
-face 4
+face 5
 units hero
 hold p 40
 wait 9
@@ -78,9 +78,9 @@ shot z15_hug
 self
 # flap
 cmd ready
-cmd bring 4 0.5 0 5
+cmd bring 5 0.5 0 5
 wait 8
-face 4
+face 5
 tap 3
 wait 2
 shot z16_flap
@@ -90,11 +90,30 @@ wait 3
 shot z18_flap
 wait 10
 units hero
+# the other Zefka: kite full damage, stone half
+cmd bring 5 -9 0 0
+cmd bring 4 0 0 14
+wait 10
+cmd heal
+face 4
+wait 2
+units hero
+tap p
+wait 14
+units hero
+shot z18b_enemy_stone
+cmd heal
+look -90 -1
+hold p 12
+wait 16
+units hero
+shot z18c_enemy_kite
+cmd bring 4 9 0 0
 # LECE
 cmd ready
-cmd bring 4 0 0 10
+cmd bring 5 0 0 10
 wait 8
-face 4
+face 5
 hold 2 16
 wait 10
 shot z19_aim_fly
@@ -126,9 +145,9 @@ wait 8
 shot z26_tie
 wait 14
 shot z27_ride
-cmd bring 4 0 0 14
+cmd bring 5 0 0 14
 wait 6
-face 4
+face 5
 hold p 30
 wait 12
 shot z28_ride_shot
@@ -140,13 +159,27 @@ cam off
 wait 60
 shot z30_back
 units hero
+# under a ceiling
+cmd tp -20 65 10
+wait 6
+look -90 0
+hold j 60
+wait 50
+self
+shot z30b_rynek
+cmd tp 0 65 0.5
+wait 10
+hold j 60
+wait 50
+self
+shot z30c_krypta
 # the ultimate
 cmd levels 6
 cmd ready
 cmd tp -30 77 -44
 wait 6
 look -90 -8
-cmd bring 4 0 0 20
+cmd bring 5 0 0 20
 cmd bring 1 -4 0 4
 wait 8
 tap 4

@@ -54,6 +54,11 @@ def hand(sd, p, o=None, pole=None, elbow=None):
     miss = p - (S + e + e / np.linalg.norm(e) * k + Fw @ b)
     ho = np.zeros(3) if o is None else Eu(Fw.T @ Rm(o))
     out['hand_' + sd] = dict(rot=tuple(ho), pos=tuple(Fw.T @ miss))
+    reach = Fw.T @ miss                                            # the inner pipe always runs from inside the forearm to the wrist
+    v = b / Lb
+    out['tele_' + sd] = dict(rot=tuple(Eu(swing(v, v * 4 + reach))), pos=tuple(reach))
+    if np.linalg.norm(reach) > 7:
+        print('  long reach', sd, np.round(np.linalg.norm(v * 4 + reach), 1), np.round(p, 1))
     return out
 
 
@@ -473,9 +478,11 @@ c.key(0, J(REST, torso=(0, 0, 0), crown=(0, 0, 0)))
 c.key(.12, J(hand('r', (26, 24, 1), (62, 6, -10), (1, .3, .8)), hand('l', (-21, 20, -14), (10, -20, 0)), face(look=(-8, 4), lid=(.1, .3), under=.2, brow=(.8, .2), sad=-6, mous=8, door=0),
              torso=(7, -17, 0), crown=(2, -4, 0)), 'out_cubic')
 c.key(.15, J(hand('r', (26, 24.4, 2), (68, 6, -10), (1, .3, .8)), torso=(8, -19, 0)), 'linear')
+c.key(.172, J(hand('r', (24.5, 24, -7), (22, 6, -4), (1, .4, .6))), 'in_sine').key(.196, J(hand('r', (22.5, 24, -12), (-22, 7, 0), (1, .5, .4))), 'linear')
 c.key(.22, J(hand('r', (21, 25, -15), (-62, 8, 4), (1, .5, .3)), hand('l', (-27, 15, -3), (0, 26, 0)), face(look=(0, 4), lid=.05, under=.3, brow=1, sad=2, door=14),
              torso=(-10, 17, 0), crown=(-3, 4, 0)), 'in_quad')
 c.key(.28, J(hand('r', (20, 20, -17), (-96, 8, 6), (1, .3, .3)), torso=(-12, 20, 0), crown=(-4, 5, 0)), 'out_quad')
+c.key(.36, J(hand('r', (22.4, 17, -14.4), (-66, 6, 4), (.8, 0, .3))), 'in_sine').key(.43, J(hand('r', (24.6, 14.4, -10), (-28, 2, 2), (.8, -.3, .3))), 'linear')
 c.key(.5, J(REST, face(look=(0, 0), under=0, brow=0, sad=0, mous=0, door=0), torso=(0, 0, 0), crown=(0, 0, 0),
             eyelid_l=dict(scale=(1, 1, 1)), eyelid_r=dict(scale=(1, 1, 1))), 'in_out_sine')
 c.scale('prop_loaf', [(0, .01), (.01, .3, 'linear'), (.08, 1.12, 'out_quad'), (.12, 1, 'linear'), (.194, 1, 'linear'), (.195, .01, 'hold'), (.5, .01)])

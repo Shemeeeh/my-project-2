@@ -27,8 +27,10 @@ def anchor_iron(b, x, y, z, ring=True, rich=True):
         limb_('b', (7.0, 5.0), (11.8, 9.6), (4.4, 4.2), arm_m, grow=.7)
         limb_('c', (11.6, 9.2), (13.8, 14.6), (3.4, 3.4), arm_m, grow=.4)
         limb_('d', (13.7, 14.2), (14.6, 18.0), (2, 2.4), palm_m, grow=.3)            # bill
-        limb_('e', (9.2, 9.6), (11.9, 16.0), (1.6, 9), palm_m, grow=0)                # palm
-        limb_('f', (11.9, 15.4), (12.9, 18.0), (1.6, 5), palm_m, grow=0)
+        limb_('e', (8.8, 8.8), (11.0, 14.0), (1.8, 10), palm_m, grow=0)               # palm: a spade, three steps
+        limb_('f', (10.9, 13.7), (12.4, 17.2), (1.8, 7), palm_m, grow=0)
+        if rich:
+            limb_('g', (12.3, 17.0), (13.4, 19.6), (1.8, 3.4), palm_m, grow=0)
     # stock: thick in the middle, tapered, four iron bands
     b.box(P(0, 25.4), (4.6, 4.6, 12), stock_m)
     for k in (-1, 1):
@@ -40,5 +42,5 @@ def anchor_iron(b, x, y, z, ring=True, rich=True):
     if rich:
         # worming rope where the chain chafes, shells where the sea sat the longest
         b.box(P(0, 14.2), (5.2, 4, 5.2), rope, rot=(0, 0, 2))
-        for dx, dy, dz, s, rx, rz in ((2.6, 11.4, 1.4, 2, 0, -80), (2.4, 8.6, -1.2, 1, 10, -70), (-8.6, 6.6, 1.8, 2, 70, 0), (-6.4, 7.4, 2.2, 1, 80, 0), (5.2, 6.8, -.6, 1, 0, -10)):
+        for dx, dy, dz, s, rx, rz in ((2.6, 11.2, 1.0, 2, 0, -80), (2.6, 9.0, -1.4, 1, 10, -70), (-8.6, 6.4, 2.2, 2, 70, 0), (-6.2, 6.8, 2.6, 1, 80, 0), (5.2, 6.9, -.6, 1, 0, -10)):
             b.box(P(dx, dy, dz), (s + 1, s, s + 1), shellm, rot=(rx, 20 * s, rz))

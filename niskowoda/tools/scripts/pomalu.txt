@@ -1,0 +1,285 @@
+# Pomalu: the whole kit in one go. 4 = an enemy (index), 1 = a friend.
+lobby
+pick pomalu
+wait 34
+shot p00_select
+cmd sandbox pomalu
+joined
+wait 45
+cmd levels 6
+cmd tp -20 77 -44
+look -90 5
+wait 20
+units hero
+cam around me 6 0.8 30
+wait 6
+shot p01_front
+cam around me 7 1.5 205
+wait 2
+shot p01_back
+cam off
+wait 5
+shot p02_own
+log == weapon: 55 (+10 stone) out, 35 back
+cmd bring 4 0 0 10
+wait 8
+face 4
+units hero
+hold p 3
+wait 4
+shot p03_throw
+wait 3
+shot p03_fly
+wait 3
+shot p03_hit
+wait 2
+shot p03_hit2
+wait 10
+units hero
+self
+shot p04_lies
+wait 14
+hold p 28
+wait 30
+shot p04_two_out
+wait 8
+shot p04_reload
+wait 14
+units hero
+self
+log == call home, the target stands 3 blocks closer
+cmd bring 4 0 0 6
+wait 14
+shot p05_hot
+cam around me 11 5 75
+wait 2
+tap s
+wait 4
+shot p05_wake
+wait 3
+shot p05_back1
+wait 2
+shot p05_back2
+wait 2
+shot p05_back3
+wait 3
+shot p05_home1
+wait 2
+shot p05_home2
+wait 6
+units hero
+self
+cam off
+log == side view of the reload and a throw
+wait 40
+cmd bring 4 0 0 13
+cam around me 8 1.4 60
+hold r 3
+wait 9
+shot p06_reload1
+wait 4
+shot p06_reload2
+wait 3
+shot p06_reload3
+wait 14
+shot p06_loaded
+face 4
+hold p 3
+wait 3
+shot p06_throw1
+wait 2
+shot p06_throw2
+wait 2
+shot p06_throw3
+cam off
+wait 60
+log == ride home: jump next to a block
+cmd tp -20 77 -44
+look -90 20
+hold r 3
+wait 34
+look -90 8
+hold p 3
+wait 24
+move 1 0
+wait 44
+self
+shot p07_ready
+move off
+tap j
+wait 4
+shot p07_ride1
+cam around me 9 2 70
+wait 4
+shot p07_ride2
+wait 4
+shot p07_ride3
+wait 14
+self
+shot p07_landed
+cam off
+log == a1
+cmd tp -20 77 -44
+cmd ready
+look -90 16
+cmd bring 4 0 0 4.5
+wait 14
+hold 1 8
+wait 6
+shot p08_aim
+wait 6
+shot p08_warn
+wait 5
+cam around me 8 2.4 60
+wait 1
+shot p08_out1
+wait 2
+shot p08_out2
+wait 6
+shot p08_carry
+units hero
+cam off
+wait 6
+shot p08_own
+cmd press 4 p
+wait 8
+shot p08_shield
+self
+cmd bring 4 0 0 12
+wait 8
+face 4
+units hero
+cam around me 9 2.4 70
+tap p
+wait 3
+shot p09_throw1
+wait 3
+shot p09_throw2
+wait 4
+cam off
+shot p09_boom0
+wait 1
+shot p09_boom1
+wait 2
+shot p09_boom2
+wait 8
+units hero
+wait 10
+cam -14 82 -36 200 40
+wait 2
+shot p09_pit
+wait 44
+shot p09_pit_back
+cam off
+log == a2
+cmd ready
+cmd heal
+cmd tp -20 77 -44
+look -90 10
+cmd put 4 -8 77 -40 90
+wait 40
+look -90 12
+hold p 52
+wait 56
+face 4
+units hero
+tap 2
+wait 4
+shot p10_flick
+wait 4
+shot p10_mark
+cam around 4 9 3 150
+wait 3
+shot p10_mark2
+wait 4
+shot p10_mark3
+wait 4
+shot p10_mark4
+wait 20
+cam off
+units hero
+self
+log == a3: 4 is an enemy at 8, 1 a friend at 6
+cmd ready
+cmd heal
+cmd tp -20 77 -44
+look -90 8
+wait 30
+cmd bring 4 0.4 0 9
+cmd bring 1 -0.6 0 6
+wait 14
+units hero
+hold 3 12
+wait 10
+shot p11_aim
+wait 6
+shot p11_tell
+cam around me 12 6 60
+wait 4
+shot p11_pull1
+wait 2
+shot p11_pull2
+wait 2
+shot p11_pull3
+wait 6
+units hero
+shot p11_stay
+cam off
+wait 3
+shot p11_own
+wait 26
+shot p11_own_tell
+wait 9
+shot p11_back1
+wait 3
+shot p11_back2
+wait 10
+units hero
+shot p11_done
+log == ult
+cmd ready
+cmd heal
+cmd tp -20 77 -44
+look -90 10
+cmd bring 4 0 0 11
+cmd bring 5 2 0 12
+wait 20
+face 4
+hold 4 12
+wait 10
+shot p12_aim
+wait 12
+shot p12_warn
+wait 10
+shot p12_rise1
+wait 3
+shot p12_rise2
+wait 4
+shot p12_rise3
+units hero
+wait 14
+shot p12_hang
+cam around me 20 9 50
+wait 2
+shot p12_wide
+cam around 4 3 4 20
+wait 2
+shot p12_from_pit
+cam around me 20 9 50
+wait 18
+shot p12_late
+wait 5
+shot p12_fall
+wait 1
+shot p12_slam1
+wait 2
+shot p12_slam2
+wait 3
+shot p12_slam3
+wait 8
+units hero
+cam off
+wait 3
+shot p12_after
+units
+quit

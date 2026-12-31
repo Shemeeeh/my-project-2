@@ -1294,6 +1294,7 @@ plant_legs(c)
 c.mark('toss', T0_).mark('nose', T1_).mark('flip', T2_).mark('catch', T3_)
 
 # =============================================================== emote: "zaraz oddam". Which block? This block? What block
+INDEX = 1                                                        # the claw next to his head; the middle one alone would be rude
 c = m.clip('emote', 2.8)
 m.pose('e_up', {'hips': dict(rot=(8, 0, 0), pos=(0, 0, 2)), 'torso': (13, 5, 0), 'chest': (13, 9, 0), 'neck': (-6, -4, 0), 'head': (-14, -5, 7), 'jaw': (-6, 0, 0), 'brow_l': dict(pos=(0, 1, 0)), 'brow_r': dict(pos=(0, 1, 0)), 'tail1': (0, 0, 0), 'tail2': (0, 0, 0), 'stick_rope': (-18, 0, 0)})
 c.key(0, 'rest').key(.16, {'torso': (-4, 0, 0), 'chest': (-4, 0, -5), 'head': (4, -10, -4)}, 'in_out_quad').key(.52, 'e_up', 'out_cubic').key(2.10, 'e_up', 'linear').key(2.8, 'rest', 'in_out_cubic')
@@ -1306,9 +1307,9 @@ hand(c, 'l', [L0(0), L0(.12), (.34, (-29, 28, -20), grip((-.1, .2, -1), (.4, -1,
      + [(t, (-23.5 + 2.5 * w, 39 - abs(w) * 1.5, -21), grip((w, 1, -.12), (.15, 0, -1)), 'w', 'in_out_sine', (-1, -.6, .1)) for t, w in WAG]
      + [(2.42, (-28, 20, -17), grip((-.2, -.6, -1), (.3, -1, .4)), 'w', 'in_out_quad', (-1, 0, .3)), L0(2.62, 'in_quad'), L0(2.8)])
 for i in (1, 2, 3):
-    p_ = 90 if i == 2 else 2
+    p_ = 90 if i == INDEX else 2
     c.rot('claw_l%d' % i, [(0, (0, 0, 0)), (.16, (0, 0, 0)), (.5, (p_, 0, 0), 'out_quad'), (2.1, (p_, 0, 0)), (2.45, (0, 0, 0)), (2.8, (0, 0, 0))])
-    c.rot('clawtip_l%d' % i, [(0, (0, 0, 0)), (.16, (0, 0, 0)), (.5, (24 if i == 2 else -10, 0, 0), 'out_quad'), (2.1, (24 if i == 2 else -10, 0, 0)), (2.45, (0, 0, 0)), (2.8, (0, 0, 0))])
+    c.rot('clawtip_l%d' % i, [(0, (0, 0, 0)), (.16, (0, 0, 0)), (.5, (24 if i == INDEX else -10, 0, 0), 'out_quad'), (2.1, (24 if i == INDEX else -10, 0, 0)), (2.45, (0, 0, 0)), (2.8, (0, 0, 0))])
 BEHIND = grip((.1, .1, -1), (0, 1, .1))
 hand(c, 'r', [R0(0), (.12, HOLD_AT + [2, 1, 2], HOLD, 'c'), (.42, (31, 27, 4), BEHIND, 'w', 'in_out_quad', (1, .1, -.1)), (.56, (29, 21, 15), BEHIND, 'w', 'out_quad', (1, .3, .2)), (2.12, (29, 21, 15), BEHIND, 'w', 'smooth', (1, .3, .2)), (2.38, (31, 30, 3), BEHIND, 'w', 'in_quad', (1, .1, -.1)), (2.62, HOLD_AT + [0, 2, 0], HOLD, 'c', 'out_quad'), R0(2.8)])
 c.pos('tenant_body', [(0, (0, 0, 0)), (.5, (0, 0, 0)), (.8, (0, .4, -1.2)), (2.1, (0, .4, -1.2)), (2.4, (0, 0, 0)), (2.8, (0, 0, 0))])

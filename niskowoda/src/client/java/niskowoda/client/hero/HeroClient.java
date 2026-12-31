@@ -29,6 +29,9 @@ public abstract class HeroClient {
 	/** Event keyed on an animation's timeline ("step", "swing", ...). */
 	public void event(UnitView u, String name) {}
 
+	/** Every frame on the pier of the hero select, after the model was posed: things that belong to its picture (a string, a rope). */
+	public void stage(Draw d, Pose p, net.minecraft.world.phys.Vec3 at) {}
+
 	/** Own crosshair and gauges, only for the player's own hero. The pen's origin is the screen centre. Return true if the standard crosshair must not be drawn. */
 	public boolean hud(HudPen p, UnitView u) { return false; }
 

@@ -207,4 +207,88 @@ wait 14
 shot h14_step
 units deployable
 wait 4
+log ultimate as she sees it
+cmd levels 6
+cmd heal
+cmd ready
+cmd tp -20 77 -44
+cmd bring 4 0 0 16
+look -90 10
+wait 14
+units hero
+hold 4 10
+wait 7
+shot h15_aim_ult
+wait 6
+shot h16_ult_t03
+wait 4
+shot h16_ult_t08
+wait 2
+shot h16_ult_t11
+wait 2
+shot h16_ult_t14
+wait 2
+shot h16_ult_t17
+wait 3
+shot h16_ult_t21
+wait 4
+shot h16_ult_t26
+wait 3
+shot h16_ult_t30
+wait 2
+shot h16_ult_t33
+wait 2
+shot h16_ult_t36
+wait 3
+shot h17_moon_a
+self
+units hero
+wait 14
+shot h17_moon_b
+log ultimate as the others see it
+wait 100
+cmd heal
+cmd ready
+cmd tp -20 77 -44
+cmd bring 4 0 0 16
+look -90 10
+cam 6 79.5 -50 50 2
+wait 14
+hold 4 10
+wait 24
+shot h18_shadow
+wait 6
+shot h18_fall_a
+wait 3
+shot h18_fall_b
+wait 2
+shot h18_crash_a
+wait 2
+shot h18_crash_b
+wait 3
+shot h18_crash_c
+wait 10
+shot h18_light
+wait 60
+shot h18_light_b
+units hero
+cam -20 80 -44 90 -30
+wait 5
+shot h19_sky_2
+cam off
+cmd ready
+cmd tp -20 77 -44
+look 90 -30
+wait 8
+hold 4 6
+wait 8
+cam -20 80 -40 90 -30
+wait 9
+shot h19_sky_flash_a
+wait 2
+shot h19_sky_flash_b
+wait 4
+shot h19_sky_flash_c
+wait 30
+shot h19_sky_3
 quit

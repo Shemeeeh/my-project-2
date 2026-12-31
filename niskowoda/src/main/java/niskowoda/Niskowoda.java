@@ -1,6 +1,6 @@
 package niskowoda;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
@@ -34,9 +34,9 @@ public final class Niskowoda implements ModInitializer {
 	@Override public void onInitialize() {
 		ModBlocks.init();
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("blocks"), FabricCreativeModeTab.builder().title(Component.translatable("itemGroup.niskowoda")).icon(() -> new ItemStack(ModBlocks.ALL.get("bell_fallen"))).displayItems((q, out) -> ModBlocks.ALL.values().forEach(out::accept)).build());
-		CommandRegistrationCallback.EVENT.register((d, registry, env) -> d.register(Commands.literal("nk").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).then(Commands.argument("command", StringArgumentType.greedyString()).executes(c -> {
+		CommandRegistrationCallback.EVENT.register((d, registry, env) -> d.register(Commands.literal("nk").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).then(Commands.argument("command", StringArgument.greedyString()).executes(c -> {
 			if (Game.current == null) return 0;
-			try { DevCommands.run(Game.current, c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "command")); return 1; } catch (RuntimeException e) { c.getSource().sendFailure(Component.translatable("niskowoda.command.wrong")); return 0; }
+			try { DevCommands.run(Game.current, c.getSource().getPlayerOrException(), StringArgument.getString(c, "command")); return 1; } catch (RuntimeException e) { c.getSource().sendFailure(Component.translatable("niskowoda.command.wrong")); return 0; }
 		}))));
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("arena"), ArenaGenerator.CODEC);
 		Registry.register(BuiltInRegistries.BIOME_SOURCE, id("arena"), ArenaBiomes.CODEC);

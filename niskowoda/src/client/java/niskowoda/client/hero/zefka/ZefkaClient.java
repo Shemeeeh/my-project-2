@@ -123,6 +123,8 @@ public final class ZefkaClient extends HeroClient {
 		if (u.mine() && s.land != null) { Vec3 g = s.landPrev == null ? s.land : s.landPrev.lerp(s.land, pt); d.ground(Mat.GLOW, "aim_circle", g, 2, t * 2, 0xE0FFE0F0); d.ground(Mat.GLOW, "ring", g, 0.5f, 0, 0xC0F27DB4); d.beam(Mat.GLOW, "beam_soft", g, g.add(0, 2.2, 0), 0.5f, 0.1f, 1, 0, 0x70F27DB4, 0x00F27DB4); }
 	}
 
+	@Override public void stage(Draw d, Pose p, Vec3 at) { Vec3 hand = p.socket("line_hand"), top = p.socket("line_top"); if (hand != null && top != null) line(d, at.add(hand), at.add(top), 0.06, 0, 0); }
+
 	private static void trail(Draw d, Deque<Vec3> q, Vec3 now, int color) { List<Vec3> l = new ArrayList<>(q); l.add(now); d.ribbon(Mat.GLOW, "streak", l, 0.16f, color); }
 
 	/** The kite string: two-coloured twist of short pieces, hanging through by {@code sag} blocks, trembling with her fear. */

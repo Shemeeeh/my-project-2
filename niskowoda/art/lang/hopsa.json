@@ -3,7 +3,7 @@
 "hero.niskowoda.hopsa.title": "Księżyc jest kwadratowy, więc to na pewno skrzynka.",
 "hero.niskowoda.hopsa.story": "Jednonogie, futrzaste stworzenie, które skoczyło zajrzeć do środka księżyca i trafiło w jego odbicie w wodzie. Zadaje pytania bez przerwy i nigdy nie słyszy odpowiedzi, bo jest już gdzie indziej.",
 "hero.niskowoda.hopsa.passive": "Ciągle w ruchu",
-"hero.niskowoda.hopsa.passive.desc": "Skacze sama. Każde lądowanie ładuje pestki, a odbicie od czyjejś głowy daje ich więcej i rani wroga.",
+"hero.niskowoda.hopsa.passive.desc": "Skacze sama, lądowanie ładuje pestki. Odbicie od głowy rani i rozpędza, do 5 razy z rzędu. Przytrzymany skok to daleki sus.",
 "hero.niskowoda.hopsa.primary": "Pestki",
 "hero.niskowoda.hopsa.primary.desc": "W locie wypluwa 5 pestek po 10 obrażeń. Przeładowuje się tylko lądowaniem.",
 "hero.niskowoda.hopsa.secondary": "Plask",
@@ -15,13 +15,14 @@
 "hero.niskowoda.hopsa.a3": "Kapsel",
 "hero.niskowoda.hopsa.a3.desc": "Na głowie wroga: następne odbicie zadaje 60 obrażeń i daje 10 pestek. Na ścianie: stopień do odbicia.",
 "hero.niskowoda.hopsa.ult": "Otworzyć księżyc",
-"hero.niskowoda.hopsa.ult.desc": "Wali głową w księżyc i spada z jego kawałkiem: do 150 obrażeń. Przez 6 s wokół odłamka wszyscy skaczą dwa razy wyżej."
+"hero.niskowoda.hopsa.ult.desc": "Wali głową w księżyc i spada z jego kawałkiem: do 150 obrażeń. Przez 6 s wokół odłamka wszyscy skaczą dwa razy wyżej.",
+"hero.niskowoda.hopsa.wskocz": "[%s] wskocz Hopsie na stopę"
 }, "en_us": {
 "hero.niskowoda.hopsa": "Hopsa",
 "hero.niskowoda.hopsa.title": "The moon is square, so it has to be a crate.",
 "hero.niskowoda.hopsa.story": "A one-legged furry creature that jumped up to look inside the moon and hit its reflection in the water. She never stops asking questions and never hears the answers, because she is already somewhere else.",
 "hero.niskowoda.hopsa.passive": "Always on the move",
-"hero.niskowoda.hopsa.passive.desc": "Hops by herself. Every landing loads seeds; bouncing off a head loads more and hurts enemies.",
+"hero.niskowoda.hopsa.passive.desc": "Hops by herself, landing loads seeds. Bouncing off heads hurts and speeds her up, 5 times in a row. Hold jump for a long leap.",
 "hero.niskowoda.hopsa.primary": "Seeds",
 "hero.niskowoda.hopsa.primary.desc": "Spits 5 seeds of 10 damage in the air. Only landing reloads them.",
 "hero.niskowoda.hopsa.secondary": "Splat",
@@ -33,5 +34,6 @@
 "hero.niskowoda.hopsa.a3": "Bottle cap",
 "hero.niskowoda.hopsa.a3.desc": "On an enemy's head: the next bounce deals 60 and loads 10 seeds. On a wall: a step to bounce from.",
 "hero.niskowoda.hopsa.ult": "Open the moon",
-"hero.niskowoda.hopsa.ult.desc": "Headbutts the moon and falls with a piece of it: up to 150 damage. For 6 s everyone near the piece jumps twice as high."
+"hero.niskowoda.hopsa.ult.desc": "Headbutts the moon and falls with a piece of it: up to 150 damage. For 6 s everyone near the piece jumps twice as high.",
+"hero.niskowoda.hopsa.wskocz": "[%s] jump on Hopsa's foot"
 }}

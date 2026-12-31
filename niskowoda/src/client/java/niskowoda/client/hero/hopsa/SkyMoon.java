@@ -24,14 +24,14 @@ final class SkyMoon {
 	private static final int BODY = 12, SIZE = 32;
 	/** Which hit takes which pixel: a is the first one. Dots stay for ever. */
 	private static final String[] HOLES = {
-		".dd..haa",
-		".d..hhaa",
-		"jj..h..a",
-		"jn.ffll.",
-		"bnnf.l.g",
-		"bb.eee.g",
-		"bk..e.mm",
-		"kki.iccm"};
+		"aah..dd.",
+		"aahh..d.",
+		"a..h..jj",
+		".llff.nj",
+		"g.l.fnnb",
+		"g.eee.bb",
+		"mm.e..kb",
+		"mcci.ikk"};
 
 	private TextureAtlasSprite sprite; private int shown;
 

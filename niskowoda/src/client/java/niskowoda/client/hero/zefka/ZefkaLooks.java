@@ -93,13 +93,13 @@ final class ZefkaLooks {
 	private static final class Stamp implements ProjectileLook {
 		@Override public void start(ProjectileView p) { burst(p.pos, 0.3f, 1.8f, 7, 0xD0F27DB4); scraps(p.pos, 5, 0.12, 0.22f); }
 		@Override public void tick(ProjectileView p) { if ((p.age & 1) == 0) scraps(p.pos, 1, 0.05, 0.2f); }
-		@Override public void draw(ProjectileView p, Draw d, float pt) { float t = p.age + pt; Vec3 at = p.at(pt); d.beam(Mat.GLOW, "streak", at.subtract(p.vel.scale(1.6)), at, 0.1f, 0.9f, 1, 0, 0x00F27DB4, 0x80F27DB4); d.mesh("zefka_wycinanka_duza", null, 0, at, yaw(p.vel) + t * 13, (float) Math.sin(t * 0.35) * 14, (float) Math.cos(t * 0.3) * 10, Math.min(1, 0.35f + t * 0.12f), -1, 0); }
+		@Override public void draw(ProjectileView p, Draw d, float pt) { float t = p.age + pt; Vec3 at = p.at(pt); d.beam(Mat.GLOW, "streak", at.subtract(p.vel.scale(1.6)), at, 0.1f, 0.9f, 1, 0, 0x00F27DB4, 0x80F27DB4); d.mesh("zefka_wycinanka_duza", "idle", t / 20, at, yaw(p.vel) + t * 13, (float) Math.sin(t * 0.35) * 14, (float) Math.cos(t * 0.3) * 10, Math.min(1, 0.35f + t * 0.12f), -1, 0); }
 	}
 
 	/** The pattern is printed on the pavement. */
 	private static void stamped(FxEvent e) {
 		Vec3 at = e.at(); float turn = Fx.random.nextFloat() * 360; Fx.shake(at, 0.55f); flash(at.add(0, 0.5, 0), 2.4f, 0xE0FFF0F8); Fx.ring("ring_double", at, 0.4f, e.a() * 1.2f, 10, 0xF0F27DB4); dust(at, 10, 0.2f); scraps(at.add(0, 0.4, 0), 16, 0.24, 0.28f);
-		Fx.paint(46, (d, t) -> { float press = t < 0.07f ? 1.25f - t * 3.5f : 1, out = Math.min(1, (1 - t) * 3); d.mesh("zefka_wycinanka_duza", null, 0, at.add(0, 0.06, 0), turn, 0, 0, press * 1.1f, Math.round(235 * out) << 24 | 0xFFFFFF, 0); });
+		Fx.paint(46, (d, t) -> { float press = t < 0.07f ? 1.25f - t * 3.5f : 1, out = Math.min(1, (1 - t) * 3); d.mesh("zefka_wycinanka_duza", null, 0, at.add(0, 0.06, 0), turn, 0, 0, press * 1.7f, Math.round(235 * out) << 24 | 0xFFFFFF, 0); });
 	}
 
 	private static final class StampMark implements ZoneLook {

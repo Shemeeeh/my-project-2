@@ -17,6 +17,8 @@ import niskowoda.net.Net;
 public final class LobbyScreen extends NkScreen {
 	private String shown = "";
 
+	private static final String VERSION = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("niskowoda").map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("");
+
 	public LobbyScreen() { super("niskowoda.lobby.title"); }
 
 	public void show(String id) { shown = id; LobbyStage.shown = id; CommonLooks.ui(id + ".select", 1, 0.9f); Controls.send(b -> { b.writeByte(Net.C_PICK); b.writeUtf(id); }); }
@@ -24,8 +26,8 @@ public final class LobbyScreen extends NkScreen {
 	@Override protected void draw(HudPen p) {
 		World.Seat me = World.seat < 0 ? null : World.seats[World.seat]; if (shown.isEmpty()) { shown = me != null && !me.hero.isEmpty() ? me.hero : Heroes.IDS.getFirst(); LobbyStage.shown = shown; }
 		p.gradient(0, 0, p.w, 40, 0xB0141319, 0x00141319); p.gradient(0, p.h - 110, p.w, 110, 0x00141319, 0xC0141319); p.text(tr("niskowoda.lobby.title"), p.w / 2f, 10, 1.6f, CREAM, 0.5f, true);
-		kit(p, Heroes.def(shown)); roster(p); seats(p);
-		boolean ready = me != null && me.ready; float y = p.h - 28; button(p, World.countdown > 0 ? tr("niskowoda.lobby.starting", (World.countdown + 19) / 20) : tr(ready ? "niskowoda.lobby.cancel" : "niskowoda.lobby.ready"), p.w / 2f - 60, y, true, ready, () -> Controls.send(b -> { b.writeByte(Net.C_READY); b.writeBoolean(!ready); }));
+		p.text("Niskowoda " + VERSION, p.w - 10, 4, 0.7f, DIM, 1, true); kit(p, Heroes.def(shown)); roster(p); seats(p);
+		boolean ready = me != null && me.ready; float y = p.h - 28; button(p, World.countdown > 0 ? tr("niskowoda.lobby.starting", (World.countdown + 19) / 20) : tr(ready ? "niskowoda.lobby.cancel" : "niskowoda.lobby.ready"), p.w / 2f - 60, y, true, ready, () -> { if (!ready && (me == null || me.hero.isEmpty())) show(shown); Controls.send(b -> { b.writeByte(Net.C_READY); b.writeBoolean(!ready); }); }); // whoever presses it without choosing plays the hero on the stage
 		button(p, tr("niskowoda.lobby.bots." + World.skill), p.w / 2f - 134, y, false, false, () -> Controls.send(b -> { b.writeByte(Net.C_LEVEL); b.writeByte((World.skill + 1) % 3); })); button(p, tr("niskowoda.lobby.swap"), p.w / 2f + 64, y, false, false, () -> Controls.send(Net.C_TEAM));
 		button(p, tr("niskowoda.lobby.help"), 10, y, false, false, () -> Minecraft.getInstance().gui.setScreen(new HelpScreen(this))); if (Minecraft.getInstance().hasSingleplayerServer()) { boolean o = button(p, tr("niskowoda.lobby.invite"), p.w - 80, y, false, Invite.open(), Invite::start); if (o || Invite.open()) tipInvite(p, o); }
 	}

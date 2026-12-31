@@ -304,6 +304,9 @@ def build(w, rng):
     grandstand(w)
     lights(w)
     mural(w)
+    for v in ('sandstone', 'cut_sandstone', 'smooth_sandstone'):            # what is left of the raw masses of the greybox
+        for b in BOUNDS:
+            w.replace(b, v, SALT_OLD)
 
 
 def lane_floor(w):
@@ -443,8 +446,21 @@ def ways_down(w):
     w.fill(t0, RYNEK, -53, t1, SHELF + 5, -52, 'air')
     c = (t0 + t1 + 1) / 2
     w.ramp([(c, -53, SHELF), (c, -40, RYNEK), (c, -35, RYNEK)], 5, SHELF_F, base=RYNEK - 1, clear=5)
-    for z in (-50, -42):
-        w.set(t0 - 1, 70 if z == -50 else 68, z, N('lamp_seafoam')), w.set(t1 + 1, 70 if z == -50 else 68, z, N('lamp_seafoam'))
+    # the way to the baths: painted boards up to the hand rail, plaster above, ribs of salt stone, shop windows of the company
+    feet = lambda z: np.clip(SHELF - (z + 53) * 4 / 13, RYNEK, SHELF)
+
+    def skin(x, y, z):
+        x, y, z = np.broadcast_arrays(*(np.asarray(q, float) for q in (x, y, z)))
+        h, v = y - np.floor(feet(z) + .01), noise.fbm(x, y, z, 4, 2, 346)
+        return np.where(z % 5 == 2, 0, np.where(h < 1, 1, np.where(h < 3, 2, np.where(h < 4, 3, np.where(v > .6, 5, 4))))).astype(int)
+    for x in (t0 - 1, t1 + 1):
+        w.put((x, RYNEK, -52, x, 74, -37), None, By(skin, [N('salt_brick'), N('cobbles'), N('boards_teal'), TRIM, IVORY, N('plaster_ivory_peeled')]), 'solid')
+        back = x - 1 if x == t0 - 1 else x + 1
+        for z, goods in ((-51, ('umbrella', 'suitcases')), (-46, ('life_ring', 'bottle_ship')), (-41, ('shells_scatter', 'gramophone'))):      # 2 wide, between two ribs
+            y0 = int(feet(z)) + 2
+            w.fill(back, y0, z, back, y0 + 1, z + 1, N('boards_rose')), w.fill(x, y0 + 2, z, x, y0 + 2, z + 1, GLOW), w.fill(x, y0, z, x, y0 + 1, z + 1, 'air')
+            for i, g in enumerate(goods):
+                w.prop(x, y0, z + i, N(g), facing='east' if x == t0 - 1 else 'west')
 
 
 PIERS = {}

@@ -1,0 +1,22 @@
+# like a player: the built file, default settings, in through the button of the main menu
+title
+wait 60
+shot p0_title
+real click 0.817 0.507
+wait 30
+shot p1_after_button
+lobby
+wait 200
+shot p2_lobby
+wait 20
+real click 0.5 0.953
+wait 10
+shot p4_ready
+joined
+wait 30
+real key b
+wait 20
+real click 0.27 0.27
+wait 20
+shot p5_shop
+score

@@ -676,6 +676,23 @@ def rowing_club(w):
     """x -8..-1, twin gates in the middle: the club house of the oarsmen, now with a ship as a roof."""
     w.fill(-8, 58, 57, -1, 73, 57, TAR), w.fill(-8, 58, 57, -8, 73, 57, RIB)
     w.fill(-8, 72, 56, -1, 73, 56, TRIM)
+    # the gates: painted boards in a frame of trim, a brace across every leaf, two lit panes, mussels up to the last tide
+    w.fill(-7, 58, 57, -1, 58, 57, Mix({nk('mussel_bed'): 3, nk('salt_brick_mossy'): 2}, 2, 61))
+    w.fill(-7, 59, 57, -2, 66, 57, nk('boards_teal')), w.fill(-1, 59, 57, -1, 66, 57, RIB)
+    for y in (59, 63, 66):
+        w.fill(-7, y, 57, -2, y, 57, TRIM)
+    for k in range(3):
+        w.set(-6 + k, 60 + k, 57, nk('hull_planks')), w.set(-3 - k, 60 + k, 57, nk('hull_planks'))
+    w.fill(-5, 64, 57, -4, 65, 57, nk('lamp_lens')), w.set(-7, 60, 57, nk('bronze_plate')), w.set(-7, 65, 57, nk('bronze_plate'))
+    # club colours above, and the round sign with two crossed oars
+    w.fill(-8, 67, 57, -1, 67, 57, TRIM)
+    w.put((-7, 68, 57, -1, 71, 57), None, By(lambda x, y, z: np.asarray(x) % 2, [nk('boards_cream'), nk('boards_rose')]))
+    w.put((-4, 68, 57, -1, 71, 57), lambda X, Y, Z: (X + .5) ** 2 + (Y + .5 - 70) ** 2 < 7.2, nk('bronze_trim'))
+    w.put((-4, 68, 57, -1, 71, 57), lambda X, Y, Z: ((X + .5) ** 2 + (Y + .5 - 70) ** 2 < 3.4), nk('boards_cream'))
+    # the end wall of the harbour office upstairs: the same dado and stripes as the long wall, a chart with a lamp behind it
+    w.fill(-99, 67, 58, -99, 68, 67, PLANK, where='solid'), w.fill(-99, 69, 58, -99, 69, 67, TRIM, where='solid')
+    w.put((-99, 70, 58, -99, 73, 67), None, By(lambda x, y, z: np.asarray(z) // 2 % 2, [nk('plaster_teal'), nk('plaster_ivory')]), 'solid')
+    w.fill(-99, 70, 61, -99, 71, 64, nk('boards_cream'), where='solid'), w.fill(-99, 70, 62, -99, 71, 63, nk('lamp_lens'), where='solid')
 
 
 def cellars(w):

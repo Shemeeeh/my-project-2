@@ -14,11 +14,13 @@ MC=.gradle/loom-cache/minecraftMaven/net/minecraft
 COMMON=$(ls $PWD/$MC/minecraft-common-*/26.4.1/minecraft-common-*-26.4.1.jar | grep -v sources | head -1)
 CLIENT=$(ls $PWD/$MC/minecraft-clientOnly-*/26.4.1/minecraft-clientOnly-*-26.4.1.jar | grep -v sources | head -1)
 G="$OUT/classes:$OUT/res/main:$OUT/res/client"
+# NK_JAR=<mod file>: play with the built file in the mods folder, like a player does, instead of the compiled classes
+if [ -n "$NK_JAR" ]; then mkdir -p "$OUT/run/mods" "$OUT/empty"; rm -f "$OUT/run/mods"/niskowoda*.jar; cp "$NK_JAR" "$OUT/run/mods/"; G="$OUT/empty"; fi
 unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS
 export LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 SDL_VIDEO_X11_FORCE_EGL=1 ALSOFT_DRIVERS=null XDG_RUNTIME_DIR=$OUT LP_NUM_THREADS=${LP_NUM_THREADS:-3}
 SIZE=${NK_SIZE:-1280x720}; W=${SIZE%x*}; H=${SIZE#*x}
 # at most two games at once on this machine
-TOLD=; while :; do
+TOLD=; while [ -z "$NK_NOW" ]; do   # NK_NOW=1: do not wait for a slot, for something urgent
   exec 9>/tmp/nk/slot1; flock -n 9 && break; exec 9>/tmp/nk/slot2; flock -n 9 && break
   [ -z "$TOLD" ] && echo "waiting for a free game slot" && TOLD=1; sleep 2
 done

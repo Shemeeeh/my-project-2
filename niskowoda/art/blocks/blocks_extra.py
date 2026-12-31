@@ -134,9 +134,11 @@ def boards(mat, v, lv=4.):
     c.m, c.l = p.m.T.copy(), p.l.T.copy()
     c.l[c.l <= 1.6] = 2.2                                                  # shallow joints, this is paint
     r = rng('chips', mat, v)
-    for k in range(3):
-        x, y = int(r.integers(4)) * 4 + 1, int(r.integers(15))
-        for j in range(int(r.integers(2, 4))): c.px(x + j % 2, y + j, 3.4 - .4 * (j % 2), 'timber')
+    nail = c.m == MID['iron']; c.m[nail] = MID[mat]; c.l[nail] = 1.8
+    if v != 1:                                                             # one longer chip along the grain
+        x, y = int(r.integers(4)) * 4 + 1, int(r.integers(8, 13))
+        for j in range(3): c.px(x, y + j, 3.6, 'timber')
+        c.px(x + 1, y + 1, 4, 'timber')
     return c
 
 

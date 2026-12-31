@@ -1,0 +1,414 @@
+{
+ "block.niskowoda.salt_brick": {
+  "pl": "Solna cegła",
+  "en": "Salt Brick"
+ },
+ "block.niskowoda.salt_brick_cracked": {
+  "pl": "Popękana solna cegła",
+  "en": "Cracked Salt Brick"
+ },
+ "block.niskowoda.salt_brick_mossy": {
+  "pl": "Omszała solna cegła",
+  "en": "Mossy Salt Brick"
+ },
+ "block.niskowoda.salt_brick_shells": {
+  "pl": "Solna cegła z muszlami",
+  "en": "Salt Brick with Shells"
+ },
+ "block.niskowoda.salt_brick_stairs": {
+  "pl": "Schody z solnej cegły",
+  "en": "Salt Brick Stairs"
+ },
+ "block.niskowoda.salt_brick_slab": {
+  "pl": "Płyta z solnej cegły",
+  "en": "Salt Brick Slab"
+ },
+ "block.niskowoda.salt_brick_wall": {
+  "pl": "Murek z solnej cegły",
+  "en": "Salt Brick Wall"
+ },
+ "block.niskowoda.plaster_ivory": {
+  "pl": "Solny tynk kremowy",
+  "en": "Ivory Salt Plaster"
+ },
+ "block.niskowoda.plaster_ivory_peeled": {
+  "pl": "Odrapany tynk kremowy",
+  "en": "Peeling Ivory Plaster"
+ },
+ "block.niskowoda.plaster_ivory_foot": {
+  "pl": "Odrapany tynk kremowy u podstawy",
+  "en": "Ivory Plaster, Worn Foot"
+ },
+ "block.niskowoda.plaster_teal": {
+  "pl": "Solny tynk zielonkawy",
+  "en": "Teal Salt Plaster"
+ },
+ "block.niskowoda.plaster_teal_peeled": {
+  "pl": "Odrapany tynk zielonkawy",
+  "en": "Peeling Teal Plaster"
+ },
+ "block.niskowoda.plaster_teal_foot": {
+  "pl": "Odrapany tynk zielonkawy u podstawy",
+  "en": "Teal Plaster, Worn Foot"
+ },
+ "block.niskowoda.plaster_rose": {
+  "pl": "Solny tynk różany",
+  "en": "Rose Salt Plaster"
+ },
+ "block.niskowoda.plaster_rose_peeled": {
+  "pl": "Odrapany tynk różany",
+  "en": "Peeling Rose Plaster"
+ },
+ "block.niskowoda.plaster_rose_foot": {
+  "pl": "Odrapany tynk różany u podstawy",
+  "en": "Rose Plaster, Worn Foot"
+ },
+ "block.niskowoda.old_brick": {
+  "pl": "Stara cegła",
+  "en": "Old Brick"
+ },
+ "block.niskowoda.cathedral_stone": {
+  "pl": "Kamień katedry",
+  "en": "Cathedral Stone"
+ },
+ "block.niskowoda.cathedral_bricks": {
+  "pl": "Ciosy katedry",
+  "en": "Cathedral Ashlar"
+ },
+ "block.niskowoda.cathedral_carved": {
+  "pl": "Rzeźbiony kamień katedry",
+  "en": "Carved Cathedral Stone"
+ },
+ "block.niskowoda.cathedral_rosette": {
+  "pl": "Rozeta katedry",
+  "en": "Cathedral Rosette"
+ },
+ "block.niskowoda.cathedral_pillar": {
+  "pl": "Filar katedry",
+  "en": "Cathedral Pillar"
+ },
+ "block.niskowoda.cathedral_stairs": {
+  "pl": "Schody katedry",
+  "en": "Cathedral Stairs"
+ },
+ "block.niskowoda.cathedral_slab": {
+  "pl": "Płyta katedry",
+  "en": "Cathedral Slab"
+ },
+ "block.niskowoda.cathedral_wall": {
+  "pl": "Murek katedry",
+  "en": "Cathedral Wall"
+ },
+ "block.niskowoda.stained_glass_bell": {
+  "pl": "Witraż z dzwonem",
+  "en": "Bell Stained Glass"
+ },
+ "block.niskowoda.stained_glass_wave": {
+  "pl": "Witraż z falą",
+  "en": "Wave Stained Glass"
+ },
+ "block.niskowoda.stained_glass_moon": {
+  "pl": "Witraż z księżycem",
+  "en": "Moon Stained Glass"
+ },
+ "block.niskowoda.crypt_stone": {
+  "pl": "Kamień krypty",
+  "en": "Crypt Stone"
+ },
+ "block.niskowoda.crypt_plankton": {
+  "pl": "Kamień krypty z planktonem",
+  "en": "Plankton-Veined Crypt Stone"
+ },
+ "block.niskowoda.crypt_tiles": {
+  "pl": "Posadzka krypty",
+  "en": "Crypt Tiles"
+ },
+ "block.niskowoda.crypt_stairs": {
+  "pl": "Schody krypty",
+  "en": "Crypt Stairs"
+ },
+ "block.niskowoda.crypt_slab": {
+  "pl": "Płyta krypty",
+  "en": "Crypt Slab"
+ },
+ "block.niskowoda.timber_planks": {
+  "pl": "Mokre deski portowe",
+  "en": "Harbour Timber Planks"
+ },
+ "block.niskowoda.timber_beam": {
+  "pl": "Belka portowa",
+  "en": "Harbour Timber Beam"
+ },
+ "block.niskowoda.timber_stairs": {
+  "pl": "Schody z mokrych desek",
+  "en": "Harbour Timber Stairs"
+ },
+ "block.niskowoda.timber_slab": {
+  "pl": "Płyta z mokrych desek",
+  "en": "Harbour Timber Slab"
+ },
+ "block.niskowoda.timber_fence": {
+  "pl": "Płot portowy",
+  "en": "Harbour Timber Fence"
+ },
+ "block.niskowoda.timber_trapdoor": {
+  "pl": "Klapa portowa",
+  "en": "Harbour Trapdoor"
+ },
+ "block.niskowoda.tarred_planks": {
+  "pl": "Smołowane deski",
+  "en": "Tarred Planks"
+ },
+ "block.niskowoda.tarred_stairs": {
+  "pl": "Smołowane schody",
+  "en": "Tarred Stairs"
+ },
+ "block.niskowoda.tarred_slab": {
+  "pl": "Smołowana płyta",
+  "en": "Tarred Slab"
+ },
+ "block.niskowoda.hull_planks": {
+  "pl": "Poszycie galeonu",
+  "en": "Galleon Hull Planks"
+ },
+ "block.niskowoda.hull_rib": {
+  "pl": "Wręga galeonu",
+  "en": "Galleon Rib"
+ },
+ "block.niskowoda.hull_trim": {
+  "pl": "Malowana listwa galeonu",
+  "en": "Painted Galleon Trim"
+ },
+ "block.niskowoda.hull_stairs": {
+  "pl": "Schody z wraku",
+  "en": "Galleon Hull Stairs"
+ },
+ "block.niskowoda.hull_slab": {
+  "pl": "Płyta z wraku",
+  "en": "Galleon Hull Slab"
+ },
+ "block.niskowoda.roof_plum": {
+  "pl": "Dachówka śliwkowa",
+  "en": "Plum Roof Tiles"
+ },
+ "block.niskowoda.roof_plum_stairs": {
+  "pl": "Schody z dachówki (śliwkowa)",
+  "en": "Plum Roof Tile Stairs"
+ },
+ "block.niskowoda.roof_plum_slab": {
+  "pl": "Płyta z dachówki (śliwkowa)",
+  "en": "Plum Roof Tile Slab"
+ },
+ "block.niskowoda.roof_teal": {
+  "pl": "Dachówka morska",
+  "en": "Teal Roof Tiles"
+ },
+ "block.niskowoda.roof_teal_stairs": {
+  "pl": "Schody z dachówki (morska)",
+  "en": "Teal Roof Tile Stairs"
+ },
+ "block.niskowoda.roof_teal_slab": {
+  "pl": "Płyta z dachówki (morska)",
+  "en": "Teal Roof Tile Slab"
+ },
+ "block.niskowoda.sea_sand": {
+  "pl": "Piasek morski",
+  "en": "Sea Sand"
+ },
+ "block.niskowoda.ribbed_sand": {
+  "pl": "Prążkowany piasek",
+  "en": "Ribbed Sand"
+ },
+ "block.niskowoda.wet_sand": {
+  "pl": "Mokry piasek",
+  "en": "Wet Sand"
+ },
+ "block.niskowoda.shell_sand": {
+  "pl": "Piasek z muszlami",
+  "en": "Shelly Sand"
+ },
+ "block.niskowoda.glass_gravel": {
+  "pl": "Żwir ze szkiełkami",
+  "en": "Sea-Glass Gravel"
+ },
+ "block.niskowoda.black_silt": {
+  "pl": "Czarny muł",
+  "en": "Black Silt"
+ },
+ "block.niskowoda.mussel_bed": {
+  "pl": "Ławica małży",
+  "en": "Mussel Bed"
+ },
+ "block.niskowoda.dead_coral_bone": {
+  "pl": "Martwy koral kościany",
+  "en": "Bone Coral Rock"
+ },
+ "block.niskowoda.dead_coral_mauve": {
+  "pl": "Martwy koral wrzosowy",
+  "en": "Mauve Coral Rock"
+ },
+ "block.niskowoda.kelp_turf": {
+  "pl": "Darń z wodorostów",
+  "en": "Kelp Turf"
+ },
+ "block.niskowoda.sea_moss": {
+  "pl": "Morski mech",
+  "en": "Sea Moss"
+ },
+ "block.niskowoda.sea_moss_carpet": {
+  "pl": "Dywan morskiego mchu",
+  "en": "Sea Moss Carpet"
+ },
+ "block.niskowoda.paving": {
+  "pl": "Płyty portowe",
+  "en": "Harbour Flagstones"
+ },
+ "block.niskowoda.paving_large": {
+  "pl": "Wielkie płyty portowe",
+  "en": "Great Harbour Slabs"
+ },
+ "block.niskowoda.paving_stairs": {
+  "pl": "Schody z płyt portowych",
+  "en": "Harbour Flagstone Stairs"
+ },
+ "block.niskowoda.paving_slab": {
+  "pl": "Płyta chodnikowa portowa",
+  "en": "Harbour Flagstone Slab"
+ },
+ "block.niskowoda.cobbles": {
+  "pl": "Bruk portowy",
+  "en": "Harbour Cobbles"
+ },
+ "block.niskowoda.mosaic_bell": {
+  "pl": "Mozaika z dzwonem",
+  "en": "Bell Mosaic"
+ },
+ "block.niskowoda.mosaic_wave": {
+  "pl": "Mozaika z falą",
+  "en": "Wave Mosaic"
+ },
+ "block.niskowoda.mosaic_plain": {
+  "pl": "Mozaika gładka",
+  "en": "Plain Mosaic"
+ },
+ "block.niskowoda.mosaic_currents": {
+  "pl": "Mozaika prądów",
+  "en": "Currents Mosaic"
+ },
+ "block.niskowoda.bronze_plate": {
+  "pl": "Blacha z brązu",
+  "en": "Bronze Plate"
+ },
+ "block.niskowoda.bronze_trim": {
+  "pl": "Listwa z brązu",
+  "en": "Bronze Trim"
+ },
+ "block.niskowoda.bronze_tiles": {
+  "pl": "Płytki z brązu",
+  "en": "Bronze Tiles"
+ },
+ "block.niskowoda.bronze_stairs": {
+  "pl": "Schody z brązu",
+  "en": "Bronze Stairs"
+ },
+ "block.niskowoda.bronze_slab": {
+  "pl": "Płyta z brązu",
+  "en": "Bronze Slab"
+ },
+ "block.niskowoda.bronze_grate": {
+  "pl": "Krata z brązu",
+  "en": "Bronze Grate"
+ },
+ "block.niskowoda.verdigris_plate": {
+  "pl": "Blacha z śniedzi",
+  "en": "Verdigris Plate"
+ },
+ "block.niskowoda.verdigris_trim": {
+  "pl": "Listwa z śniedzi",
+  "en": "Verdigris Trim"
+ },
+ "block.niskowoda.verdigris_tiles": {
+  "pl": "Płytki z śniedzi",
+  "en": "Verdigris Tiles"
+ },
+ "block.niskowoda.verdigris_stairs": {
+  "pl": "Schody z śniedzi",
+  "en": "Verdigris Stairs"
+ },
+ "block.niskowoda.verdigris_slab": {
+  "pl": "Płyta z śniedzi",
+  "en": "Verdigris Slab"
+ },
+ "block.niskowoda.verdigris_grate": {
+  "pl": "Krata z śniedzi",
+  "en": "Verdigris Grate"
+ },
+ "block.niskowoda.wave_abyss": {
+  "pl": "Zatrzymana fala: głębia",
+  "en": "Halted Wave: Abyss"
+ },
+ "block.niskowoda.wave_deep": {
+  "pl": "Zatrzymana fala: toń",
+  "en": "Halted Wave: Deep"
+ },
+ "block.niskowoda.wave_mid": {
+  "pl": "Zatrzymana fala: półcień",
+  "en": "Halted Wave: Half-Light"
+ },
+ "block.niskowoda.wave_glass": {
+  "pl": "Zatrzymana fala: szkło",
+  "en": "Halted Wave: Glass"
+ },
+ "block.niskowoda.wave_pale": {
+  "pl": "Zatrzymana fala: przebłysk",
+  "en": "Halted Wave: Glimmer"
+ },
+ "block.niskowoda.wave_lace": {
+  "pl": "Zatrzymana fala: koronka",
+  "en": "Halted Wave: Foam Lace"
+ },
+ "block.niskowoda.wave_foam": {
+  "pl": "Zatrzymana piana",
+  "en": "Halted Foam"
+ },
+ "block.niskowoda.wave_crest": {
+  "pl": "Zatrzymana fala: grzywa",
+  "en": "Halted Wave: Crest"
+ },
+ "block.niskowoda.rope_block": {
+  "pl": "Sterta liny",
+  "en": "Stacked Rope"
+ },
+ "block.niskowoda.net_bale": {
+  "pl": "Bela sieci",
+  "en": "Net Bale"
+ },
+ "block.niskowoda.fishing_net": {
+  "pl": "Rozwieszona sieć",
+  "en": "Hanging Net"
+ },
+ "block.niskowoda.cask": {
+  "pl": "Beczka",
+  "en": "Cask"
+ },
+ "block.niskowoda.cask_salt": {
+  "pl": "Beczka soli",
+  "en": "Salt Cask"
+ },
+ "block.niskowoda.cask_herring": {
+  "pl": "Beczka śledzi",
+  "en": "Herring Cask"
+ },
+ "block.niskowoda.lamp_seafoam": {
+  "pl": "Lampa z butelkowego szkła",
+  "en": "Seafoam Lamp"
+ },
+ "block.niskowoda.lamp_lens": {
+  "pl": "Soczewka latarni",
+  "en": "Lighthouse Lens Lamp"
+ },
+ "block.niskowoda.lamp_medusa": {
+  "pl": "Lampa z meduzą",
+  "en": "Jellyfish Lamp"
+ }
+}

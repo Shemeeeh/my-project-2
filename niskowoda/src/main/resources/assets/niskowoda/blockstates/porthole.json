@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "niskowoda:block/prop/porthole"
+  },
+  "facing=east": {
+   "model": "niskowoda:block/prop/porthole",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "niskowoda:block/prop/porthole",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "niskowoda:block/prop/porthole",
+   "y": 270
+  }
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/cask_herring"
+   },
+   {
+    "model": "niskowoda:block/cask_herring_1"
+   }
+  ]
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "niskowoda:block/kelp_turf_2",
+  "side": "niskowoda:block/kelp_turf_side",
+  "bottom": "niskowoda:block/wet_sand"
+ }
+}

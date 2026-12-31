@@ -35,8 +35,17 @@ public abstract class HeroClient {
 	/** Own aim marker while an ability key is held. Return true if the standard marker must not be drawn. */
 	public boolean aim(int slot, UnitView u, Draw d, float pt) { return false; }
 
+	/** Opacity of this hero for the player at this screen. {@code common} is the usual value: 0 for a hidden enemy, 0.35 for a hidden ally, 1 otherwise. */
+	public float alpha(UnitView u, float common) { return common; }
+
 	/** Multiplier of the field of view for the owner (0.5 = zoomed in twice). */
 	public float zoom(UnitView u) { return 1; }
+
+	/** Highest visible point above the feet: health bar, and whether the hero is on the screen at all. */
+	public float top(UnitView u) { return u.height; }
+
+	/** Extra pitch of the owner's picture in degrees, negative = up. The aim does not turn with it: only for moves during which nobody aims. */
+	public float tilt(UnitView u) { return 0; }
 
 	/** Extra camera offset for the owner: side, up, back in blocks. */
 	public net.minecraft.world.phys.Vec3 camera(UnitView u) { return net.minecraft.world.phys.Vec3.ZERO; }

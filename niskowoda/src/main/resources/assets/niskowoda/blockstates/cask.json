@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "axis=x": [
+   {
+    "model": "niskowoda:block/cask_horizontal",
+    "x": 90,
+    "y": 90
+   },
+   {
+    "model": "niskowoda:block/cask_1_horizontal",
+    "x": 90,
+    "y": 90
+   }
+  ],
+  "axis=y": [
+   {
+    "model": "niskowoda:block/cask"
+   },
+   {
+    "model": "niskowoda:block/cask_1"
+   }
+  ],
+  "axis=z": [
+   {
+    "model": "niskowoda:block/cask_horizontal",
+    "x": 90
+   },
+   {
+    "model": "niskowoda:block/cask_1_horizontal",
+    "x": 90
+   }
+  ]
+ }
+}

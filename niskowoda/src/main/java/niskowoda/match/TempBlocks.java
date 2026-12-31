@@ -8,6 +8,7 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import niskowoda.core.Unit;
 
 /**
@@ -20,6 +21,8 @@ public final class TempBlocks {
 		public int until;
 		/** Unit that takes the damage when somebody shoots these blocks; may be null. */
 		public Unit unit;
+		/** Who made it; may be null. */
+		public Unit by;
 		public Runnable onEnd;
 		boolean gone;
 		public boolean alive() { return !gone; }
@@ -36,7 +39,7 @@ public final class TempBlocks {
 
 	/** Places blocks for some ticks. A null state means air (a hole). Cells already changed by someone else, and protected cells, are skipped. */
 	public Group place(Map<BlockPos, BlockState> what, int ticks, Unit unit) {
-		Group g = new Group(); g.until = m.tick + ticks; g.unit = unit;
+		Group g = new Group(); g.until = m.tick + ticks; g.unit = unit; g.by = unit != null ? unit : m.acting;
 		for (Map.Entry<BlockPos, BlockState> e : what.entrySet()) {
 			BlockPos p = e.getKey().immutable();
 			if (cells.containsKey(p.asLong()) || m.arena.isProtected(p)) continue;
@@ -57,6 +60,9 @@ public final class TempBlocks {
 
 	/** Wall unit behind a block, or null. */
 	public Unit unitAt(BlockPos p) { Cell c = cells.get(p.asLong()); return c == null || c.group.unit == null || !c.group.unit.alive() ? null : c.group.unit; }
+
+	/** Groups with at least one block within r of a point. */
+	public List<Group> near(Vec3 c, double r) { List<Group> l = new ArrayList<>(); for (Group g : groups) for (BlockPos p : g.cells) if (p.distToCenterSqr(c) <= r * r) { l.add(g); break; } return l; }
 
 	public void remove(Group g) {
 		if (g.gone) return; g.gone = true;

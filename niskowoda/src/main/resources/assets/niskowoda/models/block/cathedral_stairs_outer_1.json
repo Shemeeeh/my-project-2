@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/outer_stairs",
+ "textures": {
+  "bottom": "niskowoda:block/cathedral_bricks_1",
+  "top": "niskowoda:block/cathedral_bricks_1",
+  "side": "niskowoda:block/cathedral_bricks_1"
+ }
+}

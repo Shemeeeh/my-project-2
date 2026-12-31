@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/net_bale"
+   },
+   {
+    "model": "niskowoda:block/net_bale_1"
+   },
+   {
+    "model": "niskowoda:block/net_bale_2"
+   }
+  ]
+ }
+}

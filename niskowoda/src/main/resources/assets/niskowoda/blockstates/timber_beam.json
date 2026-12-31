@@ -1,0 +1,46 @@
+{
+ "variants": {
+  "axis=x": [
+   {
+    "model": "niskowoda:block/timber_beam_horizontal",
+    "x": 90,
+    "y": 90
+   },
+   {
+    "model": "niskowoda:block/timber_beam_1_horizontal",
+    "x": 90,
+    "y": 90
+   },
+   {
+    "model": "niskowoda:block/timber_beam_2_horizontal",
+    "x": 90,
+    "y": 90
+   }
+  ],
+  "axis=y": [
+   {
+    "model": "niskowoda:block/timber_beam"
+   },
+   {
+    "model": "niskowoda:block/timber_beam_1"
+   },
+   {
+    "model": "niskowoda:block/timber_beam_2"
+   }
+  ],
+  "axis=z": [
+   {
+    "model": "niskowoda:block/timber_beam_horizontal",
+    "x": 90
+   },
+   {
+    "model": "niskowoda:block/timber_beam_1_horizontal",
+    "x": 90
+   },
+   {
+    "model": "niskowoda:block/timber_beam_2_horizontal",
+    "x": 90
+   }
+  ]
+ }
+}

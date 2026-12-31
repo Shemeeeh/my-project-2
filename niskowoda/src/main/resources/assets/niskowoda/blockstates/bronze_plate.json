@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/bronze_plate"
+   },
+   {
+    "model": "niskowoda:block/bronze_plate_1"
+   },
+   {
+    "model": "niskowoda:block/bronze_plate_2"
+   }
+  ]
+ }
+}

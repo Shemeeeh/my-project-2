@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab",
+ "textures": {
+  "bottom": "niskowoda:block/timber_planks_2",
+  "top": "niskowoda:block/timber_planks_2",
+  "side": "niskowoda:block/timber_planks_2"
+ }
+}

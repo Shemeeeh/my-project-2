@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_column",
+ "textures": {
+  "end": "niskowoda:block/cathedral_pillar_end",
+  "side": "niskowoda:block/cathedral_pillar"
+ }
+}

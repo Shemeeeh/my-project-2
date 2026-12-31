@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/ribbed_sand"
+   },
+   {
+    "model": "niskowoda:block/ribbed_sand_1"
+   },
+   {
+    "model": "niskowoda:block/ribbed_sand_2"
+   },
+   {
+    "model": "niskowoda:block/ribbed_sand_3"
+   }
+  ]
+ }
+}

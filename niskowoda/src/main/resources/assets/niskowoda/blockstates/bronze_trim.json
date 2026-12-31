@@ -1,0 +1,12 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/bronze_trim"
+   },
+   {
+    "model": "niskowoda:block/bronze_trim_1"
+   }
+  ]
+ }
+}

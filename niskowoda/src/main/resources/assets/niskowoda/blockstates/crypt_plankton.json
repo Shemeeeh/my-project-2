@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/crypt_plankton"
+   },
+   {
+    "model": "niskowoda:block/crypt_plankton_1"
+   },
+   {
+    "model": "niskowoda:block/crypt_plankton_2"
+   },
+   {
+    "model": "niskowoda:block/crypt_plankton_3"
+   }
+  ]
+ }
+}

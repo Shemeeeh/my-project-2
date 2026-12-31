@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/hull_trim"
+   },
+   {
+    "model": "niskowoda:block/hull_trim_1"
+   },
+   {
+    "model": "niskowoda:block/hull_trim_2"
+   }
+  ]
+ }
+}

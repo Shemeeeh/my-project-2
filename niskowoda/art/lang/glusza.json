@@ -1,0 +1,42 @@
+{
+"pl_pl": {
+"hero.niskowoda.glusza": "Głusza",
+"hero.niskowoda.glusza.title": "Nie patrz. I nie odwracaj się.",
+"hero.niskowoda.glusza.story": "Największy dzwon miasta spadł z wieży na dno krypty i leżał tam tak długo, że z głodu wyrosły mu nogi. Nie wydaje żadnego dźwięku, i właśnie po tym ją poznasz: nagle robi się bardzo cicho.",
+"hero.niskowoda.glusza.passive": "Nie patrz",
+"hero.niskowoda.glusza.passive.desc": "Gdy żaden wróg na nią nie patrzy, biega o 30% szybciej i znika im z oczu. Pierwszy cios z ukrycia: +45 obrażeń i spowolnienie.",
+"hero.niskowoda.glusza.primary": "Serce",
+"hero.niskowoda.glusza.primary.desc": "Smaga językiem na 11 bloków: 48 obrażeń. Co trzecie trafienie w ten sam cel przyciąga go bliżej.",
+"hero.niskowoda.glusza.secondary": "Bicie",
+"hero.niskowoda.glusza.secondary.desc": "Bezgłośne uderzenie dzwonu na 12 bloków: 25 obrażeń, a trafionych przez 3 s widać na mapie. Co 8 s.",
+"hero.niskowoda.glusza.a1": "Głucha cisza",
+"hero.niskowoda.glusza.a1.desc": "Na 5 s ucisza okolicę: wrogowie w środku nic nie słyszą i tracą mapę, a każda użyta tam umiejętność rani ich za 40. Wyjdź albo strzelaj.",
+"hero.niskowoda.glusza.a2": "Nakrycie",
+"hero.niskowoda.glusza.a2.desc": "Rzuca własną głową. Wróg pod dzwonem: 70 obrażeń i 1,5 s uwięzienia. Sojusznik pod dzwonem jest nietykalny. Uciekaj z cienia.",
+"hero.niskowoda.glusza.a3": "Skok z ciemności",
+"hero.niskowoda.glusza.a3.desc": "Skacze do 12 bloków. Jeśli nikt wtedy nie patrzył, odnawia się dwa razy szybciej. Najlepsza obrona: patrzeć.",
+"hero.niskowoda.glusza.ult": "Trzy uderzenia",
+"hero.niskowoda.glusza.ult.desc": "Na 6 s wrogowie w pobliżu widzą tylko na 9 bloków. Co 2 s bije dzwon: kto patrzy w jej stronę, zastyga. Odwróć wzrok na czas.",
+"hero.niskowoda.glusza.warn": "Nie patrz!"
+},
+"en_us": {
+"hero.niskowoda.glusza": "Głusza",
+"hero.niskowoda.glusza.title": "Don't look. And don't turn round.",
+"hero.niskowoda.glusza.story": "The biggest bell in town fell from its tower into the crypt and lay there so long that it grew legs out of hunger. It never makes a sound, and that is how you know it is near: everything goes very quiet.",
+"hero.niskowoda.glusza.passive": "Don't look",
+"hero.niskowoda.glusza.passive.desc": "While no enemy looks at her she runs 30% faster and fades from their sight. Her first hit out of hiding deals +45 and slows.",
+"hero.niskowoda.glusza.primary": "Heart",
+"hero.niskowoda.glusza.primary.desc": "Lashes her tongue up to 11 blocks: 48 damage. Every third hit on the same target drags it closer.",
+"hero.niskowoda.glusza.secondary": "Beat",
+"hero.niskowoda.glusza.secondary.desc": "A soundless toll, 12 blocks around her: 25 damage, and everyone hit shows on the map for 3 s. Every 8 s.",
+"hero.niskowoda.glusza.a1": "Dead silence",
+"hero.niskowoda.glusza.a1.desc": "Hushes a patch for 5 s: enemies inside hear nothing, lose the map, and every ability they use there hurts them for 40. Leave or just shoot.",
+"hero.niskowoda.glusza.a2": "Bell jar",
+"hero.niskowoda.glusza.a2.desc": "Throws her own head. An enemy under it takes 70 and is trapped for 1.5 s; an ally under it cannot be hurt. Run out of the shadow.",
+"hero.niskowoda.glusza.a3": "Leap from the dark",
+"hero.niskowoda.glusza.a3.desc": "Leaps up to 12 blocks. If nobody was looking, it comes back twice as fast. Best defence: keep looking.",
+"hero.niskowoda.glusza.ult": "Three tolls",
+"hero.niskowoda.glusza.ult.desc": "For 6 s nearby enemies see only 9 blocks. Every 2 s the bell tolls: whoever looks her way freezes. Turn your eyes away in time.",
+"hero.niskowoda.glusza.warn": "Look away!"
+}
+}

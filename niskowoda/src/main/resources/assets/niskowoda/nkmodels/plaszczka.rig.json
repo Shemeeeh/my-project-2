@@ -1,0 +1,32 @@
+{
+	"scale": 1,
+	"translucent_bones": [],
+	"look": [{"bone": "head", "yaw": 0.35, "pitch": 0.3}],
+	"springs": [
+		{"bone": "horn_l1", "stiffness": 90, "damping": 8, "gravity": 0.05, "drag": 0.6, "max": 22, "inertia": 1, "dir": [0.1038, -0.0591, -0.9928], "len": 4.3877},
+		{"bone": "horn_l2", "stiffness": 90, "damping": 8, "gravity": 0.05, "drag": 0.6, "max": 22, "inertia": 1, "dir": [0.0396, -0.0219, -0.999], "len": 2.9161},
+		{"bone": "horn_l3", "stiffness": 90, "damping": 8, "gravity": 0.05, "drag": 0.6, "max": 22, "inertia": 1, "dir": [0, 0, -1], "len": 1.6},
+		{"bone": "horn_r1", "stiffness": 90, "damping": 8, "gravity": 0.05, "drag": 0.6, "max": 22, "inertia": 1, "dir": [-0.1038, -0.0591, -0.9928], "len": 4.3877},
+		{"bone": "horn_r2", "stiffness": 90, "damping": 8, "gravity": 0.05, "drag": 0.6, "max": 22, "inertia": 1, "dir": [-0.0396, -0.0219, -0.999], "len": 2.9161},
+		{"bone": "horn_r3", "stiffness": 90, "damping": 8, "gravity": 0.05, "drag": 0.6, "max": 22, "inertia": 1, "dir": [0, 0, -1], "len": 1.6},
+		{"bone": "tail1", "stiffness": 46, "damping": 6, "gravity": 0.05, "drag": 0.7, "max": 20, "inertia": 0.8, "dir": [0.0356, -0.0313, 0.9989], "len": 11.3135},
+		{"bone": "tail2", "stiffness": 46, "damping": 6, "gravity": 0.05, "drag": 0.7, "max": 20, "inertia": 0.8, "dir": [0.0299, -0.0233, 0.9993], "len": 10.6841},
+		{"bone": "tail3", "stiffness": 46, "damping": 6, "gravity": 0.05, "drag": 0.7, "max": 20, "inertia": 0.8, "dir": [0.023, -0.0126, 0.9997], "len": 9.8426},
+		{"bone": "tail4", "stiffness": 46, "damping": 6, "gravity": 0.05, "drag": 0.7, "max": 20, "inertia": 0.8, "dir": [0.0149, 0.0028, 0.9999], "len": 8.0641},
+		{"bone": "tail5", "stiffness": 46, "damping": 6, "gravity": 0.05, "drag": 0.7, "max": 20, "inertia": 0.8, "dir": [0.0075, 0.0294, 0.9995], "len": 5.2952},
+		{"bone": "tail6", "stiffness": 46, "damping": 6, "gravity": 0.05, "drag": 0.7, "max": 20, "inertia": 0.8, "dir": [0.0049, -0.0049, 1], "len": 4.7177},
+		{"bone": "tail7", "stiffness": 46, "damping": 6, "gravity": 0.05, "drag": 0.7, "max": 20, "inertia": 0.8, "dir": [0, 0, 1], "len": 2.8},
+		{"bone": "ribbon_l", "stiffness": 30, "damping": 4, "gravity": 0.3, "drag": 1, "max": 40, "inertia": 1, "dir": [0, 0, 1], "len": 3.5},
+		{"bone": "ribbon_r", "stiffness": 30, "damping": 4, "gravity": 0.3, "drag": 1, "max": 40, "inertia": 1, "dir": [0, 0, 1], "len": 3.5},
+		{"bone": "flap_l", "stiffness": 80, "damping": 8, "gravity": 0.1, "drag": 0.6, "max": 12, "inertia": 1, "dir": [-0.9983, -0.0586, 0], "len": 4.2658},
+		{"bone": "flap_r", "stiffness": 80, "damping": 8, "gravity": 0.1, "drag": 0.6, "max": 12, "inertia": 1, "dir": [0.9983, -0.0586, 0], "len": 4.2658},
+		{"bone": "bell", "stiffness": 34, "damping": 2.6, "gravity": 0.8, "drag": 1, "max": 45, "inertia": 1, "dir": [0, -1, 0], "len": 2.2612},
+		{"bone": "lantern", "stiffness": 26, "damping": 2.6, "gravity": 0.7, "drag": 1, "max": 45, "inertia": 0.8, "dir": [0, -1, 0], "len": 4.3417},
+		{"bone": "lifering", "stiffness": 60, "damping": 5, "gravity": 0.4, "drag": 1, "max": 18, "inertia": 1, "dir": [0.1738, -0.9848, 0], "len": 3.4525},
+		{"bone": "remora", "stiffness": 40, "damping": 4, "gravity": 0, "drag": 1, "max": 25, "inertia": 1, "dir": [0, -0.2491, 0.9685], "len": 2.7741}
+	],
+	"sockets": {"seat1": {"bone": "saddle", "pos": [0, 20.8, -2.4]}, "seat2": {"bone": "saddle", "pos": [0, 20.8, 7.6]}, "head": {"bone": "head", "pos": [0, 18, -14]}, "chest": {"bone": "body", "pos": [0, 13, -6]}, "overhead": {"bone": "body", "pos": [0, 40, 0]}, "muzzle": {"bone": "head", "pos": [0, 12, -20]}, "feet": {"bone": "root", "pos": [0, 0, 0]}, "lamp": {"bone": "lantern", "pos": [-6.8, 27.5, -14]}},
+	"aim_bones": [],
+	"hidden": [],
+	"stride": 5
+}

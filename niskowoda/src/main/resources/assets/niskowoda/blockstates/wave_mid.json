@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/wave_mid"
+   },
+   {
+    "model": "niskowoda:block/wave_mid_1"
+   },
+   {
+    "model": "niskowoda:block/wave_mid_2"
+   },
+   {
+    "model": "niskowoda:block/wave_mid_3"
+   }
+  ]
+ }
+}

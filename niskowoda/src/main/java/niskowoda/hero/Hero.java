@@ -54,6 +54,7 @@ public final class Hero extends Unit {
 	// forced movement
 	private Vec3[] path; private int pathStart; private Runnable pathEnd; private boolean pathBreaks; private float pathKeep;
 	public Unit carrier; private Vec3 carrySeat = Vec3.ZERO; private int carryUntil; private Runnable carryEnd;
+	private int flyUntil; private float flySpeed; private Runnable flyEnd;
 
 	public Hero(Match match, Team team, String heroId, Vec3 pos, String name) {
 		super(match, UnitKind.HERO, team, heroId, pos);
@@ -86,6 +87,7 @@ public final class Hero extends Unit {
 		if (player == null) moveBot();
 		else if (carrier != null) checkCarrier();
 		else if (path != null) checkPath();
+		else if (flying()) checkFly();
 	}
 
 	private void copyPlayer() {
@@ -96,7 +98,7 @@ public final class Hero extends Unit {
 	}
 
 	private void trackGround() {
-		if (path != null || carrier != null) { wasGround = false; fall = 0; return; }
+		if (forced()) { wasGround = false; fall = 0; return; }
 		if (!onGround) { if (wasGround && (player == null ? vel.y > 0.1 : pos.y - prevPos.y > 0.1)) kit.onJump(); fall = Math.min(fall, pos.y - prevPos.y); }
 		else if (!wasGround) { kit.onLand(-fall); fall = 0; }
 		wasGround = onGround;
@@ -170,7 +172,7 @@ public final class Hero extends Unit {
 		double skip = Math.max(0, eye().subtract(cam).dot(dir)); // nothing between camera and hero counts
 		Vec3 from = cam.add(dir.scale(skip));
 		double len = range + 2;
-		Combat.RayResult r = match.combat.ray(this, from, dir, len, 0.05, 0, rewind(), u -> hostile(u));
+		Combat.RayResult r = match.combat.sight(this, from, dir, len, 0.05, 0, rewind(), u -> hostile(u));
 		return r.end();
 	}
 
@@ -205,6 +207,8 @@ public final class Hero extends Unit {
 		}
 		return best;
 	}
+
+	@Override public Vec3 eye() { return kit == null ? super.eye() : pos.add(0, kit.eyeHeight(), 0); }
 
 	/** Shot origin in the world. */
 	public Vec3 muzzle() { return offset(def.muzzle.x, def.muzzle.y, def.muzzle.z); }
@@ -243,7 +247,7 @@ public final class Hero extends Unit {
 			if (carrier != null) { pos = seat(); vel = Vec3.ZERO; onGround = false; return; }
 		}
 		if (path != null) {
-			int i = match.tick - pathStart;
+			int i = Math.max(0, match.tick - pathStart);
 			if (i < path.length) {
 				Vec3 want = path[i], got = Body.move(this, want.subtract(pos), 0);
 				vel = got;
@@ -252,6 +256,7 @@ public final class Hero extends Unit {
 			}
 			finishPath();
 		}
+		if (flying()) { checkFly(); if (flying()) { vel = Body.glide(vel, yaw, pitch, flySpeed / 20); Body.move(this, vel, 0); } return; }
 		boolean jump = (in.held(Input.JUMP) || def.autoHop && onGround) && onGround && jumpMul > 0 && def.jump > 0;
 		Vec3 w = in.move; if (w.lengthSqr() > 1) w = w.normalize();
 		Body.walk(this, w, moveSpeed, jump, HeroDef.jumpPower(def.jump * jumpMul), gravityMul, def.step, kit.airControl());
@@ -267,7 +272,23 @@ public final class Hero extends Unit {
 		if (r != null && alive()) r.run();
 	}
 
-	public boolean forced() { return path != null || carrier != null; }
+	public boolean forced() { return path != null || carrier != null || flyUntil > 0; }
+
+	/** Free gliding: the look steers, see {@link Body#glide}. Ends after some ticks, by {@link #stopFly}, or by any other forced movement (then without its end action). */
+	public void fly(float blocksPerSecond, int ticks, Runnable onEnd) {
+		detach(); path = null; pathEnd = null; flyUntil = match.tick + ticks; flySpeed = blocksPerSecond; flyEnd = onEnd;
+		// otherwise a dedicated server kicks the player for floating
+		if (player != null) { player.getAbilities().mayfly = true; Net.force(this, Net.FORCE_FLY, 0, new Vec3(blocksPerSecond / 20, 0, 0)); }
+	}
+
+	public boolean flying() { return flyUntil > 0; }
+
+	private void checkFly() { if (match.tick >= flyUntil) stopFly(); }
+
+	/** Ends the flight and runs its end action. */
+	public void stopFly() { if (!flying()) return; Runnable r = flyEnd; dropFly(); if (player != null) Net.force(this, Net.FORCE_STOP, 0, Vec3.ZERO); if (r != null && alive()) r.run(); }
+
+	private void dropFly() { if (!flying()) return; flyUntil = 0; flyEnd = null; if (player != null) player.getAbilities().mayfly = false; }
 
 	/** Adds speed (blocks per tick). Enemies' pushes go through here and respect immunity. */
 	@Override public void push(Vec3 v) {
@@ -285,10 +306,11 @@ public final class Hero extends Unit {
 	}
 
 	/** Replaces the current speed. For the hero's own jumps. */
-	public void launch(Vec3 v) { if (player != null) Net.force(this, Net.FORCE_SET, 0, v); else { vel = v; if (v.y > 0) onGround = false; } }
+	public void launch(Vec3 v) { detach(); dropFly(); if (player != null) Net.force(this, Net.FORCE_SET, 0, v); else { vel = v; if (v.y > 0) onGround = false; } }
 
 	/** Straight dash that slides along walls. */
 	public void dash(Vec3 dir, double blocks, int ticks, float keepSpeed) {
+		blocks *= 1 - Math.min(0.6, 0.15 * status.marks("kafel.fed")); // stuffed by Kafel
 		Vec3 d = dir.normalize(), start = pos; Vec3[] p = new Vec3[ticks];
 		for (int i = 0; i < ticks; i++) { double t = (i + 1) / (double) ticks; p[i] = start.add(d.scale(blocks * (1 - (1 - t) * (1 - t) * 0.6 - (1 - t) * 0.4))); }
 		path(p, false, keepSpeed, null);
@@ -305,7 +327,7 @@ public final class Hero extends Unit {
 	public void path(int ticks, IntFunction<Vec3> at, float keepSpeed, Runnable onEnd) { Vec3[] p = new Vec3[ticks]; for (int i = 0; i < ticks; i++) p[i] = at.apply(i); path(p, false, keepSpeed, onEnd); }
 
 	private void path(Vec3[] p, boolean breaks, float keep, Runnable onEnd) {
-		detach(); path = p; pathStart = match.tick + 1; pathEnd = onEnd; pathBreaks = breaks; pathKeep = keep;
+		detach(); dropFly(); path = p; pathStart = match.tick + 1; pathEnd = onEnd; pathBreaks = breaks; pathKeep = keep;
 		if (player != null) Net.path(this, p, keep);
 	}
 
@@ -313,13 +335,13 @@ public final class Hero extends Unit {
 	public void stopPath() { if (path == null) return; path = null; pathEnd = null; if (player != null) Net.force(this, Net.FORCE_STOP, 0, Vec3.ZERO); }
 
 	public void teleport(Vec3 to) {
-		detach(); path = null; pos = to; prevPos = to; vel = Vec3.ZERO;
+		detach(); dropFly(); path = null; pos = to; prevPos = to; vel = Vec3.ZERO;
 		if (player != null) { player.teleportTo(to.x, to.y, to.z); Net.force(this, Net.FORCE_STOP, 0, Vec3.ZERO); }
 	}
 
 	/** Sits on another unit. Seat is right, up, forward in the carrier's space. */
 	public void attach(Unit to, Vec3 seat, int ticks, Runnable onEnd) {
-		if (path != null) stopPath();
+		if (path != null) stopPath(); dropFly();
 		carrier = to; carrySeat = seat; carryUntil = match.tick + ticks; carryEnd = onEnd;
 		if (player != null) Net.force(this, Net.FORCE_ATTACH, to.id, seat);
 	}
@@ -357,7 +379,7 @@ public final class Hero extends Unit {
 	}
 
 	@Override protected void onDeath(Dmg d) {
-		dead = true; detach(); path = null; pathEnd = null; clearTasks();
+		dead = true; detach(); dropFly(); path = null; pathEnd = null; clearTasks();
 		respawnAt = match.tick + match.respawnTicks(this); play("death"); sound(def.id + ".death");
 		kit.onDeath(); items.onDeath(); in.clear();
 		match.onHeroDeath(this, d);

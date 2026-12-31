@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/mosaic_currents"
+   },
+   {
+    "model": "niskowoda:block/mosaic_currents",
+    "y": 90
+   },
+   {
+    "model": "niskowoda:block/mosaic_currents_1"
+   },
+   {
+    "model": "niskowoda:block/mosaic_currents_1",
+    "y": 90
+   }
+  ]
+ }
+}

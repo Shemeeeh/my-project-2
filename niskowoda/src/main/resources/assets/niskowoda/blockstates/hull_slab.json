@@ -1,0 +1,49 @@
+{
+ "variants": {
+  "type=bottom": [
+   {
+    "model": "niskowoda:block/hull_slab"
+   },
+   {
+    "model": "niskowoda:block/hull_slab_1"
+   },
+   {
+    "model": "niskowoda:block/hull_slab_2"
+   },
+   {
+    "model": "niskowoda:block/hull_slab_3"
+   }
+  ],
+  "type=double": [
+   {
+    "model": "niskowoda:block/hull_planks",
+    "weight": 3
+   },
+   {
+    "model": "niskowoda:block/hull_planks_1",
+    "weight": 3
+   },
+   {
+    "model": "niskowoda:block/hull_planks_2"
+   },
+   {
+    "model": "niskowoda:block/hull_planks_3",
+    "weight": 3
+   }
+  ],
+  "type=top": [
+   {
+    "model": "niskowoda:block/hull_slab_top"
+   },
+   {
+    "model": "niskowoda:block/hull_slab_top_1"
+   },
+   {
+    "model": "niskowoda:block/hull_slab_top_2"
+   },
+   {
+    "model": "niskowoda:block/hull_slab_top_3"
+   }
+  ]
+ }
+}

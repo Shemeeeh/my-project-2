@@ -15,5 +15,5 @@ public final class Screens {
 	private static int resultDelay;
 
 	public static void shop() { if (World.playing() && World.winner == null) Minecraft.getInstance().gui.setScreen(new ShopScreen()); }
-	public static void help() {}
+	public static void help() { Minecraft.getInstance().gui.setScreen(new HelpScreen(null)); }
 }

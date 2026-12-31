@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/inner_stairs",
+ "textures": {
+  "bottom": "niskowoda:block/roof_teal_2",
+  "top": "niskowoda:block/roof_teal_2",
+  "side": "niskowoda:block/roof_teal_2"
+ }
+}

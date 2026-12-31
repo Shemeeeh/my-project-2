@@ -1,0 +1,29 @@
+{
+	"scale": 1,
+	"translucent_bones": ["glass"],
+	"look": [{"bone": "head", "yaw": 0.5, "pitch": 0.4}, {"bone": "neck", "yaw": 0.2, "pitch": 0.1}, {"bone": "stalk_l2", "yaw": 0.3, "pitch": 0.3}, {"bone": "stalk_r2", "yaw": 0.3, "pitch": 0.3}],
+	"springs": [
+		{"bone": "frill_l1", "stiffness": 70, "damping": 6, "gravity": 0.1, "drag": 0.8, "max": 25, "inertia": 1, "dir": [0, -0.9899, 0.1414], "len": 2.8284},
+		{"bone": "frill_r1", "stiffness": 70, "damping": 6, "gravity": 0.1, "drag": 0.8, "max": 25, "inertia": 1, "dir": [0, -0.9899, 0.1414], "len": 2.8284},
+		{"bone": "frill_l2", "stiffness": 70, "damping": 6, "gravity": 0.1, "drag": 0.8, "max": 25, "inertia": 1, "dir": [0, -1, 0], "len": 3.3},
+		{"bone": "frill_r2", "stiffness": 70, "damping": 6, "gravity": 0.1, "drag": 0.8, "max": 25, "inertia": 1, "dir": [0, -1, 0], "len": 3.3},
+		{"bone": "frill_l3", "stiffness": 70, "damping": 6, "gravity": 0.1, "drag": 0.8, "max": 25, "inertia": 1, "dir": [0, -1, 0], "len": 3.4},
+		{"bone": "frill_r3", "stiffness": 70, "damping": 6, "gravity": 0.1, "drag": 0.8, "max": 25, "inertia": 1, "dir": [0, -1, 0], "len": 3.4},
+		{"bone": "frill_l4", "stiffness": 70, "damping": 6, "gravity": 0.1, "drag": 0.8, "max": 25, "inertia": 1, "dir": [0, -1, 0], "len": 2.8},
+		{"bone": "frill_r4", "stiffness": 70, "damping": 6, "gravity": 0.1, "drag": 0.8, "max": 25, "inertia": 1, "dir": [0, -1, 0], "len": 2.8},
+		{"bone": "frill_f", "stiffness": 70, "damping": 6, "gravity": 0.1, "drag": 0.6, "max": 20, "inertia": 1, "dir": [0, -1, 0], "len": 2.4},
+		{"bone": "feeler_l1", "stiffness": 80, "damping": 6, "gravity": 0.1, "drag": 0.8, "max": 35, "inertia": 1, "dir": [0.0158, 0.0527, -0.9985], "len": 2.0646},
+		{"bone": "feeler_l2", "stiffness": 80, "damping": 6, "gravity": 0.1, "drag": 0.8, "max": 35, "inertia": 1, "dir": [0, 0, -1], "len": 1.5},
+		{"bone": "feeler_r1", "stiffness": 80, "damping": 6, "gravity": 0.1, "drag": 0.8, "max": 35, "inertia": 1, "dir": [-0.0158, 0.0527, -0.9985], "len": 2.0646},
+		{"bone": "feeler_r2", "stiffness": 80, "damping": 6, "gravity": 0.1, "drag": 0.8, "max": 35, "inertia": 1, "dir": [0, 0, -1], "len": 1.5},
+		{"bone": "stalk_l1", "stiffness": 70, "damping": 6, "gravity": 0, "drag": 0.6, "max": 16, "inertia": 1, "dir": [0.0829, 0.9913, -0.1025], "len": 9.143},
+		{"bone": "stalk_r1", "stiffness": 70, "damping": 6, "gravity": 0, "drag": 0.6, "max": 16, "inertia": 1, "dir": [-0.1221, 0.9858, -0.1157], "len": 8.4797},
+		{"bone": "stalk_l2", "stiffness": 90, "damping": 6, "gravity": 0, "drag": 0.4, "max": 16, "inertia": 1, "dir": [0.0311, 0.9979, -0.0571], "len": 6.4382},
+		{"bone": "stalk_r2", "stiffness": 90, "damping": 6, "gravity": 0, "drag": 0.4, "max": 16, "inertia": 1, "dir": [-0.0444, 0.997, -0.0636], "len": 6.1595},
+		{"bone": "cowbell", "stiffness": 30, "damping": 3, "gravity": 0.8, "drag": 1, "max": 50, "inertia": 1, "dir": [0, -0.9996, -0.0286], "len": 3.4938}
+	],
+	"sockets": {"head": {"bone": "head", "pos": [0, 18, -21]}, "chest": {"bone": "body", "pos": [0, 10, -8]}, "overhead": {"bone": "root", "pos": [0, 47, 2]}, "muzzle": {"bone": "head", "pos": [0, 14, -28]}, "feet": {"bone": "root", "pos": [0, 0, 0]}},
+	"aim_bones": [],
+	"hidden": [],
+	"stride": 1.3
+}

@@ -17,8 +17,8 @@ public final class DevCommands {
 	public static void run(Game g, ServerPlayer p, String line) {
 		String[] a = line.trim().split("\\s+"); Match m = g.match; Hero me = g.hero(p);
 		switch (a[0]) {
-			case "match" -> { Game.Seat s = g.seat(p); if (a.length > 1 && s != null) s.hero = a[1]; if (a.length > 2) g.skill = Integer.parseInt(a[2]); g.start(false); g.match.director.countdown = 5; }
-			case "sandbox" -> { Game.Seat s = g.seat(p); if (a.length > 1 && s != null) s.hero = a[1]; g.start(true); g.match.director.countdown = 2; for (Hero h : g.match.heroes) if (h.player == null) { h.brain = null; } }
+			case "match" -> { Game.Seat s = g.seat(p); if (a.length > 1 && s != null) s.hero = a[1]; if (a.length > 2) g.skill = Integer.parseInt(a[2]); if (a.length > 3 && s != null) g.seats.get(s.team == Team.A ? 4 : 0).hero = a[3]; g.start(false); g.match.director.countdown = 5; }
+			case "sandbox" -> { Game.Seat s = g.seat(p); if (a.length > 1 && s != null) s.hero = a[1]; if (a.length > 2 && s != null) g.seats.get(s.team == Team.A ? 4 : 0).hero = a[2]; g.start(true); g.match.director.countdown = 2; for (Hero h : g.match.heroes) if (h.player == null) { h.brain = null; } }
 			case "end" -> g.endMatch();
 			case "go" -> { if (m != null) m.director.countdown = 1; }
 			case "tp" -> me.teleport(new Vec3(d(a[1]), d(a[2]), d(a[3])));
@@ -29,7 +29,8 @@ public final class DevCommands {
 			case "ready" -> { for (Hero h : m.heroes) for (var ab : h.abilities) ab.reset(); }
 			case "god" -> me.status.add(niskowoda.core.Status.Type.INVULNERABLE, "dev", 1, 1000000);
 			case "heal" -> { for (Hero h : m.heroes) h.hp = h.maxHp; }
-			case "hurt" -> m.combat.deal(null, me, (float) d(a[1]), Dmg.Type.TRUE, "dev", me.center(), false);
+			// hurt n [index|id]
+			case "hurt" -> { Hero h = a.length > 2 ? find(m, a[2], me) : me; m.combat.deal(null, h, (float) d(a[1]), Dmg.Type.TRUE, "dev", h.center(), false); }
 			// put <index 0..7 | hero id> x y z [yaw]: moves another hero
 			case "put" -> { Hero h = find(m, a[1], me); h.teleport(new Vec3(d(a[2]), d(a[3]), d(a[4]))); if (a.length > 5) h.yaw = (float) d(a[5]); }
 			// bring <index|id> right up forward: relative to me, facing me

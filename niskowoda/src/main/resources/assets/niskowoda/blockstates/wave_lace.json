@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/wave_lace"
+   },
+   {
+    "model": "niskowoda:block/wave_lace_1"
+   },
+   {
+    "model": "niskowoda:block/wave_lace_2"
+   }
+  ]
+ }
+}

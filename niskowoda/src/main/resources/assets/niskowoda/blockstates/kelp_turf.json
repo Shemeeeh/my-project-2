@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/kelp_turf"
+   },
+   {
+    "model": "niskowoda:block/kelp_turf",
+    "y": 180
+   },
+   {
+    "model": "niskowoda:block/kelp_turf_1"
+   },
+   {
+    "model": "niskowoda:block/kelp_turf_1",
+    "y": 180
+   },
+   {
+    "model": "niskowoda:block/kelp_turf_2"
+   },
+   {
+    "model": "niskowoda:block/kelp_turf_2",
+    "y": 180
+   },
+   {
+    "model": "niskowoda:block/kelp_turf_3"
+   },
+   {
+    "model": "niskowoda:block/kelp_turf_3",
+    "y": 180
+   }
+  ]
+ }
+}

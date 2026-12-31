@@ -1,0 +1,37 @@
+{
+ "variants": {
+  "type=bottom": [
+   {
+    "model": "niskowoda:block/crypt_slab"
+   },
+   {
+    "model": "niskowoda:block/crypt_slab_1"
+   },
+   {
+    "model": "niskowoda:block/crypt_slab_2"
+   }
+  ],
+  "type=double": [
+   {
+    "model": "niskowoda:block/crypt_tiles"
+   },
+   {
+    "model": "niskowoda:block/crypt_tiles_1"
+   },
+   {
+    "model": "niskowoda:block/crypt_tiles_2"
+   }
+  ],
+  "type=top": [
+   {
+    "model": "niskowoda:block/crypt_slab_top"
+   },
+   {
+    "model": "niskowoda:block/crypt_slab_top_1"
+   },
+   {
+    "model": "niskowoda:block/crypt_slab_top_2"
+   }
+  ]
+ }
+}

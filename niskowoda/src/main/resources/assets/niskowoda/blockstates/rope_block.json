@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "axis=x": [
+   {
+    "model": "niskowoda:block/rope_block_horizontal",
+    "x": 90,
+    "y": 90
+   },
+   {
+    "model": "niskowoda:block/rope_block_1_horizontal",
+    "x": 90,
+    "y": 90
+   }
+  ],
+  "axis=y": [
+   {
+    "model": "niskowoda:block/rope_block"
+   },
+   {
+    "model": "niskowoda:block/rope_block_1"
+   }
+  ],
+  "axis=z": [
+   {
+    "model": "niskowoda:block/rope_block_horizontal",
+    "x": 90
+   },
+   {
+    "model": "niskowoda:block/rope_block_1_horizontal",
+    "x": 90
+   }
+  ]
+ }
+}

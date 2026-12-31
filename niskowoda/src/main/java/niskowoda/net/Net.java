@@ -25,7 +25,7 @@ public final class Net {
 	// client to server
 	public static final int C_INPUT = 1, C_PICK = 2, C_TEAM = 3, C_START = 4, C_BUY = 5, C_SELL = 6, C_PING = 7, C_EMOTE = 8, C_LEVEL = 9, C_DEV = 10, C_AGAIN = 11, C_READY = 12;
 
-	public static final int FORCE_ADD = 0, FORCE_SET = 1, FORCE_STOP = 2, FORCE_ATTACH = 3;
+	public static final int FORCE_ADD = 0, FORCE_SET = 1, FORCE_STOP = 2, FORCE_ATTACH = 3, FORCE_FLY = 4;
 
 	public record Down(byte[] data) implements CustomPacketPayload {
 		public static final Type<Down> TYPE = new Type<>(Identifier.fromNamespaceAndPath("niskowoda", "d"));

@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/roof_plum"
+   },
+   {
+    "model": "niskowoda:block/roof_plum_1"
+   },
+   {
+    "model": "niskowoda:block/roof_plum_2"
+   },
+   {
+    "model": "niskowoda:block/roof_plum_3"
+   }
+  ]
+ }
+}

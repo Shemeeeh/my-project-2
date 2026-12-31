@@ -3,6 +3,7 @@ package niskowoda.bot;
 import java.util.List;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import niskowoda.core.Deployable;
 import niskowoda.core.Dmg;
 import niskowoda.core.Projectile;
 import niskowoda.core.Status;
@@ -75,10 +76,13 @@ public final class Brain {
 	public void cast(int slot) { cast(slot, target != null ? target.center() : h.eye().add(h.look().scale(8))); }
 
 	/** Aims at a unit, leading it for a projectile of the given speed in blocks per tick (0 = instant). */
-	public void aimAt(Unit u, double projectileSpeed) { Vec3 c = u.kind == UnitKind.STRUCTURE ? u.pos.add(0, Math.min(3, u.height / 2), 0) : u.center(); if (projectileSpeed > 0) { double t = c.distanceTo(h.muzzle()) / projectileSpeed; Vec3 v = u.vel; c = c.add(v.x * t, u.onGround ? 0 : v.y * t * 0.4, v.z * t); } aim = c; aimed = true; }
+	public void aimAt(Unit u, double projectileSpeed) { Vec3 c = u.kind == UnitKind.STRUCTURE ? u.pos.add(0, Math.min(3, u.height / 2), 0) : skill > 0 && u.eye().y > u.pos.y + u.height + 0.3 && u.dist(h) > 6 && m.combat.sees(h.eye(), u.eye()) ? u.eye() : u.center(); if (projectileSpeed > 0) { double t = c.distanceTo(h.muzzle()) / projectileSpeed; Vec3 v = u.vel; c = c.add(v.x * t, u.onGround ? 0 : v.y * t * 0.4, v.z * t); } aim = c; aimed = true; }
 	/** Same, for shots that fall: gravity in blocks per tick squared. */
 	public void aimArc(Unit u, double speed, double gravity) { aimAt(u, speed); double t = aim.distanceTo(h.muzzle()) / speed; aim = aim.add(0, 0.5 * gravity * t * t, 0); }
 	public void aimAt(Vec3 p) { aim = p; aimed = true; }
+	/** Looks away from a point for some ticks (something there must not be looked at). */
+	public void avert(Vec3 from, int ticks) { avertFrom = from; avertUntil = m.tick + ticks; }
+	private Vec3 avertFrom; private int avertUntil;
 	/** Is the crosshair on the target closely enough to shoot? */
 	public boolean onTarget(double degrees) { if (aim == null) return false; Vec3 d = aim.subtract(h.eye()).normalize(); return d.dot(h.look()) > Math.cos(Math.toRadians(degrees)); }
 	public float hp() { return h.hp / h.maxHp; }
@@ -133,10 +137,13 @@ public final class Brain {
 		List<Hero> foes = foes(34); int f = 0, a = 1; for (Hero e : foes) if (e.dist(h) < 26) f++; for (Hero o : friends(24)) a++;
 		// choose somebody to fight
 		Unit best = null; double bs = 1e9;
-		for (Hero e : foes) { if (!m.combat.sees(h.eye(), e.eye()) && e.seenUntil < m.tick) continue; if (e.status.has(Status.Type.INVULNERABLE)) continue; double s = e.dist(h) + hp(e) * 14 - (e == target ? 4 : 0) - (e == h.lastAttacker && m.tick - h.lastHurtTick < 40 ? 6 : 0); if (underTower(e.pos) && hp(e) > 0.35) s += 12; if (s < bs) { bs = s; best = e; } seenFoe = true; }
+		int sight = h.status.marks("sight"); // darkness: how many blocks this hero can see, 0 = normal
+		for (Hero e : foes) { if (sight > 0 && e.dist(h) > sight || e.status.has(Status.Type.UNSEEN) && e.dist(h) > 5) continue; if (!m.combat.sees(h.eye(), e.eye()) && e.seenUntil < m.tick) continue; if (e.status.has(Status.Type.INVULNERABLE)) continue; double s = e.dist(h) + hp(e) * 14 - (e == target ? 4 : 0) - (e == h.lastAttacker && m.tick - h.lastHurtTick < 40 ? 6 : 0); if (underTower(e.pos) && hp(e) > 0.35) s += 12; if (s < bs) { bs = s; best = e; } seenFoe = true; }
 		float power = health > 0.9 ? 1 : (float) health; boolean brave = a * (0.4 + power) >= f * 0.95 || best != null && hp(best) < 0.3;
 		if (goal == Goal.RETREAT) { if (health > 0.85 || health > 0.65 && m.inFountain(h) == false && m.tick - h.lastHurtTick > 200) goal = Goal.LANE; else { target = best != null && best.dist(h) < 14 ? best : null; return; } }
 		if (health < (skill == 0 ? 0.2 : 0.3) && (f > 0 || m.tick - h.lastHurtTick < 100) || health < 0.22) { goal = Goal.RETREAT; target = best != null && best.dist(h) < 12 ? best : null; return; }
+		// something of theirs that must not stand for long: nearly as good as a hero
+		if (health > 0.4 && (best == null || best.dist(h) > 6)) for (Unit u : m.units()) if (u instanceof Deployable x && x.bait && h.hostile(x) && x.dist(h) < 18) { goal = Goal.FIGHT; target = x; return; }
 		if (best != null && brave && best.dist(h) < Math.max(18, h.def.range + 5) && !(underTower(h.pos) && underTower(best.pos) && hp(best) > 0.4 && health < 0.8)) { goal = Goal.FIGHT; target = best; return; }
 		int time = d.time;
 		// objectives
@@ -257,6 +264,7 @@ public final class Brain {
 	}
 
 	private void steer(Vec3 go) {
+		if (m.tick < avertUntil) { look(h.eye().add(h.eye().subtract(avertFrom).multiply(1, 0.2, 1))); return; }
 		if (!aimed) { Vec3 f = h.in.move.lengthSqr() > 0.01 ? h.in.move : h.lookFlat(); look(h.eye().add(f.scale(12))); return; }
 		// smooth, distance-dependent error; hard bots miss a little, easy bots a lot
 		double e = (skill == 0 ? 0.085 : skill == 1 ? 0.042 : 0.02) * (target != null && target.kind == UnitKind.HERO ? 1 : 0.5) * (target == null ? 1 : 0.6 + Math.min(1.4, target.vel.horizontalDistance() * 3)); double k = 0.12; errX = errX * (1 - k) + (m.random.nextGaussian()) * e * k * 3; errY = errY * (1 - k) + (m.random.nextGaussian()) * e * k * 2;

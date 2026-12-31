@@ -1,0 +1,51 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/mosaic_plain"
+   },
+   {
+    "model": "niskowoda:block/mosaic_plain",
+    "y": 90
+   },
+   {
+    "model": "niskowoda:block/mosaic_plain",
+    "y": 180
+   },
+   {
+    "model": "niskowoda:block/mosaic_plain",
+    "y": 270
+   },
+   {
+    "model": "niskowoda:block/mosaic_plain_1"
+   },
+   {
+    "model": "niskowoda:block/mosaic_plain_1",
+    "y": 90
+   },
+   {
+    "model": "niskowoda:block/mosaic_plain_1",
+    "y": 180
+   },
+   {
+    "model": "niskowoda:block/mosaic_plain_1",
+    "y": 270
+   },
+   {
+    "model": "niskowoda:block/mosaic_plain_2"
+   },
+   {
+    "model": "niskowoda:block/mosaic_plain_2",
+    "y": 90
+   },
+   {
+    "model": "niskowoda:block/mosaic_plain_2",
+    "y": 180
+   },
+   {
+    "model": "niskowoda:block/mosaic_plain_2",
+    "y": 270
+   }
+  ]
+ }
+}

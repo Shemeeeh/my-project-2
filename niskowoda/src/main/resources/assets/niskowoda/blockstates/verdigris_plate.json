@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/verdigris_plate"
+   },
+   {
+    "model": "niskowoda:block/verdigris_plate_1"
+   },
+   {
+    "model": "niskowoda:block/verdigris_plate_2"
+   }
+  ]
+ }
+}

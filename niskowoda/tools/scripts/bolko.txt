@@ -1,0 +1,222 @@
+lobby
+cmd sandbox bolko
+joined
+wait 45
+cmd tp -20 77 -44
+wait 15
+look -90 5
+units hero
+cam around me 5 0.6 30
+wait 10
+shot a1_idle
+cam off
+wait 5
+shot a2_back
+# marbles on a standing enemy
+cmd bring 4 0 0 10
+wait 6
+face 4
+log marbles x3
+units hero
+tap p
+wait 3
+shot a3_marble
+wait 6
+tap p
+wait 9
+tap p
+wait 12
+units hero
+self
+# a bubble, blown to the end, then shot next to the enemy
+cmd bring 4 5 0 9
+cmd heal
+wait 4
+look -90 3
+hold p 26
+wait 14
+shot b1_blow
+wait 9
+shot b2_full
+wait 6
+shot b3_flies
+self
+units deployable
+wait 14
+shot b4_hangs
+units deployable
+cmd bring 4 2.5 0 11
+wait 3
+units hero
+tap p
+wait 3
+shot b5_pop
+wait 2
+shot b6_pop
+wait 4
+shot b7_pop
+wait 6
+log after the burst
+units hero
+self
+# touch
+cmd bring 4 0 0 12
+cmd heal
+wait 4
+face 4
+hold p 26
+wait 50
+log touched
+units hero
+# chain and tap
+cmd bring 4 2 0 10
+cmd heal
+cmd ready
+look -90 0
+hold p 26
+wait 34
+look -98 0
+hold p 26
+wait 34
+look -82 0
+hold p 26
+wait 40
+look -90 -2
+wait 4
+shot c1_three
+units deployable
+units hero
+tap s
+wait 4
+shot c2_chain
+wait 3
+shot c3_chain
+wait 3
+shot c4_chain
+wait 10
+log after the chain
+units hero
+self
+wait 60
+# breathe out
+cmd bring 4 -3 0 14
+cmd heal
+cmd ready
+look -90 0
+hold p 26
+wait 30
+look -100 0
+hold p 26
+wait 30
+face 4
+hold 2 14
+wait 10
+shot d1_aim
+wait 6
+shot d2_exhale
+wait 4
+shot d3_rush
+wait 5
+shot d4_rush
+wait 6
+shot d5_crash
+wait 12
+log after the exhale
+units hero
+# bell on an ally and on himself
+cmd bring 1 2 0 7
+cmd bring 4 3.5 0 8.5
+cmd heal
+cmd ready
+wait 4
+face 1
+hold 1 10
+wait 6
+shot e1_aim
+wait 9
+shot e2_bell
+units hero
+wait 34
+shot e3_late
+wait 9
+shot e4_burst
+wait 3
+shot e5_burst
+log after the bell
+units hero
+# balloon
+cmd bring 4 0 0 4
+cmd heal
+cmd ready
+look -90 10
+tap 3
+wait 12
+shot f1_balloon
+wait 14
+cam around me 7 -1 50
+wait 2
+shot f2_balloon
+cam off
+look -90 35
+wait 3
+shot f3_view
+self
+units deployable
+move 1 0
+wait 20
+move off
+self
+wait 14
+shot f4_rain
+wait 4
+shot f5_rain
+wait 4
+shot f6_hit
+wait 12
+log after the rain
+units hero
+self
+# aquarium
+cmd levels 6
+cmd bring 4 0 0 10
+cmd heal
+cmd ready
+wait 4
+face 4
+hold 4 12
+wait 8
+shot g1_aim
+wait 14
+shot g2_omen
+wait 14
+shot g3_up
+wait 20
+shot g4_dome
+log shots from outside must stop at the wall
+units hero
+tap p
+wait 9
+tap p
+wait 9
+units hero
+units deployable
+cam -10 81 -56 -10 20
+wait 3
+shot g5_side
+cmd press 4 p
+wait 10
+units deployable
+wait 14
+cam off
+wait 28
+shot g6_late
+wait 9
+shot g7_end
+wait 3
+shot g8_end
+wait 3
+shot g9_end
+wait 10
+log after the dome
+units hero
+self

@@ -43,6 +43,8 @@ public abstract class Kit {
 	protected float airControl() { return 1; }
 	protected float cooldownMul(int slot) { return 1; }
 	public final float airControlPublic() { return airControl(); }
+	/** Eyes above the feet: from here the hero sees, is seen and aims. */
+	public double eyeHeight() { return h.height * 0.9; }
 	/** True when the jump key means something else for this hero (the client then does not jump). */
 	public boolean freezeJump() { return false; }
 

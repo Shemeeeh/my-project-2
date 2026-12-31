@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/verdigris_tiles"
+   },
+   {
+    "model": "niskowoda:block/verdigris_tiles_1"
+   },
+   {
+    "model": "niskowoda:block/verdigris_tiles_2"
+   },
+   {
+    "model": "niskowoda:block/verdigris_tiles_3"
+   }
+  ]
+ }
+}

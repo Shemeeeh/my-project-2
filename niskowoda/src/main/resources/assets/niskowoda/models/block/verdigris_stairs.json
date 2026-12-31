@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/stairs",
+ "textures": {
+  "bottom": "niskowoda:block/verdigris_tiles",
+  "top": "niskowoda:block/verdigris_tiles",
+  "side": "niskowoda:block/verdigris_tiles"
+ }
+}

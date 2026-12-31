@@ -47,7 +47,7 @@ public final class CameraRig {
 		Vec3 feet = new Vec3(Mth.lerp(pt, p.xo, p.getX()), Mth.lerp(pt, p.yo, p.getY()), Mth.lerp(pt, p.zo, p.getZ()));
 		// steps of stairs and slabs: follow the height softly while walking
 		if (Double.isNaN(smoothY) || Math.abs(smoothY - feet.y) > 1.6 || !p.onGround() || Motion.forced()) smoothY = feet.y; else smoothY += (feet.y - smoothY) * (1 - Math.exp(-dt * 16)); feet = new Vec3(feet.x, smoothY, feet.z);
-		pos = compute(p, feet, yaw, pitch, World.def(), true); float s = Fx.shakeNow(); if (s > 0) { double t = now / 1e9 * 38; yaw += (float) Math.sin(t * 1.1) * s * 1.6f; pitch += (float) Math.cos(t * 1.37) * s * 1.6f; }
+		pos = compute(p, feet, yaw, pitch, World.def(), true); if (self != null && self.client() != null) pitch = Math.clamp(pitch + self.client().tilt(self), -89, 89); float s = Fx.shakeNow(); if (s > 0) { double t = now / 1e9 * 38; yaw += (float) Math.sin(t * 1.1) * s * 1.6f; pitch += (float) Math.cos(t * 1.37) * s * 1.6f; }
 	}
 
 	public static float fov(float base) {

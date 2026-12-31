@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "niskowoda:block/ribbed_sand_3",
+  "side": "niskowoda:block/sand_side_1",
+  "bottom": "niskowoda:block/sea_sand"
+ }
+}

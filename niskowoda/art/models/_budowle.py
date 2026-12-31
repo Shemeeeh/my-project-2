@@ -11,17 +11,17 @@ from nk.mat import Material, Metal, Wood
 from nk.model import texels
 
 # ------------------------------------------------------------------------------------------------ ramps
-SALT = ramp(['#5d5663', '#81777d', '#a59a95', '#c3b8a9', '#dbd1be', '#eee7d6'])
+SALT = ramp(['#665c67', '#8b7f80', '#b1a497', '#cfc1aa', '#e4d9c0', '#f3ebd8'])
 SALT_LOW = ramp(['#47474f', '#626566', '#7f837c', '#9a9c8e', '#b4b3a1', '#cbc8b5'])          # below the old water line
-CRUST = ramp(['#8d8789', '#b3aca5', '#d2cbbd', '#e8e1d1', '#f6f1e4'])
+CRUST = ramp(['#978d8a', '#bdb3a6', '#dbd2c0', '#efe7d5', '#f8f3e7'])
 TIMBER = ramp(['#29222a', '#3b3135', '#50423f', '#67564c', '#81705f', '#9d8f7b'])
 TIMBER_PALE = ramp(['#3d3539', '#57494a', '#73625a', '#8f7e6e', '#aa9b87', '#c4b8a3'])
 VERDI = ramp(['#21404a', '#315a5e', '#467670', '#639382', '#86b09a', '#afccb4', '#d6e6cf'])
-BRONZE = ramp(['#2e2127', '#4a3431', '#6b4b38', '#8c6640', '#ac854f', '#cba768', '#e6cc93'])
+BRONZE = ramp(['#2f242a', '#493737', '#685042', '#87694c', '#a5875e', '#c3a879', '#dfcba0'])
 BRASS = ramp(['#3a2a2a', '#5f4532', '#87663a', '#ae8a47', '#cfae63', '#e8d08f', '#f7eac0'])
 IRON = ramp(['#1f2129', '#30333c', '#444852', '#5b606a', '#777d84', '#9ba19f'])
 ROPE = '#a8946f'
-CLOTH = ramp(['#8f8c8b', '#a7a4a1', '#bebbb6', '#d2cfc9', '#e3e0d9', '#f0ede6'])
+CLOTH = ramp(['#9d9a98', '#b3b0ac', '#c8c5c0', '#d9d6d0', '#e7e4dd', '#f2efe8'])
 MOSS = ramp('#74844f', n=5, dark=.22, light=.14)
 KELP = ramp('#56693f', n=5, dark=.2, light=.16)
 DARK = ramp(['#1f1b24', '#2c2630', '#3b333c', '#4d434a', '#62565a'])
@@ -33,7 +33,7 @@ class Salt(Material):
     """Big salt bricks. Joints line up across cubes (they follow model height), fade out under a smooth salt crust,
     so there are calm fields next to readable masonry. course = brick height, length = mean brick length."""
     make = staticmethod(lambda r: r if isinstance(r, Ramp) else ramp(r))
-    light = dict(level=0.60, edge=0.9, ao=0.95)
+    light = dict(level=0.68, edge=0.9, ao=0.95)
 
     def opt(self, course=6, length=11, show=0.62, tone=0.8, crust=0.5, base=0.0):
         self.H, self.W, self.show, self.tone, self.crust, self.base = course, length, show, tone, crust, base
@@ -79,7 +79,7 @@ class Salt(Material):
 class Block(Material):
     """One dressed stone per cube: bevelled, chipped corners, no joints. Lintels, voussoirs, kerbs, caps."""
     make = staticmethod(lambda r: r if isinstance(r, Ramp) else ramp(r))
-    light = dict(level=0.62, edge=1.1)
+    light = dict(level=0.68, edge=1.0)
 
     def opt(self, chips=.35):
         self.chips = chips
@@ -103,8 +103,9 @@ class Verd(Metal):
     def detail(self, t, k):
         super().detail(t, k)
         st = self.st
-        n = t.noise(5, 6, 5, salt=14) + .3 * t.noise(2.2, salt=15) + .75 * ((t.border == 0) & (t.lit > .02)) - .6 * (1 - t.ao)
-        th = np.interp(self.raw, [0, .1, .25, .5, .75, 1], [2.4, 1.05, .72, .15, -.4, -2])
+        rimmed = (t.border == 0) & (t.lit > .02) & (min(t.w, t.h) > 2)
+        n = .75 * t.noise(7, 7, 7, salt=14) + .25 * t.noise(2.6, salt=15) + .8 * rimmed - .7 * (1 - t.ao) - .25 * (t.border > 1)
+        th = np.interp(self.raw, [0, .1, .25, .5, .75, 1], [2.4, .95, .72, .15, -.4, -2])
         on = n > th
         t.set(on, ramp=BRONZE, add=.04)
         t.add(~on & (n > th - .2), -.6 * st)
@@ -130,7 +131,7 @@ class Crack(Material):
 
     def detail(self, t, k):
         t.alpha[:] = 0
-        if not t.side or min(t.w, t.h) < 5 or (self.faces and t.face not in self.faces):
+        if not t.side or min(t.w, t.h) < 9 or (self.faces and t.face not in self.faces):
             return
         rng = np.random.default_rng(t.seed * 7 + {'north': 1, 'south': 2, 'east': 3, 'west': 4}[t.face] + 100 * self.seedling)
         w, h = t.w, t.h
@@ -147,7 +148,7 @@ class Crack(Material):
                 s = np.clip(((t.u + .5 - x) * ab[0] + (t.v + .5 - y) * ab[1]) / (ab @ ab), 0, 1)
                 d = np.hypot(t.u + .5 - x - s * ab[0], t.v + .5 - y - s * ab[1])
                 ww = width * (1 - .55 * i / n)
-                np.minimum(D, d / max(ww, .3), out=D)
+                np.minimum(D, d / max(ww, .72), out=D)
                 if depth == 0 and i > 0 and rng.random() < .55:
                     draw(q, a + rng.choice([-1, 1]) * rng.uniform(.7, 1.3), max(1, n // 3), ww * .7, 1)
                 x, y = q
@@ -159,7 +160,7 @@ class Crack(Material):
                 draw((x0, -.5), rng.uniform(-.4, .4), n, .95 * self.wide)
             else:
                 draw((x0, h * rng.uniform(.15, .45)), rng.uniform(-.5, .5), n, .95 * self.wide)
-        core = D < .62
+        core = D < .80
         # missing bricks on the courses of the wall
         y = np.floor(t.lpos[..., 1] + 1e-3).astype(int)
         hole = np.zeros((h, w), bool)
@@ -183,10 +184,48 @@ class Crack(Material):
         t.set(hole & ~up1, level=.10, lock=True)                       # deep shade under the bricks above
         t.set(hole & up1 & np.roll(up1, 1, 0) & dn, level=.5, lock=True)
         t.set(hole & ~dn, level=.88, lock=True)                        # the ledge below catches light
-        t.set(core & ~hole & (D < .3), level=.08, lock=True)
-        rim = ~on & (np.roll(on, 1, 0) | np.roll(on, 1, 1)) & (t.v > 0) & (t.u > 0) & (t.rnd(t.u // 2, t.v // 2, salt=3) < .55)
+        t.set(core & ~hole & (D < .35), level=.08, lock=True)
+        rim = ~on & (np.roll(hole, 1, 0) | np.roll(on, 1, 0) & (t.rnd(t.u // 6, t.v // 6, salt=3) < .3)) & (t.v > 0) & (t.u > 0)
         t.alpha[rim] = 1
         t.set(rim, ramp=self.rim, level=.8, lock=True)
+
+
+class Split(Material):
+    """Damage layer for beams: one long dark split along the grain with pale fresh wood at its rim. side = share of the length."""
+    opaque = False
+    make = staticmethod(lambda r: r if isinstance(r, Ramp) else ramp(r))
+    light = dict(level=.3, edge=0, contact=0, ao=0, grad=0, face=.3)
+
+    def opt(self, lo=.2, hi=.8, wide=1.4):
+        self.lo, self.hi, self.wide = lo, hi, wide
+
+    def detail(self, t, k):
+        a, b, end = t.grain('auto')
+        t.alpha[:] = 0
+        across = a[0, 0] == a[0, -1] and t.w > 1                       # grain runs along v
+        x, w = (t.u, t.w) if across else (t.v, t.h)
+        if end or w < 3:
+            return
+        n = a.max() + 1
+        q = np.clip((a / max(n - 1, 1) - self.lo) / (self.hi - self.lo), 0, 1)
+        side = int(t.rnd(np.zeros(1, int), np.zeros(1, int), salt=5)[0] * 97)
+        g = np.random.default_rng(side + w * 7 + n)
+        path = np.zeros(n + 1)                                         # the split wanders by one texel every 5 to 9 texels
+        y, k = g.uniform(.3, .7) * (w - 1), 0
+        while k <= n:
+            L = int(g.integers(5, 10))
+            path[k:k + L] = np.clip(round(y), 1, w - 2)
+            y += g.choice([-1, 1])
+            y = min(max(y, 1), w - 2)
+            k += L
+        d = x - path[np.clip(a, 0, n)]
+        on = (q > 0) & (q < 1)
+        fat = on & (np.sin(np.pi * q) * self.wide > 1.5)
+        core = on & (d == 0) | fat & (d == 1)
+        rim = on & ~core & (d == -1) & (t.rnd(a // 4, salt=2) < .45)
+        t.alpha[core | rim] = 1
+        t.set(core, level=.16, lock=True)
+        t.set(rim, ramp=TIMBER_PALE, level=.80, lock=True)
 
 
 class Lace(Material):
@@ -205,9 +244,8 @@ class Lace(Material):
             gone = t.rnd((u - off) // E, salt=2) < self.bent
             on = (v < self.rail) | (v >= h - 1) | (x == 0) & ~gone | (v == h // 2) & (E > 5)
         elif self.kind == 'arch':
-            m = E // 2
-            r = np.hypot(x - m, (v - m - 1) * 1.0)
-            on = (v < 1) | (v >= h - 1) | (x == 0) | (np.abs(r - m) < .55) & (v < m + 2) | (x == m) & (v >= h - 3)
+            q = np.minimum(x, E - x)                                  # distance to the post
+            on = (v < 2) | (v >= h - 1) | (q == 0) | (q == 1) & (v < 5) | (q == 2) & (v < 3) | (q == 1) & (v == h - 2) | (q == E // 2) & (v == h - 3)
         else:
             on = ((u + v) % E == 0) | ((u - v) % E == 0) | (v < 1)
         t.add(v < 1, 1.0 * self.st)
@@ -237,9 +275,6 @@ def lens(core=3.0, rings=2.6, radius=9.0, center=None, dim=0.0, tint=None):
         t.lvl = lv
         t.set(r < core, level=.97 - dim)
         t.set((r >= core) & (r < core + .9), level=.30 - dim)
-        q = (t.u + t.v)
-        gl = (np.abs(q - (t.w * .55)) < 1) & (r > core + 1) & (r < radius - 1)
-        t.set(gl, level=.9 - dim)
         t.lock[:] = True
         g = np.where(r < core, 1.0, np.where((fr < .4) & (r > core + 1), .55, .25))
         t.glow = np.where(t.side | True, g * (1 - dim * 1.4), 0)
@@ -253,21 +288,21 @@ WALL_LOW = salt(ramp=SALT_LOW, show=.75)
 STONE = Block(SALT)
 STONE_LOW = Block(SALT_LOW)
 CAP = Block(CRUST, level=.55)
-wood = mat.wood(TIMBER, plank=5, knots=.18, detail=.85, level=.5)
-wood_big = mat.wood(TIMBER, plank=0, knots=0, detail=.8, level=.5)
-wood_nailed = mat.wood(TIMBER, plank=5, knots=.12, detail=.8, nails=IRON, level=.5)
+wood = mat.wood(TIMBER, plank=6, knots=.14, detail=.55, level=.55)
+wood_big = mat.wood(TIMBER, plank=0, knots=0, detail=.7, level=.55)
+wood_nailed = mat.wood(TIMBER, plank=6, knots=.12, detail=.55, nails=IRON, level=.55)
 wood_pale = mat.wood(TIMBER_PALE, plank=4, knots=.2, detail=.8, level=.5)
-verd = Verd(VERDI)
-verd_raw = Verd(VERDI, raw=.5)
-verd_calm = Verd(VERDI, raw=.12, hammered=.2, streaks=.7)
+verd = Verd(VERDI, raw=.16)
+verd_raw = Verd(VERDI, raw=.3)
+verd_calm = Verd(VERDI, raw=.08, hammered=.2, streaks=.7)
 verd_riv = Verd(VERDI, raw=.18, rivets=True, rivet_every=4)
 bronze = mat.brass(BRONZE, patina=VERDI, patina_share=.22, hammered=.3, shine=.6)
 brass = mat.brass(BRASS, shine=.8, hammered=.15, level=.52)
 iron = mat.iron(IRON, hammered=.45, shine=.35)
-iron_rust = mat.iron(IRON, hammered=.45, shine=.3, patina='#7d5240', patina_share=.16)
+iron_rust = mat.iron(IRON, hammered=.45, shine=.3, patina=ramp(['#3b2a28', '#553a30', '#74503f', '#946a52']), patina_share=.14)
 rope = mat.rope(ROPE)
 rope_dark = mat.rope('#7e6c56')
-cloth = mat.linen(CLOTH, folds=.5, weave=.25, level=.62)
+cloth = mat.linen(CLOTH, folds=.5, weave=.0, level=.80, grad=.4)
 kelp = mat.kelp(KELP, wavy=True)
 moss = mat.moss(MOSS)
 shellm = mat.shell(ramp('#d8c9b0', n=5, dark=.28, light=.12), gloss=.2)
@@ -275,6 +310,8 @@ void = mat.plain(DARK, level=.3, detail=.4)
 glass_dark = mat.custom(ramp(['#1d2a36', '#2a3f4b', '#3d5a63', '#5f858a', '#a3c9c4']), fn=lambda t: (
     t.set((t.u + t.v == max(2, t.w // 2)) & (t.v < t.h - 1), level=.95, lock=True), t.add(t.v >= t.h - 2, -.12)), level=.42, edge=.3)
 crack_salt = lambda **kw: Crack(DARK, **kw)
+HOLLOW = mat.flat('#3f3740')
+split = lambda **kw: Split(DARK, **kw)
 rubble_m = salt(ao=0, contact=0, crust=0, show=.8, grad=0, level=.52)
 rubble_low = salt(ramp=SALT_LOW, ao=0, contact=0, crust=0, show=.8, grad=0, level=.5)
 rubble_wood = mat.wood(TIMBER, plank=5, knots=.1, ao=0, contact=0, grad=0, level=.5)
@@ -282,26 +319,59 @@ rubble_verd = Verd(VERDI, ao=0, contact=0, grad=0, raw=.3)
 
 
 # ------------------------------------------------------------------------------------------------ parts
-def drum(b, x, z, y0, h, w, mat_, cut=None, yaw=0, top=True, **kw):
-    """Fake-round block of masonry: crossed boxes with stepped corners. w = width, cut = corner step (default w/5)."""
+def drum(b, x, z, y0, h, w, mat_, cut=None, yaw=0, share=False, third=True, **kw):
+    """Fake-round block of masonry: crossed boxes with stepped corners. w = width, cut = corner step (default w/5).
+    share=True repeats the picture on neighbouring sides (saves half of the texture). kw: drop, tone, inflate ..."""
     c = round(w / 5) if cut is None else cut
     p = (x, y0 + h / 2, z)
-    kw.setdefault('rot', (0, yaw, 0))
+    rot_ = kw.pop('rot', (0, yaw, 0))
     q = dict(pivot=p, **kw)
-    out = [b.cube((x - w / 2, y0, z - w / 2 + c), (w, h, w - 2 * c), mat_, **q),
-           b.cube((x - w / 2 + c, y0, z - w / 2), (w - 2 * c, h, w), mat_, **q)]
-    if w >= 26:                                                        # a third box rounds the step
+    a = b.cube((x - w / 2, y0, z - w / 2 + c), (w, h, w - 2 * c), mat_, rot=rot_, **q)
+    if share:
+        out = [a, b.cube((x - w / 2, y0, z - w / 2 + c), (w, h, w - 2 * c), mat_, rot=(rot_[0], rot_[1] + 90, rot_[2]), like=a, **q)]
+    else:
+        out = [a, b.cube((x - w / 2 + c, y0, z - w / 2), (w - 2 * c, h, w), mat_, rot=rot_, **q)]
+    if w >= 26 and third:                                              # a third box rounds the step
         s = round(w - c * .85)
         s -= (s - w) % 2 and 1
-        out.append(b.cube((x - s / 2, y0, z - s / 2), (s, h - .02, s), mat_, **q) if s < w - 1 else out[0])
-        if out[-1] is out[0]:
-            out.pop()
+        if s < w - 1:
+            out.append(b.cube((x - s / 2, y0 + .01, z - s / 2), (s, h - .02, s), mat_, rot=rot_, **q))
     return out
+
+
+def disc(b, center, radius, height, mt, axis='y', twist=0, **kw):
+    """Octagonal plate from four crossed boxes that share one picture."""
+    k = 'xyz'.index(axis)
+    w = 2 * radius * np.tan(np.pi / 8)
+    out = []
+    for i in range(4):
+        s = [2 * radius] * 3
+        s[k], s[(k + 1) % 3] = height - .04 * i, w
+        r = [0, 0, 0]
+        r[k] = 45 * i + twist
+        out.append(b.box(center, s, mt, rot=r, like=out[0] if out else None, **kw))
+    return out
+
+
+def roundel(b, x, y, r, z0, depth, mt, **kw):
+    """Stepped round plate facing along z, painted in one piece: three cubes, the middle one 0.02 proud."""
+    k, q = round(r * .6), round(r * .82)
+    return [b.cube((x - r, y - k, z0), (2 * r, 2 * k, depth), mt, **kw), b.cube((x - k, y - r, z0), (2 * k, 2 * r, depth), mt, **kw),
+            b.cube((x - q, y - q, z0 - .02), (2 * q, 2 * q, depth + .04), mt, **kw)]
+
+
+def hoop(b, center, radius, height, thick, mt, axis='y', skip=(), **kw):
+    """Octagonal ring; opposite staves share their picture."""
+    r = b.ring(center, radius, height, thick, mt, sides=8, axis=axis, skip=skip, **kw)
+    if not skip:
+        for i in range(2, 8):
+            r[i].like = r[i % 2]
+    return r
 
 
 def porthole(b, c, d, r=4, glass=None, rim=None):
     """Round-ish window: bronze ring with a glass plug. c = centre on the wall, d = 'north' 'south' 'east' 'west'."""
-    glass, rim = glass or glass_dark, rim or verd_raw
+    glass, rim = glass or glass_dark, rim or verd_calm
     n = {'north': (0, 0, -1), 'south': (0, 0, 1), 'east': (1, 0, 0), 'west': (-1, 0, 0)}[d]
     c = np.array(c, float)
     ax = 2 if n[2] else 0
@@ -358,7 +428,7 @@ def banner(m, parent, name, x, y, z, w, L, segs=3, back=False, emblem=EMBLEM_BEL
             k = 0 if side else 2
             s[k] = 1.0
             f[k] -= .5
-        c = b.cube(f, s, mt, solid=False, drop=('up down' if 0 < i < segs - 1 else ''))
+        c = b.cube(f, s, mt, solid=False, drop=('up down' if 0 < i < segs - 1 else 'down' if i == segs - 1 else ''))
         if emblem and i == (segs - 1) // 2:
             c.art('ew' if side else 'ns', emblem, {'#': '-2'}, at='center')
         if i == 0:
@@ -376,7 +446,7 @@ def _tail(t):
         t.add((t.v == 0), 0)
 
 
-cloth_tail = mat.custom(CLOTH, fn=_tail, level=.60)
+cloth_tail = mat.custom(CLOTH, fn=_tail, level=.80, grad=.4)
 
 
 def chainlinks(b, c, n, mt=None, step=5.0, size=3.0, th=1.2, k0=0):
@@ -448,6 +518,20 @@ def _ringm(t):
 ringm = mat.custom(IRON, fn=_ringm, level=.55)
 
 
+EMBLEM_ANCHOR = """
+....##....
+...#..#...
+....##....
+..######..
+....##....
+....##....
+#...##...#
+##..##..##
+.########.
+...####...
+"""
+
+
 def gull(m, parent, x, y, z, yaw=0, k=''):
     """A herring gull, seven cubes, bones gull, gull_head, gull_wing_l/r. Faces -Z before yaw."""
     WH = mat.plain(ramp(['#8e8f98', '#b4b4b8', '#d2d1cf', '#e9e6df', '#f6f3ea']), level=.62)
@@ -503,3 +587,130 @@ def barnacles(b, spots_, mt=None):
 def tide(m, y=18, rough=5, bones=None, amount=.55):
     """Old water line: greenish stain with a ragged border and a thin salt rim above it."""
     m.decal(below(y, rough, 5.0), ramp=SALT_LOW, bones=bones, mats=[WALL, WALL_CALM, STONE, CAP], level=-.02, lock=False, halo=.07)
+
+
+def cutout(b, center, art, mt, axis='x', pal=None, thick=0, **kw):
+    """Flat cut-out from string art ('.' = hole). axis = horizontal direction of the drawing."""
+    from nk.paint import rows
+    r = rows(art)
+    h, w = len(r), len(r[0])
+    A = np.array([list(x) for x in r])
+    x, y, z = center
+    size = (w, h, 0) if axis == 'x' else (0, h, w)
+    face = 'north' if axis == 'x' else 'west'
+    c = b.plane((x - size[0] / 2, y - h / 2, z - size[2] / 2), size, mt, **kw)
+    fl = axis == 'x'
+
+    def fn(t):
+        B = A[:, ::-1] if fl else A
+        t.cut(B == '.')
+        for ch, e in (pal or {}).items():
+            k = B == ch
+            if isinstance(e, tuple):
+                t.set(k, ramp=e[0], add=e[1])
+            elif isinstance(e, str):
+                t.color(k, e)
+            else:
+                t.add(k, e)
+        up = np.roll(B == '.', 1, 0)
+        up[0] = True
+        t.add((B != '.') & up, .14)
+    c.paint(face, fn)
+    return c
+
+
+# ------------------------------------------------------------------------------------------------ falling masonry
+def _slerp(A, B, s):
+    from nk.runtime import rodrigues, rotvec
+    v = rotvec(B @ A.T)
+    return rodrigues(v * s) @ A
+
+
+def tumble(c, bone, t0, t1, to, rot=(0, 0, 0), mid=None, up=0.0, hop=1.5, rock=5.0, settle=0.0, power=1.5):
+    """World-space fall of one chunk inside clip c. Until t0 the bone follows its parents and keys, then it flies free, lands at t1
+    with `mid` (a point in cube coordinates, default the pivot) at `to` and world rotation `rot`, hops once and rocks to rest.
+    up = extra height of the arc, settle = how far it still sinks. Call it for parents before children."""
+    from nk.anim import _unwrap, eulerb
+    from nk.geom import rot3
+    from nk.runtime import rodrigues
+    m = c.m
+    b = m[bone]
+    n = max(int(round(c.length * 60)), 12)
+    ts = np.linspace(0, c.length, n + 1)
+    P = c._world(b.parent.name if b.parent else None, ts)
+    W = c._world(b.name, ts)
+    mid = np.array(b.pivot if mid is None else mid, float)
+    i0 = int(np.searchsorted(ts, t0))
+    R0, p0 = W[i0, :3, :3].copy(), (W[i0] @ np.append(mid, 1))[:3]
+    R1, p1 = rot3(rot), np.array(to, float)
+    ax = np.cross([0, 1, 0], p1 - p0)
+    ax = ax / max(np.linalg.norm(ax), 1e-6)
+    for i in range(i0, n + 1):
+        t = ts[i]
+        if t < t1:
+            s = (t - t0) / (t1 - t0)
+            p = p0 + (p1 - p0) * s
+            p[1] = p0[1] + (p1[1] - p0[1]) * s * s + up * 4 * s * (1 - s)
+            R = _slerp(R0, R1, s ** power)
+        else:
+            q = t - t1
+            T = .20
+            y = hop * 4 * (q / T) * (1 - q / T) if q < T else hop * .3 * 4 * ((q - T) / .13) * (1 - (q - T) / .13) if q < T + .13 else 0
+            p = p1 + [0, y - settle * min(1, q / .6), 0]
+            a = np.radians(rock) * np.exp(-6 * q) * np.sin(q * 17)
+            R = rodrigues(ax * a) @ R1
+        M = np.eye(4)
+        M[:3, :3] = R
+        M[:3, 3] = p - R @ mid
+        W[i] = M
+    L = np.linalg.inv(P) @ W
+    e = _unwrap(eulerb(L[:, :3, :3]))
+    bind = np.array(b.rot)
+    e = e - bind
+    e -= 360 * np.round(e[0] / 360)
+    pv = np.append(np.array(b.pivot), 1)
+    c.fixed[(b.name, 'rot')] = (ts, e)
+    c.fixed[(b.name, 'pos')] = (ts, (L @ pv)[:, :3] - np.array(b.pivot))
+    return c
+
+
+def taut(c, bone, to_bone, point, until=None, loose=None, dur=.4):
+    """Keeps a rope bone tight: the bone is built along its own +z from its pivot, and is turned and stretched in every frame so that
+    its far end stays on `point` (cube coordinates of to_bone). until = time it snaps, loose = (rx, ry, rz) it falls to afterwards."""
+    from nk.anim import _unwrap, eulerb
+    m = c.m
+    b = m[bone]
+    pv = np.array(b.pivot, float)
+    L0 = np.linalg.norm(np.array(point, float) - pv)
+    n = max(int(round(c.length * 30)), 6)
+    ts = np.linspace(0, c.length, n + 1)
+    P = c._world(b.parent.name, ts)
+    Q = c._world(to_bone, ts)
+    d = (np.linalg.inv(P) @ Q @ np.append(np.array(point, float), 1))[:, :3] - pv
+    L = np.linalg.norm(d, axis=1)
+    z = d / L[:, None]
+    x = np.cross([0, 1, 0], z)
+    x /= np.linalg.norm(x, axis=1)[:, None]
+    M = np.stack([x, np.cross(z, x), z], -1)
+    e = _unwrap(eulerb(M)) - np.array(b.rot)
+    k = L / L0
+    if until is not None:
+        f = np.clip((ts - until) / dur, 0, 1)[:, None] ** 2
+        i = int(np.searchsorted(ts, until))
+        e = np.where(ts[:, None] < until, e, e[i] * (1 - f) + (np.array(loose) - np.array(b.rot)) * f)
+        k = np.where(ts < until, k, k[i] * (1 - f[:, 0]) + f[:, 0])
+    c.fixed[(bone, 'rot')] = (ts, e)
+    c.fixed[(bone, 'scale')] = (ts, np.stack([k * 0 + 1, k * 0 + 1, k], -1))
+    return c
+
+
+def rope_bone(parent, name, a, b, thick=1.4, mt=None, side=0.0):
+    """Rope from a to b as a bone that taut() can keep tight. side = the rope is doubled at +-side in x."""
+    a, b = np.array(a, float), np.array(b, float)
+    d = b - a
+    L = np.linalg.norm(d)
+    rx = -np.degrees(np.arctan2(d[1], np.hypot(d[0], d[2])))
+    r = parent.bone(name, tuple(a), (float(rx), float(np.degrees(np.arctan2(d[0], d[2]))), 0))
+    for s_ in ((-side, side) if side else (0,)):
+        r.cube((a[0] + s_ - thick / 2, a[1] - thick / 2, a[2]), (thick, thick, L), mt or rope)
+    return r

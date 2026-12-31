@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/cube_all",
+ "textures": {
+  "all": "niskowoda:block/dead_coral_bone_2"
+ }
+}

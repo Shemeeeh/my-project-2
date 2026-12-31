@@ -1,0 +1,2766 @@
+{
+ "fala.rog": {
+  "sounds": [
+   {
+    "name": "niskowoda:fala/rog_1",
+    "attenuation_distance": 96
+   },
+   {
+    "name": "niskowoda:fala/rog_2",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "pustelnik.uderzenie": {
+  "sounds": [
+   {
+    "name": "niskowoda:pustelnik/uderzenie_1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "niskowoda:pustelnik/uderzenie_2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "niskowoda:pustelnik/uderzenie_3",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "pustelnik.smierc": {
+  "sounds": [
+   {
+    "name": "niskowoda:pustelnik/smierc",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "pustelnik.kamien": {
+  "sounds": [
+   {
+    "name": "niskowoda:pustelnik/kamien_1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "niskowoda:pustelnik/kamien_2",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "niskowoda:pustelnik/kamien_3",
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "pustelnik.dzwon": {
+  "sounds": [
+   {
+    "name": "niskowoda:pustelnik/dzwon",
+    "attenuation_distance": 80
+   }
+  ]
+ },
+ "pustelnik.ryk": {
+  "sounds": [
+   {
+    "name": "niskowoda:pustelnik/ryk_1",
+    "attenuation_distance": 80
+   },
+   {
+    "name": "niskowoda:pustelnik/ryk_2",
+    "attenuation_distance": 80
+   }
+  ]
+ },
+ "procarz.strzal": {
+  "sounds": [
+   {
+    "name": "niskowoda:procarz/strzal_1",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:procarz/strzal_1",
+    "pitch": 1.06,
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:procarz/strzal_2",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:procarz/strzal_2",
+    "pitch": 1.06,
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:procarz/strzal_3",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:procarz/strzal_3",
+    "pitch": 1.06,
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "procarz.atak": {
+  "sounds": [
+   {
+    "name": "niskowoda:procarz/atak_1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "niskowoda:procarz/atak_1",
+    "pitch": 1.06,
+    "attenuation_distance": 24
+   },
+   {
+    "name": "niskowoda:procarz/atak_2",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "niskowoda:procarz/atak_2",
+    "pitch": 1.06,
+    "attenuation_distance": 24
+   },
+   {
+    "name": "niskowoda:procarz/atak_3",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "niskowoda:procarz/atak_3",
+    "pitch": 1.06,
+    "attenuation_distance": 24
+   }
+  ]
+ },
+ "tarczak.atak": {
+  "sounds": [
+   {
+    "name": "niskowoda:tarczak/atak_1",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:tarczak/atak_1",
+    "pitch": 0.95,
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:tarczak/atak_2",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:tarczak/atak_2",
+    "pitch": 0.95,
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:tarczak/atak_3",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:tarczak/atak_3",
+    "pitch": 0.95,
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "taran.atak": {
+  "sounds": [
+   {
+    "name": "niskowoda:taran/atak_1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:taran/atak_2",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:taran/atak_3",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "plaszczka.wsiadanie": {
+  "sounds": [
+   {
+    "name": "niskowoda:plaszczka/wsiadanie_1",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:plaszczka/wsiadanie_2",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "plaszczka.lot": {
+  "sounds": [
+   {
+    "name": "niskowoda:plaszczka/lot",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "meduza.strzal": {
+  "sounds": [
+   {
+    "name": "niskowoda:meduza/strzal_1",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:meduza/strzal_1",
+    "pitch": 1.07,
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:meduza/strzal_2",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:meduza/strzal_2",
+    "pitch": 1.07,
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:meduza/strzal_3",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:meduza/strzal_3",
+    "pitch": 1.07,
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "dzwoniak.uderzenie": {
+  "sounds": [
+   {
+    "name": "niskowoda:dzwoniak/uderzenie_1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:dzwoniak/uderzenie_2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:dzwoniak/uderzenie_3",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "dzwon.wielki": {
+  "sounds": [
+   {
+    "name": "niskowoda:dzwon/wielki",
+    "attenuation_distance": 200
+   }
+  ]
+ },
+ "dzwon.trafienie": {
+  "sounds": [
+   {
+    "name": "niskowoda:dzwon/trafienie_1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "niskowoda:dzwon/trafienie_2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "niskowoda:dzwon/trafienie_3",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "niskowoda:dzwon/trafienie_4",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "common.dodge": {
+  "sounds": [
+   {
+    "name": "niskowoda:common/dodge_1",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "niskowoda:common/dodge_2",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "niskowoda:common/dodge_3",
+    "attenuation_distance": 20
+   }
+  ]
+ },
+ "common.land": {
+  "sounds": [
+   {
+    "name": "niskowoda:common/land_1"
+   },
+   {
+    "name": "niskowoda:common/land_1",
+    "pitch": 0.94
+   },
+   {
+    "name": "niskowoda:common/land_2"
+   },
+   {
+    "name": "niskowoda:common/land_2",
+    "pitch": 0.94
+   },
+   {
+    "name": "niskowoda:common/land_3"
+   },
+   {
+    "name": "niskowoda:common/land_3",
+    "pitch": 0.94
+   }
+  ]
+ },
+ "common.jumppad": {
+  "sounds": [
+   {
+    "name": "niskowoda:common/jumppad_1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:common/jumppad_2",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "common.geyser": {
+  "sounds": [
+   {
+    "name": "niskowoda:common/geyser_1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:common/geyser_2",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "budowla.upadek": {
+  "sounds": [
+   {
+    "name": "niskowoda:budowla/upadek",
+    "attenuation_distance": 128
+   }
+  ]
+ },
+ "budowla.trafienie": {
+  "sounds": [
+   {
+    "name": "niskowoda:budowla/trafienie_1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "niskowoda:budowla/trafienie_1",
+    "pitch": 0.95,
+    "attenuation_distance": 48
+   },
+   {
+    "name": "niskowoda:budowla/trafienie_2",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "niskowoda:budowla/trafienie_2",
+    "pitch": 0.95,
+    "attenuation_distance": 48
+   },
+   {
+    "name": "niskowoda:budowla/trafienie_3",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "niskowoda:budowla/trafienie_3",
+    "pitch": 0.95,
+    "attenuation_distance": 48
+   },
+   {
+    "name": "niskowoda:budowla/trafienie_4",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "niskowoda:budowla/trafienie_4",
+    "pitch": 0.95,
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "latarnia.namierza": {
+  "sounds": [
+   {
+    "name": "niskowoda:latarnia/namierza_1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "niskowoda:latarnia/namierza_2",
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "latarnia.uderzenie": {
+  "sounds": [
+   {
+    "name": "niskowoda:latarnia/uderzenie_1",
+    "attenuation_distance": 56
+   },
+   {
+    "name": "niskowoda:latarnia/uderzenie_2",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "dzwig.skrzyp": {
+  "sounds": [
+   {
+    "name": "niskowoda:dzwig/skrzyp_1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "niskowoda:dzwig/skrzyp_2",
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "dzwig.kotwica": {
+  "sounds": [
+   {
+    "name": "niskowoda:dzwig/kotwica_1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "niskowoda:dzwig/kotwica_2",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "bursztyn.miekki": {
+  "sounds": [
+   {
+    "name": "niskowoda:bursztyn/miekki_1",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "niskowoda:bursztyn/miekki_2",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "niskowoda:bursztyn/miekki_3",
+    "attenuation_distance": 20
+   }
+  ]
+ },
+ "bursztyn.twardy": {
+  "sounds": [
+   {
+    "name": "niskowoda:bursztyn/twardy_1",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "niskowoda:bursztyn/twardy_2",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "niskowoda:bursztyn/twardy_3",
+    "attenuation_distance": 20
+   }
+  ]
+ },
+ "slimak.radosc": {
+  "sounds": [
+   {
+    "name": "niskowoda:slimak/radosc_1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "niskowoda:slimak/radosc_2",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "item.buy": {
+  "sounds": [
+   {
+    "name": "niskowoda:item/buy_1",
+    "preload": true
+   },
+   {
+    "name": "niskowoda:item/buy_2",
+    "preload": true
+   }
+  ]
+ },
+ "item.active": {
+  "sounds": [
+   {
+    "name": "niskowoda:item/active_1",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:item/active_2",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "ui.ready": {
+  "sounds": [
+   {
+    "name": "niskowoda:ui/ready",
+    "preload": true
+   }
+  ]
+ },
+ "ui.buy": {
+  "sounds": [
+   {
+    "name": "niskowoda:ui/buy_1",
+    "preload": true
+   },
+   {
+    "name": "niskowoda:ui/buy_2",
+    "preload": true
+   }
+  ]
+ },
+ "ui.deny": {
+  "sounds": [
+   {
+    "name": "niskowoda:ui/deny_1",
+    "preload": true
+   },
+   {
+    "name": "niskowoda:ui/deny_2",
+    "preload": true
+   }
+  ]
+ },
+ "ui.kill": {
+  "sounds": [
+   {
+    "name": "niskowoda:ui/kill",
+    "preload": true
+   }
+  ]
+ },
+ "ui.death": {
+  "sounds": [
+   {
+    "name": "niskowoda:ui/death",
+    "preload": true
+   }
+  ]
+ },
+ "ui.hit": {
+  "sounds": [
+   {
+    "name": "niskowoda:ui/hit_1",
+    "preload": true
+   },
+   {
+    "name": "niskowoda:ui/hit_1",
+    "pitch": 1.05,
+    "preload": true
+   },
+   {
+    "name": "niskowoda:ui/hit_1",
+    "pitch": 0.96,
+    "preload": true
+   },
+   {
+    "name": "niskowoda:ui/hit_2",
+    "preload": true
+   },
+   {
+    "name": "niskowoda:ui/hit_2",
+    "pitch": 1.05,
+    "preload": true
+   },
+   {
+    "name": "niskowoda:ui/hit_2",
+    "pitch": 0.96,
+    "preload": true
+   },
+   {
+    "name": "niskowoda:ui/hit_3",
+    "preload": true
+   },
+   {
+    "name": "niskowoda:ui/hit_3",
+    "pitch": 1.05,
+    "preload": true
+   },
+   {
+    "name": "niskowoda:ui/hit_3",
+    "pitch": 0.96,
+    "preload": true
+   }
+  ]
+ },
+ "ui.hit_weak": {
+  "sounds": [
+   {
+    "name": "niskowoda:ui/hit_weak_1",
+    "preload": true
+   },
+   {
+    "name": "niskowoda:ui/hit_weak_1",
+    "pitch": 1.04,
+    "preload": true
+   },
+   {
+    "name": "niskowoda:ui/hit_weak_2",
+    "preload": true
+   },
+   {
+    "name": "niskowoda:ui/hit_weak_2",
+    "pitch": 1.04,
+    "preload": true
+   },
+   {
+    "name": "niskowoda:ui/hit_weak_3",
+    "preload": true
+   },
+   {
+    "name": "niskowoda:ui/hit_weak_3",
+    "pitch": 1.04,
+    "preload": true
+   }
+  ]
+ },
+ "ui.hit_kill": {
+  "sounds": [
+   {
+    "name": "niskowoda:ui/hit_kill_1",
+    "preload": true
+   },
+   {
+    "name": "niskowoda:ui/hit_kill_2",
+    "preload": true
+   }
+  ]
+ },
+ "ui.ping": {
+  "sounds": [
+   {
+    "name": "niskowoda:ui/ping",
+    "preload": true
+   }
+  ]
+ },
+ "ui.levelup": {
+  "sounds": [
+   {
+    "name": "niskowoda:ui/levelup",
+    "preload": true
+   }
+  ]
+ },
+ "ui.countdown": {
+  "sounds": [
+   {
+    "name": "niskowoda:ui/countdown_1",
+    "preload": true
+   },
+   {
+    "name": "niskowoda:ui/countdown_2",
+    "preload": true
+   }
+  ]
+ },
+ "ui.start": {
+  "sounds": [
+   {
+    "name": "niskowoda:ui/start",
+    "preload": true
+   }
+  ]
+ },
+ "ui.click": {
+  "sounds": [
+   {
+    "name": "niskowoda:ui/click_1",
+    "preload": true
+   },
+   {
+    "name": "niskowoda:ui/click_2",
+    "preload": true
+   }
+  ]
+ },
+ "ui.hover": {
+  "sounds": [
+   {
+    "name": "niskowoda:ui/hover_1",
+    "preload": true
+   },
+   {
+    "name": "niskowoda:ui/hover_2",
+    "preload": true
+   }
+  ]
+ },
+ "event.good": {
+  "sounds": [
+   {
+    "name": "niskowoda:event/good",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "event.bad": {
+  "sounds": [
+   {
+    "name": "niskowoda:event/bad",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "event.boss": {
+  "sounds": [
+   {
+    "name": "niskowoda:event/boss",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "event.snail": {
+  "sounds": [
+   {
+    "name": "niskowoda:event/snail",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "event.sea": {
+  "sounds": [
+   {
+    "name": "niskowoda:event/sea",
+    "attenuation_distance": 128
+   }
+  ]
+ },
+ "hopsa.primary": {
+  "sounds": [
+   {
+    "name": "niskowoda:hopsa/primary_1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:hopsa/primary_1",
+    "pitch": 1.06,
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:hopsa/primary_2",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:hopsa/primary_2",
+    "pitch": 1.06,
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:hopsa/primary_3",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:hopsa/primary_3",
+    "pitch": 1.06,
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:hopsa/primary_4",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:hopsa/primary_4",
+    "pitch": 1.06,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "hopsa.spit": {
+  "sounds": [
+   {
+    "name": "niskowoda:hopsa/spit_1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:hopsa/spit_2",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:hopsa/spit_3",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "hopsa.impact": {
+  "sounds": [
+   {
+    "name": "niskowoda:hopsa/impact_1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:hopsa/impact_1",
+    "pitch": 1.07,
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:hopsa/impact_2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:hopsa/impact_2",
+    "pitch": 1.07,
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:hopsa/impact_3",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:hopsa/impact_3",
+    "pitch": 1.07,
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "hopsa.secondary": {
+  "sounds": [
+   {
+    "name": "niskowoda:hopsa/secondary_1",
+    "attenuation_distance": 44
+   },
+   {
+    "name": "niskowoda:hopsa/secondary_2",
+    "attenuation_distance": 44
+   }
+  ]
+ },
+ "hopsa.reload": {
+  "sounds": [
+   {
+    "name": "niskowoda:hopsa/reload_1",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "niskowoda:hopsa/reload_2",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "niskowoda:hopsa/reload_3",
+    "attenuation_distance": 20
+   }
+  ]
+ },
+ "hopsa.a1": {
+  "sounds": [
+   {
+    "name": "niskowoda:hopsa/a1",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "hopsa.a2": {
+  "sounds": [
+   {
+    "name": "niskowoda:hopsa/a2",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "hopsa.a3": {
+  "sounds": [
+   {
+    "name": "niskowoda:hopsa/a3_1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:hopsa/a3_2",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "hopsa.ult": {
+  "sounds": [
+   {
+    "name": "niskowoda:hopsa/ult",
+    "attenuation_distance": 72
+   }
+  ]
+ },
+ "hopsa.ult_end": {
+  "sounds": [
+   {
+    "name": "niskowoda:hopsa/ult_end",
+    "attenuation_distance": 72
+   }
+  ]
+ },
+ "hopsa.step": {
+  "sounds": [
+   {
+    "name": "niskowoda:hopsa/step_1",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "niskowoda:hopsa/step_1",
+    "pitch": 0.95,
+    "attenuation_distance": 20
+   },
+   {
+    "name": "niskowoda:hopsa/step_2",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "niskowoda:hopsa/step_2",
+    "pitch": 0.95,
+    "attenuation_distance": 20
+   },
+   {
+    "name": "niskowoda:hopsa/step_3",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "niskowoda:hopsa/step_3",
+    "pitch": 0.95,
+    "attenuation_distance": 20
+   },
+   {
+    "name": "niskowoda:hopsa/step_4",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "niskowoda:hopsa/step_4",
+    "pitch": 0.95,
+    "attenuation_distance": 20
+   }
+  ]
+ },
+ "hopsa.hurt": {
+  "sounds": [
+   {
+    "name": "niskowoda:hopsa/hurt_1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:hopsa/hurt_2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:hopsa/hurt_3",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "hopsa.death": {
+  "sounds": [
+   {
+    "name": "niskowoda:hopsa/death",
+    "attenuation_distance": 44
+   }
+  ]
+ },
+ "hopsa.emote": {
+  "sounds": [
+   {
+    "name": "niskowoda:hopsa/emote",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "hopsa.select": {
+  "sounds": [
+   {
+    "name": "niskowoda:hopsa/select",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "hopsa.bounce": {
+  "sounds": [
+   {
+    "name": "niskowoda:hopsa/bounce_1",
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:hopsa/bounce_1",
+    "pitch": 1.05,
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:hopsa/bounce_2",
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:hopsa/bounce_2",
+    "pitch": 1.05,
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:hopsa/bounce_3",
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:hopsa/bounce_3",
+    "pitch": 1.05,
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:hopsa/bounce_4",
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:hopsa/bounce_4",
+    "pitch": 1.05,
+    "attenuation_distance": 36
+   }
+  ]
+ },
+ "krynia.primary": {
+  "sounds": [
+   {
+    "name": "niskowoda:krynia/primary_1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:krynia/primary_2",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:krynia/primary_3",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:krynia/primary_4",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "krynia.crit": {
+  "sounds": [
+   {
+    "name": "niskowoda:krynia/crit_1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "niskowoda:krynia/crit_2",
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "krynia.secondary": {
+  "sounds": [
+   {
+    "name": "niskowoda:krynia/secondary",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "krynia.impact": {
+  "sounds": [
+   {
+    "name": "niskowoda:krynia/impact_1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:krynia/impact_1",
+    "pitch": 1.06,
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:krynia/impact_2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:krynia/impact_2",
+    "pitch": 1.06,
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:krynia/impact_3",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:krynia/impact_3",
+    "pitch": 1.06,
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "krynia.reload": {
+  "sounds": [
+   {
+    "name": "niskowoda:krynia/reload",
+    "attenuation_distance": 20
+   }
+  ]
+ },
+ "krynia.a1": {
+  "sounds": [
+   {
+    "name": "niskowoda:krynia/a1",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "krynia.a2": {
+  "sounds": [
+   {
+    "name": "niskowoda:krynia/a2",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "krynia.basalt": {
+  "sounds": [
+   {
+    "name": "niskowoda:krynia/basalt_1",
+    "attenuation_distance": 44
+   },
+   {
+    "name": "niskowoda:krynia/basalt_2",
+    "attenuation_distance": 44
+   }
+  ]
+ },
+ "krynia.a3": {
+  "sounds": [
+   {
+    "name": "niskowoda:krynia/a3",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "krynia.shell_break": {
+  "sounds": [
+   {
+    "name": "niskowoda:krynia/shell_break_1",
+    "attenuation_distance": 44
+   },
+   {
+    "name": "niskowoda:krynia/shell_break_1",
+    "pitch": 1.06,
+    "attenuation_distance": 44
+   },
+   {
+    "name": "niskowoda:krynia/shell_break_2",
+    "attenuation_distance": 44
+   },
+   {
+    "name": "niskowoda:krynia/shell_break_2",
+    "pitch": 1.06,
+    "attenuation_distance": 44
+   },
+   {
+    "name": "niskowoda:krynia/shell_break_3",
+    "attenuation_distance": 44
+   },
+   {
+    "name": "niskowoda:krynia/shell_break_3",
+    "pitch": 1.06,
+    "attenuation_distance": 44
+   }
+  ]
+ },
+ "krynia.ult": {
+  "sounds": [
+   {
+    "name": "niskowoda:krynia/ult",
+    "attenuation_distance": 72
+   }
+  ]
+ },
+ "krynia.ult_end": {
+  "sounds": [
+   {
+    "name": "niskowoda:krynia/ult_end",
+    "attenuation_distance": 72
+   }
+  ]
+ },
+ "krynia.step": {
+  "sounds": [
+   {
+    "name": "niskowoda:krynia/step_1",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:krynia/step_1",
+    "pitch": 0.95,
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:krynia/step_2",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:krynia/step_2",
+    "pitch": 0.95,
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:krynia/step_3",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:krynia/step_3",
+    "pitch": 0.95,
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:krynia/step_4",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:krynia/step_4",
+    "pitch": 0.95,
+    "attenuation_distance": 18
+   }
+  ]
+ },
+ "krynia.hurt": {
+  "sounds": [
+   {
+    "name": "niskowoda:krynia/hurt_1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:krynia/hurt_2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:krynia/hurt_3",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "krynia.death": {
+  "sounds": [
+   {
+    "name": "niskowoda:krynia/death",
+    "attenuation_distance": 44
+   }
+  ]
+ },
+ "krynia.emote": {
+  "sounds": [
+   {
+    "name": "niskowoda:krynia/emote",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "krynia.select": {
+  "sounds": [
+   {
+    "name": "niskowoda:krynia/select",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "kafel.primary": {
+  "sounds": [
+   {
+    "name": "niskowoda:kafel/primary_1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:kafel/primary_2",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:kafel/primary_3",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "kafel.popcorn": {
+  "sounds": [
+   {
+    "name": "niskowoda:kafel/popcorn_1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:kafel/popcorn_1",
+    "pitch": 1.08,
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:kafel/popcorn_2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:kafel/popcorn_2",
+    "pitch": 1.08,
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:kafel/popcorn_3",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:kafel/popcorn_3",
+    "pitch": 1.08,
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:kafel/popcorn_4",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:kafel/popcorn_4",
+    "pitch": 1.08,
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "kafel.secondary": {
+  "sounds": [
+   {
+    "name": "niskowoda:kafel/secondary_1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:kafel/secondary_2",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "kafel.impact": {
+  "sounds": [
+   {
+    "name": "niskowoda:kafel/impact_1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:kafel/impact_1",
+    "pitch": 1.07,
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:kafel/impact_2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:kafel/impact_2",
+    "pitch": 1.07,
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:kafel/impact_3",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:kafel/impact_3",
+    "pitch": 1.07,
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "kafel.reload": {
+  "sounds": [
+   {
+    "name": "niskowoda:kafel/reload",
+    "attenuation_distance": 24
+   }
+  ]
+ },
+ "kafel.a1": {
+  "sounds": [
+   {
+    "name": "niskowoda:kafel/a1",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "kafel.a2": {
+  "sounds": [
+   {
+    "name": "niskowoda:kafel/a2",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "kafel.creak": {
+  "sounds": [
+   {
+    "name": "niskowoda:kafel/creak",
+    "attenuation_distance": 36
+   }
+  ]
+ },
+ "kafel.clack": {
+  "sounds": [
+   {
+    "name": "niskowoda:kafel/clack_1",
+    "attenuation_distance": 44
+   },
+   {
+    "name": "niskowoda:kafel/clack_2",
+    "attenuation_distance": 44
+   }
+  ]
+ },
+ "kafel.a3": {
+  "sounds": [
+   {
+    "name": "niskowoda:kafel/a3",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "kafel.ult": {
+  "sounds": [
+   {
+    "name": "niskowoda:kafel/ult",
+    "attenuation_distance": 72
+   }
+  ]
+ },
+ "kafel.ult_end": {
+  "sounds": [
+   {
+    "name": "niskowoda:kafel/ult_end",
+    "attenuation_distance": 72
+   }
+  ]
+ },
+ "kafel.step": {
+  "sounds": [
+   {
+    "name": "niskowoda:kafel/step_1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "niskowoda:kafel/step_1",
+    "pitch": 0.95,
+    "attenuation_distance": 24
+   },
+   {
+    "name": "niskowoda:kafel/step_2",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "niskowoda:kafel/step_2",
+    "pitch": 0.95,
+    "attenuation_distance": 24
+   },
+   {
+    "name": "niskowoda:kafel/step_3",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "niskowoda:kafel/step_3",
+    "pitch": 0.95,
+    "attenuation_distance": 24
+   },
+   {
+    "name": "niskowoda:kafel/step_4",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "niskowoda:kafel/step_4",
+    "pitch": 0.95,
+    "attenuation_distance": 24
+   }
+  ]
+ },
+ "kafel.hurt": {
+  "sounds": [
+   {
+    "name": "niskowoda:kafel/hurt_1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:kafel/hurt_2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:kafel/hurt_3",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "kafel.death": {
+  "sounds": [
+   {
+    "name": "niskowoda:kafel/death",
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "kafel.emote": {
+  "sounds": [
+   {
+    "name": "niskowoda:kafel/emote",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "kafel.select": {
+  "sounds": [
+   {
+    "name": "niskowoda:kafel/select",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "kafel.eat": {
+  "sounds": [
+   {
+    "name": "niskowoda:kafel/eat_1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "niskowoda:kafel/eat_2",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "niskowoda:kafel/eat_3",
+    "attenuation_distance": 24
+   }
+  ]
+ },
+ "pomalu.primary": {
+  "sounds": [
+   {
+    "name": "niskowoda:pomalu/primary_1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:pomalu/primary_2",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:pomalu/primary_3",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:pomalu/primary_4",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "pomalu.return": {
+  "sounds": [
+   {
+    "name": "niskowoda:pomalu/return_1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:pomalu/return_2",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:pomalu/return_3",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "pomalu.rip": {
+  "sounds": [
+   {
+    "name": "niskowoda:pomalu/rip_1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:pomalu/rip_2",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:pomalu/rip_3",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "pomalu.secondary": {
+  "sounds": [
+   {
+    "name": "niskowoda:pomalu/secondary",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "pomalu.impact": {
+  "sounds": [
+   {
+    "name": "niskowoda:pomalu/impact_1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:pomalu/impact_1",
+    "pitch": 0.95,
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:pomalu/impact_2",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:pomalu/impact_2",
+    "pitch": 0.95,
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:pomalu/impact_3",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:pomalu/impact_3",
+    "pitch": 0.95,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "pomalu.reload": {
+  "sounds": [
+   {
+    "name": "niskowoda:pomalu/reload",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "pomalu.a1": {
+  "sounds": [
+   {
+    "name": "niskowoda:pomalu/a1",
+    "attenuation_distance": 72
+   }
+  ]
+ },
+ "pomalu.a2": {
+  "sounds": [
+   {
+    "name": "niskowoda:pomalu/a2",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "pomalu.a3": {
+  "sounds": [
+   {
+    "name": "niskowoda:pomalu/a3",
+    "attenuation_distance": 72
+   }
+  ]
+ },
+ "pomalu.ult": {
+  "sounds": [
+   {
+    "name": "niskowoda:pomalu/ult",
+    "attenuation_distance": 72
+   }
+  ]
+ },
+ "pomalu.ult_end": {
+  "sounds": [
+   {
+    "name": "niskowoda:pomalu/ult_end",
+    "attenuation_distance": 72
+   }
+  ]
+ },
+ "pomalu.step": {
+  "sounds": [
+   {
+    "name": "niskowoda:pomalu/step_1",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:pomalu/step_1",
+    "pitch": 0.94,
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:pomalu/step_2",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:pomalu/step_2",
+    "pitch": 0.94,
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:pomalu/step_3",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:pomalu/step_3",
+    "pitch": 0.94,
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:pomalu/step_4",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:pomalu/step_4",
+    "pitch": 0.94,
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "pomalu.hurt": {
+  "sounds": [
+   {
+    "name": "niskowoda:pomalu/hurt_1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:pomalu/hurt_2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:pomalu/hurt_3",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "pomalu.death": {
+  "sounds": [
+   {
+    "name": "niskowoda:pomalu/death",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "pomalu.emote": {
+  "sounds": [
+   {
+    "name": "niskowoda:pomalu/emote",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "pomalu.select": {
+  "sounds": [
+   {
+    "name": "niskowoda:pomalu/select",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "sirkiel.primary": {
+  "sounds": [
+   {
+    "name": "niskowoda:sirkiel/primary_1",
+    "attenuation_distance": 52
+   },
+   {
+    "name": "niskowoda:sirkiel/primary_1",
+    "pitch": 0.97,
+    "attenuation_distance": 52
+   },
+   {
+    "name": "niskowoda:sirkiel/primary_2",
+    "attenuation_distance": 52
+   },
+   {
+    "name": "niskowoda:sirkiel/primary_2",
+    "pitch": 0.97,
+    "attenuation_distance": 52
+   },
+   {
+    "name": "niskowoda:sirkiel/primary_3",
+    "attenuation_distance": 52
+   },
+   {
+    "name": "niskowoda:sirkiel/primary_3",
+    "pitch": 0.97,
+    "attenuation_distance": 52
+   },
+   {
+    "name": "niskowoda:sirkiel/primary_4",
+    "attenuation_distance": 52
+   },
+   {
+    "name": "niskowoda:sirkiel/primary_4",
+    "pitch": 0.97,
+    "attenuation_distance": 52
+   }
+  ]
+ },
+ "sirkiel.exact": {
+  "sounds": [
+   {
+    "name": "niskowoda:sirkiel/exact_1",
+    "attenuation_distance": 56
+   },
+   {
+    "name": "niskowoda:sirkiel/exact_2",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "sirkiel.charge": {
+  "sounds": [
+   {
+    "name": "niskowoda:sirkiel/charge",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "sirkiel.secondary": {
+  "sounds": [
+   {
+    "name": "niskowoda:sirkiel/secondary_1",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:sirkiel/secondary_2",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "sirkiel.impact": {
+  "sounds": [
+   {
+    "name": "niskowoda:sirkiel/impact_1",
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:sirkiel/impact_1",
+    "pitch": 1.05,
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:sirkiel/impact_2",
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:sirkiel/impact_2",
+    "pitch": 1.05,
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:sirkiel/impact_3",
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:sirkiel/impact_3",
+    "pitch": 1.05,
+    "attenuation_distance": 36
+   }
+  ]
+ },
+ "sirkiel.reload": {
+  "sounds": [
+   {
+    "name": "niskowoda:sirkiel/reload",
+    "attenuation_distance": 24
+   }
+  ]
+ },
+ "sirkiel.a1": {
+  "sounds": [
+   {
+    "name": "niskowoda:sirkiel/a1_1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:sirkiel/a1_2",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "sirkiel.a2": {
+  "sounds": [
+   {
+    "name": "niskowoda:sirkiel/a2",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "sirkiel.a3": {
+  "sounds": [
+   {
+    "name": "niskowoda:sirkiel/a3",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "sirkiel.ult": {
+  "sounds": [
+   {
+    "name": "niskowoda:sirkiel/ult",
+    "attenuation_distance": 72
+   }
+  ]
+ },
+ "sirkiel.ult_end": {
+  "sounds": [
+   {
+    "name": "niskowoda:sirkiel/ult_end",
+    "attenuation_distance": 72
+   }
+  ]
+ },
+ "sirkiel.step": {
+  "sounds": [
+   {
+    "name": "niskowoda:sirkiel/step_1"
+   },
+   {
+    "name": "niskowoda:sirkiel/step_1",
+    "pitch": 0.95
+   },
+   {
+    "name": "niskowoda:sirkiel/step_2"
+   },
+   {
+    "name": "niskowoda:sirkiel/step_2",
+    "pitch": 0.95
+   },
+   {
+    "name": "niskowoda:sirkiel/step_3"
+   },
+   {
+    "name": "niskowoda:sirkiel/step_3",
+    "pitch": 0.95
+   },
+   {
+    "name": "niskowoda:sirkiel/step_4"
+   },
+   {
+    "name": "niskowoda:sirkiel/step_4",
+    "pitch": 0.95
+   }
+  ]
+ },
+ "sirkiel.hurt": {
+  "sounds": [
+   {
+    "name": "niskowoda:sirkiel/hurt_1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:sirkiel/hurt_2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:sirkiel/hurt_3",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "sirkiel.death": {
+  "sounds": [
+   {
+    "name": "niskowoda:sirkiel/death",
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "sirkiel.emote": {
+  "sounds": [
+   {
+    "name": "niskowoda:sirkiel/emote",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "sirkiel.select": {
+  "sounds": [
+   {
+    "name": "niskowoda:sirkiel/select",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "zefka.primary": {
+  "sounds": [
+   {
+    "name": "niskowoda:zefka/primary_1",
+    "attenuation_distance": 44
+   },
+   {
+    "name": "niskowoda:zefka/primary_1",
+    "pitch": 1.05,
+    "attenuation_distance": 44
+   },
+   {
+    "name": "niskowoda:zefka/primary_2",
+    "attenuation_distance": 44
+   },
+   {
+    "name": "niskowoda:zefka/primary_2",
+    "pitch": 1.05,
+    "attenuation_distance": 44
+   },
+   {
+    "name": "niskowoda:zefka/primary_3",
+    "attenuation_distance": 44
+   },
+   {
+    "name": "niskowoda:zefka/primary_3",
+    "pitch": 1.05,
+    "attenuation_distance": 44
+   },
+   {
+    "name": "niskowoda:zefka/primary_4",
+    "attenuation_distance": 44
+   },
+   {
+    "name": "niskowoda:zefka/primary_4",
+    "pitch": 1.05,
+    "attenuation_distance": 44
+   }
+  ]
+ },
+ "zefka.secondary": {
+  "sounds": [
+   {
+    "name": "niskowoda:zefka/secondary",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "zefka.impact": {
+  "sounds": [
+   {
+    "name": "niskowoda:zefka/impact_1",
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:zefka/impact_1",
+    "pitch": 1.07,
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:zefka/impact_2",
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:zefka/impact_2",
+    "pitch": 1.07,
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:zefka/impact_3",
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:zefka/impact_3",
+    "pitch": 1.07,
+    "attenuation_distance": 36
+   }
+  ]
+ },
+ "zefka.reload": {
+  "sounds": [
+   {
+    "name": "niskowoda:zefka/reload",
+    "attenuation_distance": 20
+   }
+  ]
+ },
+ "zefka.a1": {
+  "sounds": [
+   {
+    "name": "niskowoda:zefka/a1",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "zefka.a2": {
+  "sounds": [
+   {
+    "name": "niskowoda:zefka/a2",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "zefka.a3": {
+  "sounds": [
+   {
+    "name": "niskowoda:zefka/a3",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "zefka.flap": {
+  "sounds": [
+   {
+    "name": "niskowoda:zefka/flap_1",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:zefka/flap_1",
+    "pitch": 1.06,
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:zefka/flap_2",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:zefka/flap_2",
+    "pitch": 1.06,
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:zefka/flap_3",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:zefka/flap_3",
+    "pitch": 1.06,
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:zefka/flap_4",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "niskowoda:zefka/flap_4",
+    "pitch": 1.06,
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "zefka.scared": {
+  "sounds": [
+   {
+    "name": "niskowoda:zefka/scared_1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:zefka/scared_2",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "zefka.ult": {
+  "sounds": [
+   {
+    "name": "niskowoda:zefka/ult",
+    "attenuation_distance": 72
+   }
+  ]
+ },
+ "zefka.ult_end": {
+  "sounds": [
+   {
+    "name": "niskowoda:zefka/ult_end",
+    "attenuation_distance": 72
+   }
+  ]
+ },
+ "zefka.step": {
+  "sounds": [
+   {
+    "name": "niskowoda:zefka/step_1",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:zefka/step_1",
+    "pitch": 0.95,
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:zefka/step_2",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:zefka/step_2",
+    "pitch": 0.95,
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:zefka/step_3",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:zefka/step_3",
+    "pitch": 0.95,
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:zefka/step_4",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:zefka/step_4",
+    "pitch": 0.95,
+    "attenuation_distance": 18
+   }
+  ]
+ },
+ "zefka.hurt": {
+  "sounds": [
+   {
+    "name": "niskowoda:zefka/hurt_1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:zefka/hurt_2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:zefka/hurt_3",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "zefka.death": {
+  "sounds": [
+   {
+    "name": "niskowoda:zefka/death",
+    "attenuation_distance": 44
+   }
+  ]
+ },
+ "zefka.emote": {
+  "sounds": [
+   {
+    "name": "niskowoda:zefka/emote",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "zefka.select": {
+  "sounds": [
+   {
+    "name": "niskowoda:zefka/select",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "bolko.primary": {
+  "sounds": [
+   {
+    "name": "niskowoda:bolko/primary_1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:bolko/primary_1",
+    "pitch": 1.05,
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:bolko/primary_2",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:bolko/primary_2",
+    "pitch": 1.05,
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:bolko/primary_3",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:bolko/primary_3",
+    "pitch": 1.05,
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:bolko/primary_4",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "niskowoda:bolko/primary_4",
+    "pitch": 1.05,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "bolko.inflate": {
+  "sounds": [
+   {
+    "name": "niskowoda:bolko/inflate",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "bolko.pop": {
+  "sounds": [
+   {
+    "name": "niskowoda:bolko/pop_1",
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:bolko/pop_1",
+    "pitch": 1.06,
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:bolko/pop_2",
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:bolko/pop_2",
+    "pitch": 1.06,
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:bolko/pop_3",
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:bolko/pop_3",
+    "pitch": 1.06,
+    "attenuation_distance": 36
+   }
+  ]
+ },
+ "bolko.shatter": {
+  "sounds": [
+   {
+    "name": "niskowoda:bolko/shatter_1",
+    "attenuation_distance": 56
+   },
+   {
+    "name": "niskowoda:bolko/shatter_2",
+    "attenuation_distance": 56
+   },
+   {
+    "name": "niskowoda:bolko/shatter_3",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "bolko.secondary": {
+  "sounds": [
+   {
+    "name": "niskowoda:bolko/secondary_1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:bolko/secondary_2",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "bolko.impact": {
+  "sounds": [
+   {
+    "name": "niskowoda:bolko/impact_1",
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:bolko/impact_1",
+    "pitch": 1.07,
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:bolko/impact_2",
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:bolko/impact_2",
+    "pitch": 1.07,
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:bolko/impact_3",
+    "attenuation_distance": 36
+   },
+   {
+    "name": "niskowoda:bolko/impact_3",
+    "pitch": 1.07,
+    "attenuation_distance": 36
+   }
+  ]
+ },
+ "bolko.reload": {
+  "sounds": [
+   {
+    "name": "niskowoda:bolko/reload",
+    "attenuation_distance": 24
+   }
+  ]
+ },
+ "bolko.a1": {
+  "sounds": [
+   {
+    "name": "niskowoda:bolko/a1",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "bolko.a2": {
+  "sounds": [
+   {
+    "name": "niskowoda:bolko/a2",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "bolko.a3": {
+  "sounds": [
+   {
+    "name": "niskowoda:bolko/a3",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "bolko.ult": {
+  "sounds": [
+   {
+    "name": "niskowoda:bolko/ult",
+    "attenuation_distance": 72
+   }
+  ]
+ },
+ "bolko.ult_end": {
+  "sounds": [
+   {
+    "name": "niskowoda:bolko/ult_end",
+    "attenuation_distance": 72
+   }
+  ]
+ },
+ "bolko.step": {
+  "sounds": [
+   {
+    "name": "niskowoda:bolko/step_1",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:bolko/step_1",
+    "pitch": 0.95,
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:bolko/step_2",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:bolko/step_2",
+    "pitch": 0.95,
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:bolko/step_3",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:bolko/step_3",
+    "pitch": 0.95,
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:bolko/step_4",
+    "attenuation_distance": 18
+   },
+   {
+    "name": "niskowoda:bolko/step_4",
+    "pitch": 0.95,
+    "attenuation_distance": 18
+   }
+  ]
+ },
+ "bolko.hurt": {
+  "sounds": [
+   {
+    "name": "niskowoda:bolko/hurt_1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:bolko/hurt_2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:bolko/hurt_3",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "bolko.death": {
+  "sounds": [
+   {
+    "name": "niskowoda:bolko/death",
+    "attenuation_distance": 44
+   }
+  ]
+ },
+ "bolko.emote": {
+  "sounds": [
+   {
+    "name": "niskowoda:bolko/emote",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "bolko.select": {
+  "sounds": [
+   {
+    "name": "niskowoda:bolko/select",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "glusza.primary": {
+  "sounds": [
+   {
+    "name": "niskowoda:glusza/primary_1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:glusza/primary_2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:glusza/primary_3",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:glusza/primary_4",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "glusza.secondary": {
+  "sounds": [
+   {
+    "name": "niskowoda:glusza/secondary",
+    "attenuation_distance": 52
+   }
+  ]
+ },
+ "glusza.impact": {
+  "sounds": [
+   {
+    "name": "niskowoda:glusza/impact_1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:glusza/impact_2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:glusza/impact_3",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "glusza.reload": {
+  "sounds": [
+   {
+    "name": "niskowoda:glusza/reload"
+   }
+  ]
+ },
+ "glusza.a1": {
+  "sounds": [
+   {
+    "name": "niskowoda:glusza/a1",
+    "attenuation_distance": 44
+   }
+  ]
+ },
+ "glusza.silence": {
+  "sounds": [
+   {
+    "name": "niskowoda:glusza/silence",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "glusza.toll": {
+  "sounds": [
+   {
+    "name": "niskowoda:glusza/toll_1",
+    "attenuation_distance": 96
+   },
+   {
+    "name": "niskowoda:glusza/toll_2",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "glusza.a2": {
+  "sounds": [
+   {
+    "name": "niskowoda:glusza/a2",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "glusza.a3": {
+  "sounds": [
+   {
+    "name": "niskowoda:glusza/a3",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "glusza.ult": {
+  "sounds": [
+   {
+    "name": "niskowoda:glusza/ult",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "glusza.ult_end": {
+  "sounds": [
+   {
+    "name": "niskowoda:glusza/ult_end",
+    "attenuation_distance": 80
+   }
+  ]
+ },
+ "glusza.step": {
+  "sounds": [
+   {
+    "name": "niskowoda:glusza/step_1",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "niskowoda:glusza/step_1",
+    "pitch": 0.94,
+    "attenuation_distance": 10
+   },
+   {
+    "name": "niskowoda:glusza/step_2",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "niskowoda:glusza/step_2",
+    "pitch": 0.94,
+    "attenuation_distance": 10
+   },
+   {
+    "name": "niskowoda:glusza/step_3",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "niskowoda:glusza/step_3",
+    "pitch": 0.94,
+    "attenuation_distance": 10
+   },
+   {
+    "name": "niskowoda:glusza/step_4",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "niskowoda:glusza/step_4",
+    "pitch": 0.94,
+    "attenuation_distance": 10
+   }
+  ]
+ },
+ "glusza.hurt": {
+  "sounds": [
+   {
+    "name": "niskowoda:glusza/hurt_1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:glusza/hurt_2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "niskowoda:glusza/hurt_3",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "glusza.death": {
+  "sounds": [
+   {
+    "name": "niskowoda:glusza/death",
+    "attenuation_distance": 72
+   }
+  ]
+ },
+ "glusza.emote": {
+  "sounds": [
+   {
+    "name": "niskowoda:glusza/emote",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "glusza.select": {
+  "sounds": [
+   {
+    "name": "niskowoda:glusza/select",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "ambient.port": {
+  "sounds": [
+   {
+    "name": "niskowoda:ambient/port",
+    "stream": true
+   }
+  ]
+ },
+ "ambient.krypta": {
+  "sounds": [
+   {
+    "name": "niskowoda:ambient/krypta",
+    "stream": true
+   }
+  ]
+ },
+ "ambient.kanal": {
+  "sounds": [
+   {
+    "name": "niskowoda:ambient/kanal",
+    "stream": true
+   }
+  ]
+ },
+ "music.menu": {
+  "sounds": [
+   {
+    "name": "niskowoda:music/menu",
+    "stream": true
+   }
+  ]
+ },
+ "music.match": {
+  "sounds": [
+   {
+    "name": "niskowoda:music/match",
+    "stream": true
+   }
+  ]
+ },
+ "music.battle": {
+  "sounds": [
+   {
+    "name": "niskowoda:music/battle",
+    "stream": true
+   }
+  ]
+ },
+ "match.win": {
+  "sounds": [
+   {
+    "name": "niskowoda:match/win"
+   }
+  ]
+ },
+ "match.lose": {
+  "sounds": [
+   {
+    "name": "niskowoda:match/lose"
+   }
+  ]
+ },
+ "music.win": {
+  "sounds": [
+   {
+    "name": "niskowoda:match/win"
+   }
+  ]
+ },
+ "music.lose": {
+  "sounds": [
+   {
+    "name": "niskowoda:match/lose"
+   }
+  ]
+ }
+}

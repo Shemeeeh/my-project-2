@@ -19,6 +19,8 @@ public final class Pose {
 	private final SpringState[] springs; private final int[] springOf;
 	private final Matrix3f frame = new Matrix3f(), tmp3 = new Matrix3f(); private final Vector3f v = new Vector3f(), w = new Vector3f();
 	public boolean built;
+	/** Sideways stretch of the whole model, 1 = normal (somebody ate too much). */
+	public float wide = 1;
 
 	public Pose(NkModel m) {
 		model = m; int n = m.bones.length; rot = new float[n * 3]; pos = new float[n * 3]; scl = new float[n * 3]; hidden = new boolean[n]; off = new boolean[n]; mat = new Matrix4f[n]; springOf = new int[n];
@@ -41,7 +43,7 @@ public final class Pose {
 	 * @param dt seconds since the last build, 0 = keep the springs as they are
 	 */
 	public void build(Vec3 at, float yaw, float tiltX, float tiltZ, float scale, float dt) {
-		float s = scale * model.scale / 16; root.identity().rotateY((180 - yaw) * RAD); if (tiltX != 0 || tiltZ != 0) root.rotateX(tiltX * RAD).rotateZ(tiltZ * RAD); root.scale(s); double toUnits = 1 / s;
+		float s = scale * model.scale / 16; root.identity().rotateY((180 - yaw) * RAD); if (tiltX != 0 || tiltZ != 0) root.rotateX(tiltX * RAD).rotateZ(tiltZ * RAD); root.scale(s * wide, s, s * wide); double toUnits = 1 / s;
 		for (int i = 0; i < mat.length; i++) {
 			NkModel.Bone b = model.bones[i]; int k = i * 3; off[i] = hidden[i] || b.parent >= 0 && off[b.parent];
 			local.translation(b.px + pos[k], b.py + pos[k + 1], b.pz + pos[k + 2]).rotateZYX((b.rz + rot[k + 2]) * RAD, (b.ry + rot[k + 1]) * RAD, (b.rx + rot[k]) * RAD); if (scl[k] != 1 || scl[k + 1] != 1 || scl[k + 2] != 1) local.scale(scl[k], scl[k + 1], scl[k + 2]); local.translate(-b.px, -b.py, -b.pz);

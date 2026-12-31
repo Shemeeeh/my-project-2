@@ -1,0 +1,8 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.glusza_dzwon.idle": {"animation_length": 2.4, "loop": true, "bones": {
+				"bell": {"rotation":{"0.0":[0,0,0],"0.6":[0,0,0.4],"1.7167":[0,0,-0.39],"2.4":[0,0,0]}}
+			}}
+	}
+}

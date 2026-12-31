@@ -1,21 +1,28 @@
 package niskowoda.client.hud;
 
-import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.Vec3;
 import niskowoda.client.screen.Screens;
 import niskowoda.client.world.UnitView;
 import niskowoda.client.world.World;
+import niskowoda.core.Team;
 import niskowoda.core.UnitKind;
 
 /** Top view of the arena with everything our team may see. Own base is always on the left. */
 public final class Minimap {
 	private Minimap() {}
 
+	/** Set every tick by effects that blind the map (Głusza's silence). */
+	public static int blindUntil;
+
 	public static void draw(HudPen p, float pt) {
-		boolean big = Screens.bigMap; float w = big ? Math.min(p.w - 60, 420) : 120, h = w * 240 / 336, x = big ? (p.w - w) / 2 : p.w - w - 8, y = big ? (p.h - h) / 2 : p.h - 52 - h; int flip = World.team == niskowoda.core.Team.B ? -1 : 1;
-		p.rect(x - 1, y - 1, w + 2, h + 2, 0xC0101420); p.image(HudPen.gui("minimap"), x, y, w, h, flip > 0 ? 0 : 1, 0, flip > 0 ? 1 : 0, 1, 0xFFFFFFFF);
+		boolean big = Screens.bigMap; float w = big ? Math.min(p.w - 60, 400) : 126, h = w * 240 / 336, x = big ? (p.w - w) / 2 : p.w - w - 10, y = big ? (p.h - h) / 2 : p.h - 60 - h; int flip = World.team == Team.B ? -1 : 1;
+		p.rect(x - 3, y - 3, w + 6, h + 6, 0xFF141319); p.rect(x - 2, y - 2, w + 4, h + 4, 0xFF4A3C38); p.rect(x - 1, y - 1, w + 2, h + 2, 0xFF141319); p.image(HudPen.gui("minimap"), x, y, w, h, flip > 0 ? 0 : 1, 0, flip > 0 ? 1 : 0, 1, -1);
+		if (World.tick < blindUntil) { p.rect(x, y, w, h, 0xF00C1414); return; }
 		for (int pass = 0; pass < 3; pass++) for (UnitView u : World.all()) {
-			int want = u.hero() ? 2 : u.kind == UnitKind.STRUCTURE ? 1 : 0; if (want != pass || u.dead() || u.kind == UnitKind.DEPLOYABLE) continue; if (u.hero() && u.enemy() && !u.is(UnitView.S_SEEN)) continue; double ux = u.at(pt).x * flip, uz = u.at(pt).z; float px = x + (float) ((ux + 168) / 336 * w), py = y + (float) ((uz + 120) / 240 * h); int c = u.team == niskowoda.core.Team.NEUTRAL ? 0xFFE8C060 : u.ally() ? Hud.ALLY : Hud.FOE; float s = pass == 2 ? big ? 14 : 9 : pass == 1 ? 5 : 2;
-			p.rect(px - s / 2, py - s / 2, s, s, c); if (pass == 2) { p.image("portrait/" + u.model, px - s / 2 + 1, py - s / 2 + 1, s - 2, s - 2, -1); if (u.mine()) { p.push(); p.move(px, py); p.rotate(u.yawAt(pt) * flip + (flip > 0 ? 180 : 180)); p.rect(-1, -s / 2 - 4, 2, 4, 0xFFFFFFFF); p.pop(); p.frame(px - s / 2 - 1, py - s / 2 - 1, s + 2, s + 2, 1, -1); } }
+			int want = u.hero() ? 2 : u.kind == UnitKind.STRUCTURE ? 1 : 0; if (want != pass || u.dead() || u.kind == UnitKind.DEPLOYABLE || u.hero() && u.enemy() && !u.is(UnitView.S_SEEN)) continue; Vec3 at = u.at(pt); float px = x + (float) ((at.x * flip + 168) / 336 * w), py = y + (float) ((at.z + 120) / 240 * h); int c = u.team == Team.NEUTRAL ? 0xFFF0C868 : u.ally() ? Hud.ALLY : Hud.FOE;
+			if (pass == 1) { float s = big ? 16 : 9; p.image(u.model.equals("dzwon") ? "map_bell" : u.model.equals("brama") ? "map_gate" : "map_tower", px - s / 2, py - s / 2, s, s, u.ally() ? Hud.ALLY_TEXT : Hud.FOE_TEXT); continue; }
+			if (pass == 0) { String icon = switch (u.model) { case "pustelnik" -> "map_boss"; case "slimak" -> "map_snail"; case "dzwoniak", "meduza" -> "map_camp"; case "bursztyn" -> "map_amber"; default -> null; }; float s = icon == null ? big ? 3 : 2 : icon.equals("map_boss") ? big ? 20 : 12 : big ? 11 : 7; if (icon != null) p.image(icon, px - s / 2, py - s / 2, s, s, c); else p.rect(px - s / 2, py - s / 2, s, s, c); continue; }
+			float s = big ? 18 : 11; if (u.mine()) { p.push(); p.move(px, py); p.rotate(u.yawAt(pt) * flip + 180); p.rect(-1.5f, -s / 2 - 4, 3, 5, -1); p.pop(); } p.rect(px - s / 2 - 1, py - s / 2 - 1, s + 2, s + 2, u.mine() ? -1 : c); p.rect(px - s / 2, py - s / 2, s, s, 0xFF1C2230); p.image("portrait/" + u.model, px - s / 2, py - s / 2, s, s, -1);
 		}
 		for (World.Ping q : World.pings) { float t = (World.tick - q.tick() + pt) % 20 / 20f, px = x + (float) ((q.at().x * flip + 168) / 336 * w), py = y + (float) ((q.at().z + 120) / 240 * h); p.arc(px, py, 2 + t * 6, 1, 0, 1, Math.round((1 - t) * 255) << 24 | 0xFFE070); }
 	}

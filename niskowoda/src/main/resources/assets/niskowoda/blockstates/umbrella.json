@@ -1,0 +1,42 @@
+{
+ "variants": {
+  "facing=north": [
+   {
+    "model": "niskowoda:block/prop/umbrella_1"
+   },
+   {
+    "model": "niskowoda:block/prop/umbrella_2"
+   }
+  ],
+  "facing=east": [
+   {
+    "model": "niskowoda:block/prop/umbrella_1",
+    "y": 90
+   },
+   {
+    "model": "niskowoda:block/prop/umbrella_2",
+    "y": 90
+   }
+  ],
+  "facing=south": [
+   {
+    "model": "niskowoda:block/prop/umbrella_1",
+    "y": 180
+   },
+   {
+    "model": "niskowoda:block/prop/umbrella_2",
+    "y": 180
+   }
+  ],
+  "facing=west": [
+   {
+    "model": "niskowoda:block/prop/umbrella_1",
+    "y": 270
+   },
+   {
+    "model": "niskowoda:block/prop/umbrella_2",
+    "y": 270
+   }
+  ]
+ }
+}

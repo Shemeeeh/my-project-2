@@ -1,0 +1,21 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/paving"
+   },
+   {
+    "model": "niskowoda:block/paving_1"
+   },
+   {
+    "model": "niskowoda:block/paving_2"
+   },
+   {
+    "model": "niskowoda:block/paving_3"
+   },
+   {
+    "model": "niskowoda:block/paving_4"
+   }
+  ]
+ }
+}

@@ -1,0 +1,129 @@
+{
+ "salt": [
+  "salt_brick",
+  "salt_brick_cracked",
+  "salt_brick_mossy",
+  "salt_brick_shells",
+  "salt_brick_stairs",
+  "salt_brick_slab",
+  "salt_brick_wall"
+ ],
+ "plaster": [
+  "plaster_ivory",
+  "plaster_ivory_peeled",
+  "plaster_ivory_foot",
+  "plaster_teal",
+  "plaster_teal_peeled",
+  "plaster_teal_foot",
+  "plaster_rose",
+  "plaster_rose_peeled",
+  "plaster_rose_foot",
+  "old_brick"
+ ],
+ "cathedral": [
+  "cathedral_stone",
+  "cathedral_bricks",
+  "cathedral_carved",
+  "cathedral_rosette",
+  "cathedral_pillar",
+  "cathedral_stairs",
+  "cathedral_slab",
+  "cathedral_wall",
+  "stained_glass_bell",
+  "stained_glass_wave",
+  "stained_glass_moon"
+ ],
+ "crypt": [
+  "crypt_stone",
+  "crypt_plankton",
+  "crypt_tiles",
+  "crypt_stairs",
+  "crypt_slab"
+ ],
+ "timber": [
+  "timber_planks",
+  "timber_beam",
+  "timber_stairs",
+  "timber_slab",
+  "timber_fence",
+  "timber_trapdoor",
+  "tarred_planks",
+  "tarred_stairs",
+  "tarred_slab"
+ ],
+ "wrack": [
+  "hull_planks",
+  "hull_rib",
+  "hull_trim",
+  "hull_stairs",
+  "hull_slab"
+ ],
+ "roof": [
+  "roof_plum",
+  "roof_plum_stairs",
+  "roof_plum_slab",
+  "roof_teal",
+  "roof_teal_stairs",
+  "roof_teal_slab"
+ ],
+ "seafloor": [
+  "sea_sand",
+  "ribbed_sand",
+  "wet_sand",
+  "shell_sand",
+  "glass_gravel",
+  "black_silt",
+  "mussel_bed",
+  "dead_coral_bone",
+  "dead_coral_mauve",
+  "kelp_turf",
+  "sea_moss",
+  "sea_moss_carpet"
+ ],
+ "paving": [
+  "paving",
+  "paving_large",
+  "paving_stairs",
+  "paving_slab",
+  "cobbles",
+  "mosaic_bell",
+  "mosaic_wave",
+  "mosaic_plain",
+  "mosaic_currents"
+ ],
+ "metal": [
+  "bronze_plate",
+  "bronze_trim",
+  "bronze_tiles",
+  "bronze_stairs",
+  "bronze_slab",
+  "bronze_grate",
+  "verdigris_plate",
+  "verdigris_trim",
+  "verdigris_tiles",
+  "verdigris_stairs",
+  "verdigris_slab",
+  "verdigris_grate"
+ ],
+ "wave": [
+  "wave_abyss",
+  "wave_deep",
+  "wave_mid",
+  "wave_glass",
+  "wave_pale",
+  "wave_lace",
+  "wave_foam",
+  "wave_crest"
+ ],
+ "harbour": [
+  "rope_block",
+  "net_bale",
+  "fishing_net",
+  "cask",
+  "cask_salt",
+  "cask_herring",
+  "lamp_seafoam",
+  "lamp_lens",
+  "lamp_medusa"
+ ]
+}

@@ -38,8 +38,10 @@ def make(k, v):
     r = dsp.rng(k, v)
     x = s["f"](r, v)
     if s.get("stereo"):
-        g = dsp.db(s["lufs"] - dsp.loud(x, integrated=True))
-        return dsp.limit(x * g, -1.2, 0.004)
+        k = dsp.ns(1.0) if s["loop"] else 0
+        y = np.concatenate([x[:, -k:], x, x[:, :k]], 1) if k else x  # level the loop with its own neighbours, so the seam stays
+        y = dsp.limit(y * dsp.db(s["lufs"] - dsp.loud(x, integrated=True)), -1.2, 0.004)
+        return y[:, k:y.shape[1] - k] if k else y
     return dsp.finish(x, s["lufs"], s["space"], s["wet"], **s["fin"])
 
 
@@ -52,6 +54,9 @@ def job(a):
     p.parent.mkdir(parents=True, exist_ok=True)
     dsp.encode(p, x, s["q"])
     return k, v, time.time() - t
+
+
+ALIAS = {"music.win": "match.win", "music.lose": "match.lose"}
 
 
 def write_json():
@@ -68,6 +73,8 @@ def write_json():
                 if s["preload"]: e["preload"] = True
                 l.append(e)
         out[k] = {"sounds": l}
+    for a, b in ALIAS.items():
+        out[a] = out[b]
     (ASSETS / "sounds.json").write_text(json.dumps(out, indent=1) + "\n")
 
 

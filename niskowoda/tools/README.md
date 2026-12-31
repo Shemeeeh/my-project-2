@@ -35,8 +35,8 @@ One command per line, `#` starts a comment. 20 ticks = 1 second.
 
 | `cmd` | |
 |---|---|
-| `match [hero] [skill 0..2]` | real match with bots |
-| `sandbox [hero]` | match without waves, other heroes stand still |
+| `match [hero] [skill 0..2] [enemy hero]` | real match with bots; the last one picks the hero of the first enemy (index 4) |
+| `sandbox [hero] [enemy hero]` | match without waves, other heroes stand still |
 | `tp x y z`, `god`, `heal`, `ready` (all cooldowns), `level n`, `levels n` (both teams), `amber n`, `item id`, `hurt n` | me |
 | `bring <hero> right up forward`, `put <hero> x y z [yaw]` | moves others |
 | `press <hero> <0..3, p, s, d>` | a standing bot presses a button and aims at me |

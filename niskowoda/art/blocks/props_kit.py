@@ -9,6 +9,7 @@ vanilla block model: elements with free rotations, one texture per model, blocks
 
 Units: the block is 0..16, +Y up, the front looks to -Z (north). Hard limit of the format: -16..32 on every axis.
 """
+import copy
 import json
 import os
 import sys
@@ -20,8 +21,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from nk import *                                                                        # noqa: E402,F401,F403
-from nk.geom import FACES, about, euler, rot3                                           # noqa: E402
-from nk.model import Bone, Cube, Model, num                                             # noqa: E402
+from nk.geom import FACES, about, euler, face_rect, texels                                          # noqa: E402
+from nk.mat import Material                                                             # noqa: E402
+from nk.model import Bone, Cube, Model                                                  # noqa: E402
 
 ASSETS = os.path.join(ROOT, 'src/main/resources/assets/niskowoda')
 DATA = os.path.join(ROOT, 'src/main/resources/data/niskowoda')
@@ -30,13 +32,53 @@ REG = {}
 
 
 def prop(id, area, pl, en, sound='wood', shape=None, solid=True, light=0, variants=1, place='floor', hardness=1):
-    """place: floor | wall (back at z = 16) | hanging (top at y = 16) | line (runs on between x neighbours)."""
+    """place: floor | against (floor, leans on a wall at z = 16) | wall (back at z = 16) | hanging (top at y = 16) | line (runs on between x neighbours)."""
     def deco(fn):
         assert id not in REG, id
         REG[id] = dict(id=id, area=area, pl=pl, en=en, sound=sound, shape=shape, solid=solid, light=light, variants=variants,
                        place=place, hardness=hardness, fn=fn)
         return fn
     return deco
+
+
+class _Cover:
+    """Wraps the kit's box queries. The kit drops a face when the middle of every texel is buried; on thin crossed boxes that
+    also drops faces whose rim is still visible, so those get a second, dense look here."""
+
+    def __init__(self, B, cubes, Ms):
+        self.B, self.cubes, self.Ms = B, cubes, Ms
+
+    def __getattr__(self, k):
+        return getattr(self.B, k)
+
+    def inside(self, P, self_id, bone, eps=0.0, other=0.7):
+        w, hit = self.B.inside(P, self_id, bone, eps, other)
+        if other == 0.99:
+            at = 0
+            for i, c in enumerate(self.cubes):
+                for f in FACES:
+                    if f in c.drop:
+                        continue
+                    o, U, V, n = face_rect(f, c.lo, c.hi)
+                    a, b = np.linalg.norm(U), np.linalg.norm(V)
+                    if a < 1e-6 or b < 1e-6:
+                        continue
+                    k = texels(a)[0] * texels(b)[0]
+                    if (w[at:at + k] >= 1).all():
+                        q = [np.linspace(min(.12 / x, .3), 1 - min(.12 / x, .3), int(np.ceil(x * 2)) + 1) for x in (a, b)]
+                        L = o + n * .04 + q[0][None, :, None] * U + q[1][:, None, None] * V
+                        L = L.reshape(-1, 3) @ self.Ms[i][:3, :3].T + self.Ms[i][:3, 3]
+                        d, _ = self.B.inside(L, i, bone[at] if np.ndim(bone) else bone, 0, .99)
+                        if (d < 1).mean() > .04:
+                            w[at:at + k] = .985
+                    at += k
+        return w, hit
+
+
+class PModel(Model):
+    def _boxes(self, cubes, for_paint=False):
+        B, Ms = super()._boxes(cubes, for_paint)
+        return _Cover(B, cubes, Ms), Ms
 
 
 class Group(Bone):
@@ -80,6 +122,48 @@ class Group(Bone):
         c.art(face, r, {'.': 'cut', ' ': 'cut', **palette}, at=(0, 0))
         return c
 
+    def cyl(self, c, r, h, m, sides=8, axis='y', cap=None, twist=0.0, step=.1, **kw):
+        """Round body whose caps are clearly apart in height, so they never flicker. cap = material of both ends."""
+        k = 'xyz'.index(axis)
+        ends = ('west east', 'up down', 'north south')[k]
+        w = 2 * r * np.tan(np.pi / sides)
+        out = []
+        if isinstance(m, Material) and getattr(m, 'axis', None) == 'auto':        # staves run along the barrel, not around it
+            m = copy.copy(m)
+            m.axis = axis
+        for i in range(max(sides // 2, 1)):
+            s = [2 * r] * 3
+            s[k], s[(k + 1) % 3] = h - step * i, w
+            a = [0, 0, 0]
+            a[k] = 360 / sides * i + twist
+            q = dict(kw)
+            if cap is not None:
+                q['faces'] = {ends: cap, **(kw.get('faces') or {})}
+            out.append(self.box(c, s, m, rot=a, **q))
+        return out
+
+    def post(self, c, r, h, m, axis='y', cap=None, cut=1, **kw):
+        """Pixel-round body from two crossed boxes: knobs, mugs, candles. cut = texels taken off each corner. Thin ones stay square."""
+        k = 'xyz'.index(axis)
+        ends = ('west east', 'up down', 'north south')[k]
+        if isinstance(m, Material) and getattr(m, 'axis', None) == 'auto':
+            m = copy.copy(m)
+            m.axis = axis
+        out = []
+        if r < 1.3:
+            s = [2 * r] * 3
+            s[k] = h
+            return [self.box(c, s, m, **({'faces': {ends: cap}} if cap is not None else {}), **kw)]
+        for i in (0, 1):
+            s = [2 * r] * 3
+            s[k] = h - .1 * i
+            s[(k + 1 + i) % 3] -= 2 * cut
+            q = dict(kw)
+            if cap is not None:
+                q['faces'] = {ends: cap, **(kw.get('faces') or {})}
+            out.append(self.box(c, s, m, **q))
+        return out
+
     def rope(self, pts, thick, mat, grow=.25, **kw):
         """Boxes along a polyline."""
         return [self.limb(b, a, thick, mat, grow=grow, **kw) for a, b in zip(pts, pts[1:])]
@@ -110,16 +194,16 @@ class Prop(Group):
     def __init__(self, d, v=0):
         self.d, self.v = d, v
         self.name_ = d['id'] if d['variants'] == 1 else '%s_%d' % (d['id'], v + 1)
-        self.m = Model('prop_' + self.name_, gradient=0.55)
+        self.m = PModel('prop_' + self.name_, gradient=0.55)
         self.b = self.m.bone('p')
         super().__init__(self.b, np.eye(4))
         self.rng = np.random.default_rng(zlib.crc32(self.name_.encode()))
         g = self.m.bone('ground_')                                    # never exported, only casts occlusion
         pl = d['place']
         M = mat.plain('#808080')
-        if pl in ('floor', 'line_floor'):
+        if pl in ('floor', 'against'):
             g.cube((-32, -8, -32), (80, 8, 80), M, drop='all')
-        if pl == 'wall':
+        if pl in ('wall', 'against'):
             g.cube((-32, -32, 16), (80, 80, 8), M, drop='all')
         if pl == 'hanging':
             g.cube((-32, 16, -32), (80, 8, 80), M, drop='all')
@@ -152,6 +236,7 @@ class Prop(Group):
                     {'origin': o, 'x': rnd(c.rot[0]), 'y': rnd(c.rot[1]), 'z': rnd(c.rot[2])}
             if getattr(c, 'emit', 0):
                 e['light_emission'] = int(c.emit)
+                e['shade_direction_override'] = 'up'                  # a flame has no dark side
             F, inner = {}, []
             for f in FACES:
                 if f not in by[i]:
@@ -159,7 +244,7 @@ class Prop(Group):
                 u, v, w, h = by[i][f]['uv']
                 F[f] = dict(uv=uvs(u, v, w, h, tw, th), texture='#t')
                 x0, x1, y0, y1 = int(min(u, u + w) + 1e-6), int(np.ceil(max(u, u + w) - 1e-6)), int(v + 1e-6), int(np.ceil(v + h - 1e-6))
-                holes = rgba[y0:y1, x0:x1, 3].min() < 250
+                holes = rgba[y0:y1, x0:x1, 3].min() < 8                    # see-through glass keeps a single skin
                 b = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east', 'up': 'down', 'down': 'up'}[f]
                 back = dict(uv=uvs(u + w, v, -w, h, tw, th) if f not in ('up', 'down') else uvs(u, v + h, w, -h, tw, th), texture='#t')
                 if c.flat:
@@ -304,7 +389,15 @@ def order():
 def main(ids=None, areas=None):
     """Build the registered props and merge them into props.json."""
     from multiprocessing import Pool
-    ids = [i for i in (ids or REG) if i in REG]
+    import __main__
+    own = os.path.basename(getattr(__main__, '__file__', '')).replace('props_', '').replace('.py', '')
+    ids = [i for i in (ids or [k for k in REG if REG[k]['area'] == own or own == 'all'])]
+    taken = set()
+    if os.path.exists(os.path.join(DATA, 'blocks.json')):             # shared folders: never write over somebody else's block
+        b = json.load(open(os.path.join(DATA, 'blocks.json')))
+        taken = {e['id'] for e in (b['blocks'] if isinstance(b, dict) else b)}
+    if taken & set(ids):
+        sys.exit('id already belongs to blocks.json: ' + ', '.join(sorted(taken & set(ids))))
     n = min(len(ids), 4)
     if n > 1:
         with Pool(n) as pool:

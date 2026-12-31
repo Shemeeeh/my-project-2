@@ -43,7 +43,7 @@ class Block:
         self.elements = j['elements']
         self.tex = np.array(Image.open(os.path.join(A, 'textures/block/prop', name + '.png')).convert('RGBA'))
         th, tw = self.tex.shape[:2]
-        V, UV, N, E, K = [], [], [], [], []
+        V, UV, N, E, K, S = [], [], [], [], [], []
         for i, e in enumerate(j['elements']):
             M = np.eye(4)
             if 'rotation' in e:
@@ -61,7 +61,9 @@ class Block:
                 u0, v0, u1, v1 = q['uv']
                 UV.append(np.array([(u0, v0), (u1, v0), (u1, v1), (u0, v1)]) * [tw / 16, th / 16])
                 N.append(M[:3, :3] @ n), E.append(e.get('light_emission', 0)), K.append(i)
+                S.append({'up': 1.0, 'down': .5, 'north': .8, 'south': .8, 'east': .6, 'west': .6}.get(e.get('shade_direction_override'), 0))
         self.V, self.UV, self.N, self.E, self.K = np.array(V), np.array(UV), np.array(N), np.array(E), np.array(K)
+        self.S = np.array(S, float)
         a = self.tex[..., 3]
         self.trans = np.array([self._soft(uv) for uv in self.UV]) if ((a > 0) & (a < 250)).any() else np.zeros(len(V), bool)
 
@@ -81,8 +83,8 @@ class Block:
         return self.V @ M[:3, :3].T + M[:3, 3] + np.asarray(pos, float) * 16, self.N @ M[:3, :3].T
 
 
-def light(N, E, dim=1.0):
-    s = BRIGHT[(N @ AXES.T).argmax(1)]
+def light(N, E, S, dim=1.0):
+    s = np.where(S > 0, S, BRIGHT[(N @ AXES.T).argmax(1)])
     e = E / 15.0
     return s * (dim + (1 - dim) * e)
 
@@ -92,7 +94,7 @@ def paint(cam, tgt, items, dim=1.0):
     late = []
     for b, V, N in items:
         P = cam.project(V.reshape(-1, 3)).reshape(-1, 4, 3)
-        s = light(N, b.E, dim)
+        s = light(N, b.E, b.S, dim)
         k = ~b.trans
         tgt.draw(P[k], b.UV[k], s[k], b.tex, cull=np.ones(k.sum()))
         if b.trans.any():
@@ -143,7 +145,7 @@ def shot(items, w, h, yaw, pitch, place='floor', fov=28, dim=1.0, ss=3, margin=.
     cam = Camera(c, d, yaw, pitch, fov, w * ss, h * ss, (sh[0] * ss, sh[1] * ss))
     Q = P[P[:, 1] < P[:, 1].min() + 4]
     foot = (Q[:, 0].min(), Q[:, 2].min(), Q[:, 0].max(), Q[:, 2].max())
-    floor(cam, t, place == 'wall', dim=dim, hang=place in ('hanging', 'line'), foot=foot)
+    floor(cam, t, place in ('wall', 'against'), dim=dim, hang=place in ('hanging', 'line'), foot=foot)
     paint(cam, t, items, dim)
     im = t.image(ss)[..., :3].astype(float) * SUN
     return Image.fromarray(im.clip(0, 255).astype(np.uint8))
@@ -168,7 +170,7 @@ def sheets(area, blocks):
             x, y = (i % cols) * (2 * w + 6), (i // cols) * (h + 4)
             low = -8 if e['place'] in ('hanging', 'line') else 4
             S.put(shot(it, w, h, 35, 24, e['place']), x, y, '%s  (%d)' % (n, len(b.elements)), 15)
-            S.put(shot(it, w, h, -38 if e['place'] == 'wall' else 215 if i % 2 else -35, low, e['place']), x + w, y)
+            S.put(shot(it, w, h, -38 if e['place'] in ('wall', 'against') else 215 if i % 2 else -35, low, e['place']), x + w, y)
         p = os.path.join(OUT, 'props_%s_%d.png' % (area, s // per + 1))
         S.save(p)
         out.append(p)

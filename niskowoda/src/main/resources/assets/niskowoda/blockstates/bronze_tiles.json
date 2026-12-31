@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/bronze_tiles"
+   },
+   {
+    "model": "niskowoda:block/bronze_tiles_1"
+   },
+   {
+    "model": "niskowoda:block/bronze_tiles_2"
+   },
+   {
+    "model": "niskowoda:block/bronze_tiles_3"
+   }
+  ]
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "niskowoda:block/prop/lectern_book"
+  },
+  "facing=east": {
+   "model": "niskowoda:block/prop/lectern_book",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "niskowoda:block/prop/lectern_book",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "niskowoda:block/prop/lectern_book",
+   "y": 270
+  }
+ }
+}

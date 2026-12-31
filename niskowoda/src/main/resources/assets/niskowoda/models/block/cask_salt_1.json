@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "side": "niskowoda:block/cask_1",
+  "top": "niskowoda:block/cask_salt",
+  "bottom": "niskowoda:block/cask_lid"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/verdigris_trim"
+   },
+   {
+    "model": "niskowoda:block/verdigris_trim_1"
+   }
+  ]
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/wall_inventory",
+ "textures": {
+  "wall": "niskowoda:block/cathedral_bricks"
+ }
+}

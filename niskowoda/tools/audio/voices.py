@@ -54,7 +54,7 @@ def voice(d, pitch, vowels, r, size=1.0, breath=0.12, rough=0.0, env=None, jitte
     asp = white(d, r) * pul
     fi = [(lambda t, c=c: np.interp(t, tt(d)[::64], c[::64])) for c, _, _ in fm]
     asp = tvf(asp, lambda F, t: sum(bump(F, q(t), 0.17) * g for q, g in zip(fi, (0.5, 0.9, 0.8, 0.6))) * rise(F, 300, 1) * cut(F, 6500 * breath_hi, 2), 512)
-    y = norm(y) * (1 - 0.5 * breath) + breath * 1.2 * norm(asp) * (0.6 + 0.4 * smooth_noise(d, 20, r))
+    y = norm(y) * (1 - 0.5 * breath) + breath * 0.9 * norm(asp) * (0.6 + 0.4 * smooth_noise(d, 20, r))
     return norm(y * e * shim)
 
 

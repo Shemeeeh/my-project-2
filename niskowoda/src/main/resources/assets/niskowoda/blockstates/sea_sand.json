@@ -1,0 +1,51 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/sea_sand"
+   },
+   {
+    "model": "niskowoda:block/sea_sand",
+    "y": 90
+   },
+   {
+    "model": "niskowoda:block/sea_sand",
+    "y": 180
+   },
+   {
+    "model": "niskowoda:block/sea_sand",
+    "y": 270
+   },
+   {
+    "model": "niskowoda:block/sea_sand_1"
+   },
+   {
+    "model": "niskowoda:block/sea_sand_1",
+    "y": 90
+   },
+   {
+    "model": "niskowoda:block/sea_sand_1",
+    "y": 180
+   },
+   {
+    "model": "niskowoda:block/sea_sand_1",
+    "y": 270
+   },
+   {
+    "model": "niskowoda:block/sea_sand_2"
+   },
+   {
+    "model": "niskowoda:block/sea_sand_2",
+    "y": 90
+   },
+   {
+    "model": "niskowoda:block/sea_sand_2",
+    "y": 180
+   },
+   {
+    "model": "niskowoda:block/sea_sand_2",
+    "y": 270
+   }
+  ]
+ }
+}

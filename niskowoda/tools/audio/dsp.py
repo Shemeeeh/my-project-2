@@ -320,16 +320,17 @@ def strike(d, f, t60, a, ms, r, noise=0.15, bend=0.0, split=0.0, bend_t=0.03):
     return fit(conv(modal(d, f, t60, a, r, bend, bend_t, split), contact(ms, r, noise)), ns(d))
 
 
-BELL = np.array([0.5, 1.0, 1.19, 1.5, 2.0, 2.52, 2.66, 3.01, 3.35, 4.16, 5.43, 6.79, 8.21, 9.7])
-BELL_A = np.array([0.34, 0.55, 0.6, 0.22, 1.0, 0.22, 0.26, 0.72, 0.18, 0.56, 0.40, 0.27, 0.17, 0.1])
-BELL_T = np.array([1.0, 0.6, 0.55, 0.34, 0.34, 0.2, 0.2, 0.2, 0.15, 0.13, 0.09, 0.065, 0.05, 0.04])
+BELL = np.array([0.5, 1.0, 1.19, 1.5, 2.0, 2.52, 2.66, 3.01, 3.35, 4.16, 5.43, 6.79, 8.21, 9.7, 11.3, 12.9, 14.6, 16.5, 18.6, 21.0, 23.7])
+BELL_A = np.array([0.34, 0.55, 0.6, 0.22, 1.0, 0.22, 0.26, 0.72, 0.18, 0.56, 0.44, 0.35, 0.28, 0.24, 0.2, 0.17, 0.14, 0.12, 0.10, 0.08, 0.06])
+BELL_T = np.array([1.0, 0.6, 0.55, 0.34, 0.34, 0.2, 0.2, 0.2, 0.15, 0.13, 0.09, 0.07, 0.056, 0.046, 0.04, 0.035, 0.03, 0.027, 0.024, 0.021, 0.018])
+WRONG = np.array([0, 0.055, -0.07, 0.09, 0.052, -0.06, 0.04, 0.07, -0.05, 0.06, -0.04, 0.05, 0.03, -0.05, 0.04, -0.03, 0.05, -0.04, 0.03, -0.05, 0.04])
 
 
 def bell(f, d, r, t60=8.0, bright=1.0, ms=0.9, noise=0.1, wrong=0.0, split=0.0012):
     """Cast bell with church partials; f = strike note, t60 = hum decay. wrong > 0 bends the partials away from the truth."""
     ratio = BELL * (1 + r.normal(0, 0.0025, len(BELL)))
     if wrong:
-        ratio = ratio * (1 + wrong * np.array([0, 0.055, -0.07, 0.09, 0.052, -0.06, 0.04, 0.07, -0.05, 0.06, -0.04, 0.05, 0.03, -0.05]))
+        ratio = ratio * (1 + wrong * WRONG)
     amp = BELL_A * bright ** (np.arange(len(BELL)) / 4)
     return strike(d, f * ratio, t60 * BELL_T, amp, ms, r, noise, split=split)
 
@@ -419,10 +420,10 @@ def pluck(f, d, r, t60=1.6, bright=0.5, pos=0.18, soft=0.0, pol=0.0012):
 
 def bubble(f, r=None, rise_=0.1, a=1.0):
     """One air bubble in water: a short tone whose pitch climbs while it dies."""
-    dmp = 0.13 * f / 3 + 0.0072 * (f / 3) ** 1.0 + 0.0009 * f ** 1.25
+    dmp = 9 + 0.075 * f + 0.002 * f ** 1.25
     d = min(0.5, 6.5 / dmp)
     t = tt(d)
-    ph = TAU * f * (t + 0.5 * rise_ * dmp * t ** 2)
+    ph = TAU * f * (t + 0.2 * rise_ * dmp * t ** 2)
     return a * fade(np.sin(ph) * np.exp(-dmp * t), 0.0012, 0.003)
 
 

@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/roof_teal"
+   },
+   {
+    "model": "niskowoda:block/roof_teal_1"
+   },
+   {
+    "model": "niskowoda:block/roof_teal_2"
+   },
+   {
+    "model": "niskowoda:block/roof_teal_3"
+   }
+  ]
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/dead_coral_mauve"
+   },
+   {
+    "model": "niskowoda:block/dead_coral_mauve",
+    "y": 90
+   },
+   {
+    "model": "niskowoda:block/dead_coral_mauve",
+    "y": 180
+   },
+   {
+    "model": "niskowoda:block/dead_coral_mauve",
+    "y": 270
+   },
+   {
+    "model": "niskowoda:block/dead_coral_mauve_1"
+   },
+   {
+    "model": "niskowoda:block/dead_coral_mauve_1",
+    "y": 90
+   },
+   {
+    "model": "niskowoda:block/dead_coral_mauve_1",
+    "y": 180
+   },
+   {
+    "model": "niskowoda:block/dead_coral_mauve_1",
+    "y": 270
+   },
+   {
+    "model": "niskowoda:block/dead_coral_mauve_2"
+   },
+   {
+    "model": "niskowoda:block/dead_coral_mauve_2",
+    "y": 90
+   },
+   {
+    "model": "niskowoda:block/dead_coral_mauve_2",
+    "y": 180
+   },
+   {
+    "model": "niskowoda:block/dead_coral_mauve_2",
+    "y": 270
+   }
+  ]
+ }
+}

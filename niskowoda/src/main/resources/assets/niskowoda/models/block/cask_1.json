@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_column",
+ "textures": {
+  "end": "niskowoda:block/cask_lid",
+  "side": "niskowoda:block/cask_1"
+ }
+}

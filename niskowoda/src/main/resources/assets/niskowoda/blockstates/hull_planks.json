@@ -1,0 +1,21 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/hull_planks",
+    "weight": 3
+   },
+   {
+    "model": "niskowoda:block/hull_planks_1",
+    "weight": 3
+   },
+   {
+    "model": "niskowoda:block/hull_planks_2"
+   },
+   {
+    "model": "niskowoda:block/hull_planks_3",
+    "weight": 3
+   }
+  ]
+ }
+}

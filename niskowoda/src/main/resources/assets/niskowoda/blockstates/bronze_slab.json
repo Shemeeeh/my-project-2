@@ -1,0 +1,46 @@
+{
+ "variants": {
+  "type=bottom": [
+   {
+    "model": "niskowoda:block/bronze_slab"
+   },
+   {
+    "model": "niskowoda:block/bronze_slab_1"
+   },
+   {
+    "model": "niskowoda:block/bronze_slab_2"
+   },
+   {
+    "model": "niskowoda:block/bronze_slab_3"
+   }
+  ],
+  "type=double": [
+   {
+    "model": "niskowoda:block/bronze_tiles"
+   },
+   {
+    "model": "niskowoda:block/bronze_tiles_1"
+   },
+   {
+    "model": "niskowoda:block/bronze_tiles_2"
+   },
+   {
+    "model": "niskowoda:block/bronze_tiles_3"
+   }
+  ],
+  "type=top": [
+   {
+    "model": "niskowoda:block/bronze_slab_top"
+   },
+   {
+    "model": "niskowoda:block/bronze_slab_top_1"
+   },
+   {
+    "model": "niskowoda:block/bronze_slab_top_2"
+   },
+   {
+    "model": "niskowoda:block/bronze_slab_top_3"
+   }
+  ]
+ }
+}

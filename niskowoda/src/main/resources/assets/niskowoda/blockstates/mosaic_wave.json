@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "niskowoda:block/mosaic_wave_north"
+  },
+  "facing=east": {
+   "model": "niskowoda:block/mosaic_wave_east"
+  },
+  "facing=south": {
+   "model": "niskowoda:block/mosaic_wave_south"
+  },
+  "facing=west": {
+   "model": "niskowoda:block/mosaic_wave_west"
+  }
+ }
+}

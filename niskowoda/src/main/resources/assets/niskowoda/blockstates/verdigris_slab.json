@@ -1,0 +1,46 @@
+{
+ "variants": {
+  "type=bottom": [
+   {
+    "model": "niskowoda:block/verdigris_slab"
+   },
+   {
+    "model": "niskowoda:block/verdigris_slab_1"
+   },
+   {
+    "model": "niskowoda:block/verdigris_slab_2"
+   },
+   {
+    "model": "niskowoda:block/verdigris_slab_3"
+   }
+  ],
+  "type=double": [
+   {
+    "model": "niskowoda:block/verdigris_tiles"
+   },
+   {
+    "model": "niskowoda:block/verdigris_tiles_1"
+   },
+   {
+    "model": "niskowoda:block/verdigris_tiles_2"
+   },
+   {
+    "model": "niskowoda:block/verdigris_tiles_3"
+   }
+  ],
+  "type=top": [
+   {
+    "model": "niskowoda:block/verdigris_slab_top"
+   },
+   {
+    "model": "niskowoda:block/verdigris_slab_top_1"
+   },
+   {
+    "model": "niskowoda:block/verdigris_slab_top_2"
+   },
+   {
+    "model": "niskowoda:block/verdigris_slab_top_3"
+   }
+  ]
+ }
+}

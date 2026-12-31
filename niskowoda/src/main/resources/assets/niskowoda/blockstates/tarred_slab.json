@@ -1,0 +1,46 @@
+{
+ "variants": {
+  "type=bottom": [
+   {
+    "model": "niskowoda:block/tarred_slab"
+   },
+   {
+    "model": "niskowoda:block/tarred_slab_1"
+   },
+   {
+    "model": "niskowoda:block/tarred_slab_2"
+   },
+   {
+    "model": "niskowoda:block/tarred_slab_3"
+   }
+  ],
+  "type=double": [
+   {
+    "model": "niskowoda:block/tarred_planks"
+   },
+   {
+    "model": "niskowoda:block/tarred_planks_1"
+   },
+   {
+    "model": "niskowoda:block/tarred_planks_2"
+   },
+   {
+    "model": "niskowoda:block/tarred_planks_3"
+   }
+  ],
+  "type=top": [
+   {
+    "model": "niskowoda:block/tarred_slab_top"
+   },
+   {
+    "model": "niskowoda:block/tarred_slab_top_1"
+   },
+   {
+    "model": "niskowoda:block/tarred_slab_top_2"
+   },
+   {
+    "model": "niskowoda:block/tarred_slab_top_3"
+   }
+  ]
+ }
+}

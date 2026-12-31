@@ -1,5 +1,5 @@
 """Dzwoniak: something small and pale that moved into a cracked church bell and now carries it like a skirt.
-Camp guard, 1.8 blocks high. The bell reads MORZE ODDAJ DOM (sea, give the house back)."""
+Camp guard, 1.8 blocks high. Herrings and anchors take turns around the waist of the bell."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../tools'))
@@ -78,7 +78,7 @@ for s, x, y, k, lid, tilt in (('l', -2.5, 10.8, 5, 1.2, 9), ('r', 2.6, 9.2, 4, 1
     l.cube((x - k / 2, y + .2 + k - lid, -11.4), (k, lid, k), crab, inflate=0.3)
 m.spring(['stalk_l', 'stalk_r'], stiffness=150, damping=9, gravity=0, drag=0.4, max=22)
 for s, k in (('l', -1), ('r', 1)):                                      # shrimp whiskers
-    face.chain('whisk_%s' % s, 2, (k * 2.6, 6.8, -9.6), lambda i: (.8, .8, 6 - i * .5), crab_r, axis='-z', first=(58, -30 * k, 0), curve=(-32, -18 * k, 0),
+    face.chain('whisk_%s' % s, 2, (k * 2.6, 6.8, -9.6), lambda i: (.8, .8, 6 - i * .5), crab_r, axis='-z', first=(46, -56 * k, 0), curve=(-30, -14 * k, 0),
                spring=dict(stiffness=50, damping=4, gravity=.1, max=50))
 
 # ---------------------------------------------------------------- the bell. The hole at the front is the crack: the front door
@@ -87,9 +87,8 @@ dark = {'west': hollow, 'down': hollow}
 ring8(bell, 4.4, 12.6, 7.4, 10.9, 10.4, 2.4, bell_c, skip=(2,), faces=dark)
 ring8(bell, 7.2, 10.9, 12, 8.7, 9.2, 1.8, bell_m, skip=(2,), faces=dark)
 waist = ring8(bell, 11.8, 8.8, 22, 7.5, 7, 1.6, bell_f, skip=(2,), faces=dark)
-bell.cylinder((0, 22.6, 1), 7, 2, bell_c)
+bell.cylinder((0, 22.4, 1), 7, 2.4, bell_c, faces={'down': hollow})
 bell.box((0, 24, 1), (9, 1.6, 9), bell_c, rot=(0, 22, 0))
-bell.cube((-4.4, 20.4, -3.4), (8.8, 1, 8.8), hollow)                           # ceiling inside
 waist[2] = bell.cube((-3.5, 18.8, -7.2), (7, 3.4, 1.6), bell_f, rot=(7, 0, 0))
 bell.cube((2.4, 12, -8.2), (1.8, 7.4, 1.6), bell_f, rot=(7, 0, 5))           # jagged edges
 bell.cube((-4.3, 15.6, -8), (1.8, 3.8, 1.6), bell_f, rot=(7, 0, -12))
@@ -203,7 +202,7 @@ for i, b in enumerate(LEGS):
 ACT = ['body', 'bell', 'head', 'arm_l', 'arm_r', 'claw_l', 'claw_r', 'stalk_l', 'stalk_r', 'pinch_l', 'pinch_r']
 m.pose('duck', {'body': dict(rot=(4, 0, 0), pos=(0, -1.6, 1)), 'bell': dict(rot=(8, 0, -3), pos=(0, -2, 0)), 'head': dict(pos=(0, -1, 2)), 'arm_l': (0, 10, 0), 'arm_r': (0, -10, 0),
                 'claw_l': (30, 0, 10), 'claw_r': (30, 0, -10), 'stalk_l': (14, 0, 0), 'stalk_r': (14, 0, 0), 'pinch_l': (0, 0, 0), 'pinch_r': (0, 0, 0)})
-m.pose('heave', {'body': dict(rot=(16, 0, 0), pos=(0, 1.6, 3)), 'bell': dict(rot=(22, 0, -4), pos=(0, 8.6, 3)), 'head': dict(rot=(-6, 0, 0), pos=(0, .5, 0)), 'arm_l': dict(rot=(58, 0, 6), pos=(0, 3, -1)), 'arm_r': dict(rot=(58, 0, -6), pos=(0, 3, -1)),
+m.pose('heave', {'body': dict(rot=(9, 0, 0), pos=(0, .2, 3)), 'bell': dict(rot=(28, 0, -4), pos=(0, 9.4, 3.4)), 'head': dict(rot=(-4, 0, 0), pos=(0, .5, 0)), 'arm_l': dict(rot=(60, 0, 12), pos=(-1, 4, -1)), 'arm_r': dict(rot=(60, 0, -12), pos=(1, 4, -1)),
                  'claw_l': (18, 0, -8), 'claw_r': (18, 0, 8), 'stalk_l': (-14, 0, 8), 'stalk_r': (-14, 0, -8), 'pinch_l': (0, 0, -18), 'pinch_r': (0, 0, 18)})
 m.pose('slam', {'body': dict(rot=(-13, 0, 0), pos=(0, -1.8, -5)), 'bell': dict(rot=(-2, 0, 4), pos=(0, -3.4, -2)), 'head': dict(rot=(8, 0, 0), pos=(0, -2, 3)), 'arm_l': dict(rot=(-6, -16, 0), pos=(0, 0, 0)), 'arm_r': dict(rot=(-6, 16, 0), pos=(0, 0, 0)),
                 'claw_l': (-20, 0, 0), 'claw_r': (-20, 0, 0), 'stalk_l': (30, 0, 0), 'stalk_r': (34, 0, 0), 'pinch_l': (0, 0, 0), 'pinch_r': (0, 0, 0)})

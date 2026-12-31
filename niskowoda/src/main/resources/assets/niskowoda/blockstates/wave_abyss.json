@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/wave_abyss"
+   },
+   {
+    "model": "niskowoda:block/wave_abyss_1"
+   },
+   {
+    "model": "niskowoda:block/wave_abyss_2"
+   }
+  ]
+ }
+}

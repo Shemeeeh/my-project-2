@@ -1,0 +1,12 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/cask_salt"
+   },
+   {
+    "model": "niskowoda:block/cask_salt_1"
+   }
+  ]
+ }
+}

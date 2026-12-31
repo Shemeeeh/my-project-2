@@ -1,0 +1,59 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/black_silt",
+    "weight": 2
+   },
+   {
+    "model": "niskowoda:block/black_silt",
+    "y": 90,
+    "weight": 2
+   },
+   {
+    "model": "niskowoda:block/black_silt",
+    "y": 180,
+    "weight": 2
+   },
+   {
+    "model": "niskowoda:block/black_silt",
+    "y": 270,
+    "weight": 2
+   },
+   {
+    "model": "niskowoda:block/black_silt_1"
+   },
+   {
+    "model": "niskowoda:block/black_silt_1",
+    "y": 90
+   },
+   {
+    "model": "niskowoda:block/black_silt_1",
+    "y": 180
+   },
+   {
+    "model": "niskowoda:block/black_silt_1",
+    "y": 270
+   },
+   {
+    "model": "niskowoda:block/black_silt_2",
+    "weight": 2
+   },
+   {
+    "model": "niskowoda:block/black_silt_2",
+    "y": 90,
+    "weight": 2
+   },
+   {
+    "model": "niskowoda:block/black_silt_2",
+    "y": 180,
+    "weight": 2
+   },
+   {
+    "model": "niskowoda:block/black_silt_2",
+    "y": 270,
+    "weight": 2
+   }
+  ]
+ }
+}

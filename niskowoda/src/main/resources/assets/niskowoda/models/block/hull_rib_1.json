@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_column",
+ "textures": {
+  "end": "niskowoda:block/hull_rib_end",
+  "side": "niskowoda:block/hull_rib_1"
+ }
+}

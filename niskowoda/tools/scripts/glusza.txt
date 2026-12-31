@@ -1,0 +1,143 @@
+lobby
+cmd sandbox glusza
+joined
+wait 45
+cmd tp -20 77 -44
+wait 10
+look -90 5
+units hero
+# nobody looks: enemy in front, turned away
+cmd bring 4 0 0 8
+wait 2
+cmd put 4 -11 77 -44 -90
+wait 30
+self
+shot g01_unseen_owner
+cam around me 6 1 40
+wait 4
+shot g02_unseen_model
+cam off
+# first strike out of hiding
+units hero
+face 4
+wait 2
+tap p
+wait 3
+shot g03_lash1
+wait 1
+shot g04_lash2
+wait 1
+shot g05_lash3
+wait 2
+shot g06_lash4
+wait 10
+units hero
+# he turns round and looks at her
+cmd put 4 -11 77 -44 90
+wait 12
+self
+shot g07_watched
+hold p 60
+wait 26
+cam around me 7 1 90
+wait 2
+shot g08_lash_side
+wait 1
+shot g09_lash_side
+wait 1
+shot g10_lash_side
+wait 1
+shot g11_lash_side
+cam off
+wait 40
+units hero
+self
+cmd heal
+# beat
+cmd bring 4 0 0 6
+cmd bring 5 3 0 7
+wait 4
+units hero
+tap s
+wait 5
+shot g12_beat
+wait 3
+shot g13_beat
+wait 20
+units hero
+# silence, an enemy casts inside
+face 4
+hold 1 10
+wait 8
+shot g14_aim_silence
+wait 12
+shot g15_silence
+wait 10
+cmd press 4 0
+wait 9
+shot g16_punished
+wait 20
+units hero
+cam around me 14 7 200
+wait 3
+shot g17_silence_high
+cam off
+# bell on an enemy, an ally stands in it too
+cmd heal
+cmd bring 4 0 0 9
+wait 2
+face 4
+hold 2 8
+wait 14
+shot g18_tear
+wait 5
+shot g19_bell_flies
+wait 5
+shot g20_bell_falls
+wait 6
+shot g21_slam
+cam around me 6 1 30
+wait 6
+shot g22_headless
+cam off
+units hero
+wait 16
+shot g23_bell_back
+wait 30
+units hero
+self
+# leap
+look 90 5
+wait 25
+hold 3 8
+wait 12
+shot g24_leap_coil
+wait 5
+shot g25_leap
+wait 6
+shot g26_land
+self
+# ultimate
+cmd levels 6
+cmd tp -20 77 -44
+look -90 5
+cmd bring 4 0 0 9
+wait 5
+tap 4
+wait 8
+shot g27_rise
+wait 10
+shot g28_strike
+wait 24
+shot g29_night
+cam around me 12 4 160
+wait 8
+shot g30_toll
+wait 3
+shot g31_toll
+cam off
+wait 6
+units hero
+wait 90
+units hero
+fps 3

@@ -30,6 +30,7 @@ public final class Projectile {
 	/** Size and free data for the visual. */
 	public float size = 1; public int data;
 	public boolean dead;
+	private boolean ghost;
 	public Unit homing; public double homingTurn = 0;
 	/** Other units can use it as a target of area effects (gusts) when true. */
 	public boolean pushable = true;
@@ -50,6 +51,8 @@ public final class Projectile {
 	public Projectile drag(double d) { drag = d; return this; }
 	public Projectile life(int ticks) { life = ticks; return this; }
 	public Projectile pierce(int n) { pierce = n; return this; }
+	/** Flies through blocks. */
+	public Projectile ghost() { ghost = true; return this; }
 	public Projectile bounce(int n, float keep) { bounces = n; bounceKeep = keep; return this; }
 	public Projectile size(float s) { size = s; return this; }
 	public Projectile data(int d) { data = d; return this; }
@@ -89,7 +92,7 @@ public final class Projectile {
 			double len = step.length();
 			if (len < 1e-6) break;
 			Vec3 dir = step.scale(1 / len);
-			BlockHitResult b = match.combat.clip(pos, next);
+			BlockHitResult b = ghost ? null : match.combat.clip(pos, next);
 			Combat.Wall glass = match.combat.wall(pos, b == null ? next : b.getLocation());
 			double max = glass != null ? glass.dist() : b == null ? len : b.getLocation().distanceTo(pos);
 			match.combat.breakFriendly(src, pos, dir, max, radius);

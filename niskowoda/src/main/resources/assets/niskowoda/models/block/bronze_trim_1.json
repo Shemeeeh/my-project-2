@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_column",
+ "textures": {
+  "side": "niskowoda:block/bronze_trim_1",
+  "end": "niskowoda:block/bronze_tiles_1"
+ }
+}

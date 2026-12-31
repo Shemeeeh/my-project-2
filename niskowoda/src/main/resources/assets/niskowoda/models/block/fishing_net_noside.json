@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/template_glass_pane_noside",
+ "textures": {
+  "edge": "niskowoda:block/rope_lashing",
+  "pane": "niskowoda:block/fishing_net"
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/template_wall_side",
+ "textures": {
+  "wall": "niskowoda:block/cathedral_bricks"
+ }
+}

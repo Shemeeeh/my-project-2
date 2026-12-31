@@ -34,24 +34,24 @@ RAMPS = {
     'wet':      '4b4650 5c5559 6c6362 7b716c 897e76 988c81 b0a595',
     'silt':     '1c1b24 26252e 302f38 3a3942 46454c 57555a 77757a',
     'pebble':   '4c4a55 646069 7b757a 918a8a a59d98 b9b1a7 d0c8bb',
-    'mussel':   '1a1d2a 252b3c 323b50 444f65 5f6b7d 87919b b4bcc0',
+    'mussel':   '1d1f29 292d39 383f4c 4c545f 687079 8f959a b9bdbd',
     'nacre':    '7d7f92 9a9cab b5b6bf cccbce dcd9d6 e8e4dc f3efe5',
     'bone':     '6d6874 8b8589 a49d9b b8b1aa c8c1b7 d6d0c4 e6e1d5',
     'mauve':    '4f4458 695a6c 82707f 988692 aa99a0 bcadae d0c4c0',
-    'kelp':     '1f2a2c 2b3a36 3a4c40 4c5f49 647553 838e63 aaae83',
-    'moss':     '2a3a3a 384d48 496254 5c7760 738c6d 90a47f b3bf9b',
+    'kelp':     '2a3339 374340 48544a 5a6552 6d765d 868a69 a8a688',
+    'moss':     '2f3d3e 3d504b 4d6355 607561 778a70 92a081 b3bb9b',
     'hull':     '29222c 3b3038 503f43 65504e 7a625b 92786c ae9684',
     'paint':    '3b5562 4e6f78 658a8c 7da19c 95b4aa aec6b8 c9d8c9',   # worn sea-green ship paint
     'cream':    '8d8089 aba09c c5baae d8cebf e6dece efe9dc f8f4ea',
-    'bronze':   '32262d 4a383b 654d47 806355 9a7b66 b5977d d2b99c',
+    'bronze':   '2f242c 48343a 664b46 856753 a48365 c4a582 e3cfae',
     'verdi':    '27464c 365e61 487874 5f9085 7ba797 9bbfac c1d8c5',
     'iron':     '23242d 32343e 444751 585b64 70737a 8e9093 b4b4b0',
     'pave':     '4b4a57 615f6a 777379 8b8585 9c9591 aca59d c3bcb0',
     'paveblue': '444b59 59626d 6f7a80 838d8f 959e9c a7aea8 bfc4ba',
     'paverose': '51475a 6a5c6b 82727a 978688 a99895 baaaa3 cec1b7',
     'grout':    '3a3944 4a4852 5a5760 6a666c 7b7679 8d8786 a29b97',
-    'deep':     '0d2230 123143 194357 235869 326f7c 4a8b92 74aeab',
-    'water':    '1b4656 27606e 367b84 4b9698 6bb0ab 97cbbf c9e6d8',
+    'deep':     '1d2d39 263c4a 33505e 446975 5a8088 7b9ea0 a3c0b8',
+    'water':    '2a4a57 3a626e 4c7d86 659899 84b2ad aaccc0 d0e7da',
     'foam':     '6fa5a8 8ebdb9 aed2ca cae3da deeee6 ecf5ee f8fbf5',
     'crypt':    '181923 232530 2f323e 3c404d 4c505c 60636c 7c7e82',
     'plankton': '1f5563 2c7a86 42a0a5 66c2bf 93dcd2 bdeee1 e2faf0',
@@ -73,6 +73,7 @@ def _hex(s):
     s = s.replace(' ', '')
     return [tuple(int(s[i + k:i + k + 2], 16) for k in (0, 2, 4)) for i in range(0, len(s), 6)]
 RAMPS = {k: np.array(_hex(v), float) for k, v in RAMPS.items()}
+for _k in ('saltrose', 'saltsea'): RAMPS[_k] = RAMPS[_k] * .7 + RAMPS['salt'] * .3        # keep the street calm
 for _k, _v in RAMPS.items():
     assert _v.shape == (7, 3), _k
 NAMES = list(RAMPS)
@@ -136,6 +137,29 @@ def patches(key, n=4, frac=.3, small=4, w=16, h=16):
     return clean(f >= np.quantile(f, 1 - frac), small)
 
 
+def pool(key, n=3, frac=.25, small=6, soft=5.):
+    """A patch that fades out before the border, so variants can sit side by side without cut edges."""
+    f = noise(key, n)
+    t = np.minimum(np.arange(16), 15 - np.arange(16)) / soft
+    w = np.clip(np.minimum(t[:, None], t[None]), 0, 1) ** .6
+    f = f * w
+    return clean((f >= np.quantile(f, 1 - frac)) & (w > 0), small)
+
+
+def border(soft=4.):
+    """0 on the border texels, 1 in the middle"""
+    t = np.clip(np.minimum(np.arange(16), 15 - np.arange(16)) / soft, 0, 1)
+    return np.minimum(t[:, None], t[None])
+
+
+def shared(key, v, n=4, frac=.3, small=6, soft=4.):
+    """Patches that run on over the border: near it every variant follows the same field, inside each has its own."""
+    w = border(soft)
+    f = noise((key, 'all'), n) * (1 - w) + noise((key, v), n) * w
+    ref = noise((key, 'all'), n)
+    return clean(f >= np.quantile(ref, 1 - frac), small)
+
+
 def inner(m, margin=1):
     m = m.copy()
     m[:margin] = m[-margin:] = False
@@ -152,6 +176,25 @@ def edge(m, dx, dy):
     return m & ~shift(m, -dx, -dy)
 
 
+def pack(key, radii, gap=.3, tries=400, w=16, h=16):
+    """Round things thrown on a wrapping square, big ones first, never overlapping: [(x, y, r)]"""
+    r = rng('pack', key); out = []
+    for R in radii:
+        for _ in range(tries):
+            x, y = r.random() * w, r.random() * h
+            if all(math.hypot((x - a + w / 2) % w - w / 2, (y - b + h / 2) % h - h / 2) >= R + c + gap for a, b, c in out):
+                out.append((x, y, R)); break
+    return out
+
+
+def disc(x, y, R, w=16, h=16):
+    """wrapping mask of a disc and the slope field across it (-1 lit upper left .. +1 shaded lower right)"""
+    ys, xs = np.mgrid[0:h, 0:w] + .5
+    dx, dy = (xs - x + w / 2) % w - w / 2, (ys - y + h / 2) % h - h / 2
+    d = np.hypot(dx, dy)
+    return d <= R, d, (dx * .55 + dy * .85) / max(R, .1)
+
+
 def art(s):
     rows = [r for r in s.strip('\n').split('\n')]
     w = max(map(len, rows))
@@ -164,10 +207,11 @@ class Canvas:
         self.m = np.full((h, w), MID[mat])
         self.l = np.full((h, w), float(lv))
         self.a = np.full((h, w), 255)
+        self.soft = False                # True: half steps between ramp colours, for very calm surfaces
 
     def copy(self):
         c = Canvas.__new__(Canvas)
-        c.w, c.h, c.m, c.l, c.a = self.w, self.h, self.m.copy(), self.l.copy(), self.a.copy()
+        c.w, c.h, c.m, c.l, c.a, c.soft = self.w, self.h, self.m.copy(), self.l.copy(), self.a.copy(), self.soft
         return c
 
     # single texels
@@ -245,8 +289,11 @@ class Canvas:
                 self.add(i, j, corner)
 
     def rgba(self):
-        l = np.clip(np.floor(self.l + .5).astype(int), 0, 6)
-        rgb = TABLE[self.m, l]
+        if self.soft:
+            l = np.clip(np.floor(self.l * 2 + .5) / 2, 0, 6); i = np.minimum(l.astype(int), 5)
+            rgb = TABLE[self.m, i] * (1 - (l - i))[..., None] + TABLE[self.m, i + 1] * (l - i)[..., None]
+        else:
+            rgb = TABLE[self.m, np.clip(np.floor(self.l + .5).astype(int), 0, 6)]
         return np.dstack([rgb, self.a]).round().astype(np.uint8)
 
     def image(self):
@@ -255,7 +302,7 @@ class Canvas:
     def crop(self, x, y, w=16, h=16):
         c = self.copy()
         c.w, c.h = w, h
-        c.m, c.l, c.a = c.m[y:y + h, x:x + w], c.l[y:y + h, x:x + w], c.a[y:y + h, x:x + w]
+        c.m, c.l, c.a = c.m[y:y + h, x:x + w].copy(), c.l[y:y + h, x:x + w].copy(), c.a[y:y + h, x:x + w].copy()
         return c
 
     def flipped(self):
@@ -327,6 +374,17 @@ class Set:
         self.item(id, NS + id)
         self.block(id, kind, pl, en, **kw)
         return out
+
+    def upright(self, id, pl, en, texs, **kw):
+        """translucent cube without top and bottom: stacked over another kind of water no shelf shows through"""
+        out = []
+        for i, t in enumerate(texs):
+            el = [{'from': [0, 0, 0], 'to': [16, 16, 16], 'faces': {f: {'texture': '#all', 'cullface': f} for f in ('north', 'south', 'west', 'east')}}]
+            q = {'force_translucent': True, 'sprite': t}
+            out.append({'model': self.model(id + (f'_{i}' if i else ''), 'block', {'particle': q, 'all': q}, el)})
+        self.state(id, {'variants': {'': out}})
+        self.item(id, NS + id)
+        self.block(id, 'glass', pl, en, **kw)
 
     def pillar(self, id, pl, en, sides, ends, **kw):
         """sides[i], ends[i]: variants. axis y upright, x and z lying."""
@@ -424,21 +482,22 @@ class Set:
 
     # ---- everything to disk ----
     def write(self):
-        old = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else []
+        old = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}
+        old = old if isinstance(old, dict) else {k: None for k in old}
         for p, b in self.files.items():
             f = os.path.join(ASSETS, p)
             os.makedirs(os.path.dirname(f), exist_ok=True)
             if not os.path.exists(f) or open(f, 'rb').read() != b:
                 open(f, 'wb').write(b)
-        gone = [p for p in old if p not in self.files]
-        for p in gone:
+        gone = 0
+        for p, crc in old.items():                       # only what this script wrote itself and nobody has replaced since
             f = os.path.join(ASSETS, p)
-            if os.path.exists(f): os.remove(f)
-        json.dump(sorted(self.files), open(MANIFEST, 'w'), indent=0)
+            if p not in self.files and os.path.exists(f) and crc in (None, zlib.crc32(open(f, 'rb').read())): os.remove(f); gone += 1
+        json.dump({p: zlib.crc32(b) for p, b in sorted(self.files.items())}, open(MANIFEST, 'w'), indent=0)
         d = os.path.join(RES, 'data', 'niskowoda'); os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, 'blocks.json'), 'w') as f:
             f.write('[\n' + ',\n'.join('  ' + json.dumps(b) for b in self.blocks) + '\n]\n')
         json.dump({f'block.niskowoda.{k}': {'pl': v[0], 'en': v[1]} for k, v in self.names.items()},
                   open(os.path.join(HERE, 'blocks_names.json'), 'w'), indent=1, ensure_ascii=False)
         json.dump(self.family, open(os.path.join(HERE, 'blocks_families.json'), 'w'), indent=1)
-        print(f'{len(self.blocks)} blocks, {len(self.tex)} textures, {len(self.files)} files, removed {len(gone)}')
+        print(f'{len(self.blocks)} blocks, {len(self.tex)} textures, {len(self.files)} files, removed {gone}')

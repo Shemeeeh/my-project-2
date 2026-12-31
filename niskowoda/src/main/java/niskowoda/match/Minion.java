@@ -64,7 +64,7 @@ public final class Minion extends Unit {
 	private Unit pick() {
 		Unit best = null; double bs = 1e9;
 		for (Unit u : match.units()) {
-			if (!hostile(u) || u.kind == UnitKind.NEUTRAL) continue;
+			if (!hostile(u) || u.kind == UnitKind.NEUTRAL || u.model.isEmpty()) continue;
 			double d = reach(u); double see = u.kind == UnitKind.STRUCTURE ? type.range + 3 : 13;
 			if (d > see || Math.abs(u.pos.y - pos.y) > 8) continue;
 			if (u.status.has(Status.Type.INVULNERABLE) || u instanceof Structure st && st.locked()) continue;

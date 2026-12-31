@@ -1,0 +1,77 @@
+{
+ "multipart": [
+  {
+   "apply": {
+    "model": "niskowoda:block/fishing_net_post"
+   }
+  },
+  {
+   "apply": {
+    "model": "niskowoda:block/fishing_net_side"
+   },
+   "when": {
+    "north": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "niskowoda:block/fishing_net_side",
+    "y": 90
+   },
+   "when": {
+    "east": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "niskowoda:block/fishing_net_side_alt"
+   },
+   "when": {
+    "south": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "niskowoda:block/fishing_net_side_alt",
+    "y": 90
+   },
+   "when": {
+    "west": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "niskowoda:block/fishing_net_noside"
+   },
+   "when": {
+    "north": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "niskowoda:block/fishing_net_noside_alt"
+   },
+   "when": {
+    "east": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "niskowoda:block/fishing_net_noside_alt",
+    "y": 90
+   },
+   "when": {
+    "south": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "niskowoda:block/fishing_net_noside",
+    "y": 270
+   },
+   "when": {
+    "west": "false"
+   }
+  }
+ ]
+}

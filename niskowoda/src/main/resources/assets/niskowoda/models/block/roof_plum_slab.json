@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab",
+ "textures": {
+  "bottom": "niskowoda:block/roof_plum",
+  "top": "niskowoda:block/roof_plum",
+  "side": "niskowoda:block/roof_plum"
+ }
+}

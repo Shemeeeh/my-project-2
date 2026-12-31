@@ -1,0 +1,39 @@
+# every screen of the interface once
+lobby
+wait 60
+shot u0_lobby
+cmd sandbox hopsa
+joined
+wait 45
+cmd god
+cmd amber 5200
+cmd item harpun
+cmd item kalosze
+cmd item skorupa_pustelnika
+cmd level 5
+wait 30
+shot u1_hud
+hold 1 4
+wait 8
+shot u2_hud_cooldown
+screen shop
+wait 10
+shot u3_shop
+screen none
+wait 5
+screen map
+wait 5
+shot u4_map
+screen none
+cmd kill krynia
+wait 12
+shot u5_feed
+cmd smash b south small
+wait 12
+shot u6_event
+cmd hurt 700
+wait 6
+shot u7_low
+cmd win a
+wait 160
+shot u8_result

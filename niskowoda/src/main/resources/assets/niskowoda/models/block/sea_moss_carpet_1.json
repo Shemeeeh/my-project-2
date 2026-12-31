@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/carpet",
+ "textures": {
+  "wool": "niskowoda:block/sea_moss_1"
+ }
+}

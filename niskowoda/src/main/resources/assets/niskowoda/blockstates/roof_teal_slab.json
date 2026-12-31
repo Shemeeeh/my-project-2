@@ -1,0 +1,46 @@
+{
+ "variants": {
+  "type=bottom": [
+   {
+    "model": "niskowoda:block/roof_teal_slab"
+   },
+   {
+    "model": "niskowoda:block/roof_teal_slab_1"
+   },
+   {
+    "model": "niskowoda:block/roof_teal_slab_2"
+   },
+   {
+    "model": "niskowoda:block/roof_teal_slab_3"
+   }
+  ],
+  "type=double": [
+   {
+    "model": "niskowoda:block/roof_teal"
+   },
+   {
+    "model": "niskowoda:block/roof_teal_1"
+   },
+   {
+    "model": "niskowoda:block/roof_teal_2"
+   },
+   {
+    "model": "niskowoda:block/roof_teal_3"
+   }
+  ],
+  "type=top": [
+   {
+    "model": "niskowoda:block/roof_teal_slab_top"
+   },
+   {
+    "model": "niskowoda:block/roof_teal_slab_top_1"
+   },
+   {
+    "model": "niskowoda:block/roof_teal_slab_top_2"
+   },
+   {
+    "model": "niskowoda:block/roof_teal_slab_top_3"
+   }
+  ]
+ }
+}

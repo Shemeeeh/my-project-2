@@ -137,6 +137,35 @@ public final class Draw {
 		if (m.hasGlow) out.submitCustomGeometry(stack, RenderTypes.eyes(m.glowTexture), (pose, vc) -> p.draw(vc, Pose.GLOW, x, y, z, color, FULL, OverlayTexture.NO_OVERLAY));
 	}
 
+	// ================================================================ real blocks
+
+	/** Faces of a block state, 21 numbers each: four corners around the block's centre, four uv pairs, and the side (6 = inside the block, no neighbour can hide it). */
+	private static final Map<BlockState, float[]> BLOCKS = new HashMap<>(); private static Object blocksOf;
+	private final org.joml.Vector3f corner = new org.joml.Vector3f(), face = new org.joml.Vector3f();
+
+	private static float[] faces(BlockState s) {
+		var set = Minecraft.getInstance().getModelManager().getBlockStateModelSet(); if (blocksOf != set) { BLOCKS.clear(); blocksOf = set; }
+		return BLOCKS.computeIfAbsent(s, k -> {
+			var parts = new java.util.ArrayList<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart>(); set.get(k).collectParts(net.minecraft.util.RandomSource.create(42), parts); float[] f = new float[0];
+			for (var part : parts) for (int side = 0; side < 7; side++) for (var q : part.getQuads(side == 6 ? null : net.minecraft.core.Direction.values()[side])) {
+				int n = f.length; f = Arrays.copyOf(f, n + 21); f[n + 20] = side == 6 ? 6 + q.direction().ordinal() : side;
+				for (int i = 0; i < 4; i++) { var c = q.position(i); f[n + i * 3] = c.x() - 0.5f; f[n + i * 3 + 1] = c.y() - 0.5f; f[n + i * 3 + 2] = c.z() - 0.5f; f[n + 12 + i * 2] = net.minecraft.client.model.geom.builders.UVPair.unpackU(q.packedUV(i)); f[n + 13 + i * 2] = net.minecraft.client.model.geom.builders.UVPair.unpackV(q.packedUV(i)); }
+			}
+			return f;
+		});
+	}
+
+	/** A real block as it stands in the world, centred on a point, turned and scaled. {@code sides} has one bit per Direction ordinal for the faces that may be seen, 63 = all. Light from {@link #light}. */
+	public void block(BlockState s, Vec3 at, org.joml.Quaternionfc turn, float scale, int sides, int light, int color) {
+		boolean solid = (color >>> 24) > 250; Batch t = batch(solid ? Mat.CUTOUT : Mat.SOFT, net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS); float[] f = faces(s); float ox = (float) (at.x - cam.x), oy = (float) (at.y - cam.y), oz = (float) (at.z - cam.z);
+		for (int k = 0; k < f.length; k += 21) {
+			int side = (int) f[k + 20]; if (side < 6 && (sides >> side & 1) == 0) continue; var n = net.minecraft.core.Direction.values()[side % 6].getUnitVec3f(); turn.transform(n.x(), n.y(), n.z(), face); corner.set(f[k], f[k + 1], f[k + 2]).mul(scale); turn.transform(corner);
+			if (face.x * (ox + corner.x) + face.y * (oy + corner.y) + face.z * (oz + corner.z) > 0 && side < 6) continue; // turned away
+			float shade = 0.6f * face.x * face.x + 0.8f * face.z * face.z + (face.y > 0 ? 1 : 0.5f) * face.y * face.y; int c = color & 0xFF000000 | Math.round((color >> 16 & 255) * shade) << 16 | Math.round((color >> 8 & 255) * shade) << 8 | Math.round((color & 255) * shade);
+			for (int i = 0; i < 4; i++) { corner.set(f[k + i * 3], f[k + i * 3 + 1], f[k + i * 3 + 2]).mul(scale); turn.transform(corner); t.add(ox + corner.x, oy + corner.y, oz + corner.z, f[k + 12 + i * 2], f[k + 13 + i * 2], c, light, 0, 1, 0); }
+		}
+	}
+
 	/** Tinted full-bright shell over a pose, for status effects. The texture is stretched over the model's own uv. */
 	public void shell(Pose p, Vec3 at, Identifier texture, int color) { float x = (float) (at.x - cam.x), y = (float) (at.y - cam.y), z = (float) (at.z - cam.z); out.submitCustomGeometry(stack, RenderTypes.eyes(texture), (pose, vc) -> p.draw(vc, Pose.BASE, x, y, z, color, FULL, OverlayTexture.NO_OVERLAY)); }
 

@@ -1,0 +1,174 @@
+lobby
+cmd sandbox sirkiel
+joined
+wait 45
+cmd tp -20 77 -44
+wait 15
+look -90 5
+units hero
+cam around me 6 0.4 30
+wait 12
+shot s01_idle
+cam off
+cmd bring 4 0 0 20
+wait 12
+face 4
+units hero
+log primary: hold until about 20 blocks, then let go
+hold p 10
+wait 6
+shot s02_opening
+wait 8
+shot s03_shot
+units hero
+self
+wait 14
+hold p 21
+wait 18
+shot s04_far
+wait 8
+self
+units hero
+log fixed radius
+wait 12
+hold p 10
+wait 24
+cmd bring 4 0 0 19.9
+wait 10
+hold s 34
+wait 12
+shot s05_fixed
+wait 14
+shot s06_fixed_shot
+wait 14
+units hero
+self
+log walk a loop: line and figure
+cmd bring 4 3.5 0 3.5
+look -90 12
+move 1 0
+wait 26
+shot s07_line
+look 0 12
+wait 26
+look 90 12
+wait 26
+look 180 12
+wait 12
+shot s08_closing
+wait 14
+shot s09_closed
+wait 4
+move off
+cam around me 9 7 200
+wait 2
+shot s10_figure
+units hero
+self
+cam off
+wait 90
+log half turns
+cmd ready
+cmd tp -20 77 -44
+look -90 8
+cmd bring 4 0 0 10
+wait 12
+hold 1 12
+wait 8
+shot s11_aim_turn
+wait 7
+cam around me 10 6 150
+wait 2
+shot s12_turn
+wait 3
+shot s13_turn
+wait 6
+shot s14_landed
+tap 1
+wait 5
+shot s15_turn2
+wait 10
+shot s16_circle
+units hero
+self
+cam off
+wait 60
+log cord to an ally, then to a pin
+cmd ready
+cmd tp -20 77 -44
+look -90 6
+cmd bring 1 -1 0 12
+cmd bring 4 5 0 7
+wait 12
+face 1
+hold 2 12
+wait 8
+shot s17_aim_cord
+wait 12
+shot s18_cord
+units hero
+cmd bring 4 0 0 6
+wait 6
+shot s19_trip
+units hero
+wait 75
+cmd ready
+look -90 9
+hold 2 4
+wait 14
+cam around me 9 1.5 120
+wait 2
+shot s20_pin
+cam off
+wait 60
+log rubber
+cmd ready
+cmd bring 4 0 0 10
+wait 10
+face 4
+hold 3 12
+wait 10
+shot s21_aim_rubber
+wait 10
+shot s22_rubber
+wait 7
+shot s23_rub
+wait 6
+shot s24_rub
+units hero
+wait 40
+log ultimate
+cmd levels 6
+cmd ready
+cmd bring 4 2 0 4
+cmd bring 5 -3 0 5
+wait 12
+units hero
+look -90 14
+hold 4 10
+wait 7
+shot s25_aim_ult
+wait 10
+shot s26_drawing
+wait 8
+cam around me 15 9 160
+wait 3
+shot s27_drawing
+wait 6
+shot s28_closed
+wait 6
+shot s29_rim
+units hero
+cam off
+wait 6
+face 4
+hold s 30
+wait 10
+shot s30_fixed_at_rim
+wait 20
+units hero
+self
+cam around me 5 1 20
+play me ult
+wait 10
+shot s31_face

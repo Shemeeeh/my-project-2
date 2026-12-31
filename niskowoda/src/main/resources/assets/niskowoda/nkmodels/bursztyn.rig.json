@@ -1,0 +1,10 @@
+{
+	"scale": 1,
+	"translucent_bones": ["zywica", "kaluza"],
+	"look": [],
+	"springs": [],
+	"sockets": {"overhead": {"bone": "root", "pos": [0, 13, 0]}, "chest": {"bone": "root", "pos": [0, 4.5, 0]}},
+	"aim_bones": [],
+	"hidden": [],
+	"stride": 1.6
+}

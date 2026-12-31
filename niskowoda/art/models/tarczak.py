@@ -62,11 +62,11 @@ head = fish.bone('head', (0, 16, 1.5), (9, 8, -5))
 MAW = ramp('#4a3339', n=4, dark=.12, light=.08)
 head.cube((-3, 15.8, -4.6), (6, 6.2, 8), skin)
 head.cube((-2.5, 16.8, -7.2), (5, 4.4, 4), skin, rot=(-6, 0, 0)).paint('down', lambda t: t.set(t.u > -1, ramp=MAW, level=.4, lock=True))
-head.cube((-1.5, 17.2, -8.8), (3, 2.8, 2), skin, rot=(-10, 0, 0)).art('north', 'n.n', {'n': (BACK, 1)}, at=(0, 1))
+head.cube((-1.5, 17.2, -8.8), (3, 2.8, 2), skin, rot=(-10, 0, 0))
 m.decal(-band('y', 0, 20.4, tilt=(0, .12)), ramp=BACK, bones='head', space='bone', mats=[skin])
 jaw = head.bone('jaw', (0, 16.2, -1.5), (3, 0, 0))                    # the lower lip sticks out: herrings always look offended
-jaw.cube((-2.8, 14.4, -7), (5.6, 2.2, 6), belly).paint('up', lambda t: t.set(t.u > -1, ramp=MAW, level=.3, lock=True))
-jaw.cube((-2.1, 14.8, -9.8), (4.2, 2.4, 3.4), belly, rot=(5, 0, 0)).paint('up', lambda t: t.set((t.v > 0) & (t.u > 0) & (t.u < t.w - 1), ramp=MAW, level=.4, lock=True))
+jaw.cube((-2.7, 14.7, -7), (5.4, 1.9, 6), belly).paint('up', lambda t: t.set(t.u > -1, ramp=MAW, level=.3, lock=True))
+jaw.cube((-2.1, 15.2, -9.8), (4.2, 2, 3.6), belly, rot=(5, 0, 0)).paint('up', lambda t: t.set((t.v > 0) & (t.u > 0) & (t.u < t.w - 1), ramp=MAW, level=.4, lock=True))
 head.plane((0, 21, -1.6), (0, 4, 6), fin, rot=(-4, 0, 0)).art('west', """
 xxxx.x
 xxx..x
@@ -150,14 +150,14 @@ for s, x, mt in (('l', -2.6, rubber), ('r', 2.6, leather)):
 m.decal(band('y', -1, 1), ramp='#d2bf98', level=.1, bones=['boot_l', 'boot_r'])
 
 # ---------------------------------------------------------------- team rag: scarf round the neck, pennon on the fork
-tc = fish.bone('team_cloth', (0, 15.5, 4))
-tc.cube((-4.2, 13.8, -3.4), (8.4, 2.6, 9), rag, rot=(7, 0, 4))
+tc = barrel.bone('team_cloth', (0, 15.5, 4))
+tc.cube((-4.3, 13.9, -3.4), (8.6, 2.6, 9), rag, rot=(3, 0, 4))
 tc.cube((-1.6, 13.4, 5.4), (3.2, 3, 1.5), rag, rot=(0, 0, 8))
 tc.plane((-3.2, 7, 6.6), (4, 7, 0), torn, rot=(14, 0, -10))
 m.spring('team_cloth', stiffness=130, damping=10, gravity=0, drag=.4, max=10)
 pn = f.bone('team_cloth_2', (9, 17, -2.2), (0, 0, 0))
 pn.plane((9, 15.4, -2.2), (0, 4, 7), mat.cloth(RAG, folds=0, weave=0, level=.68, flow='z'), rot=(0, 0, 0)).paint('west', lambda t: t.cut((t.pos[..., 2] > 3) & (abs(t.v - 1.5) < 1)))
-m.spring('team_cloth_2', stiffness=70, damping=6, gravity=.1, drag=1, max=40)
+m.spring('team_cloth_2', stiffness=42, damping=5, gravity=.45, drag=1, max=75)
 
 m.look('head', .5, .4)
 m.socket('head', 'head', (0, 19, -2))
@@ -166,6 +166,95 @@ m.socket('overhead', 'root', (0, 28, 0))
 m.socket('muzzle', 'fork', (9, 24, -2.8))
 m.socket('feet', 'root', (0, 0, 0))
 
-c = m.clip('idle', 3.2, loop=True)
-c.sway('body', 'y', .3, 1.6, channel='pos')
+
+# ================================================================ animation
+def blink(c, *ts):
+    for t in ts:
+        for b in ('lid_l', 'lid_r'):
+            c.scale(b, [(t, 1, 'linear'), (t + .05, (1, 4.2, 1), 'out_quad'), (t + .11, (1, 4.2, 1), 'linear'), (t + .2, 1, 'in_out_sine')])
+
+
+def gulp(c, t, deep=16):
+    c.rot('jaw', [(t, (0, 0, 0)), (t + .09, (-deep, 0, 0), 'out_quad'), (t + .2, (3, 0, 0), 'in_out_sine'), (t + .3, (0, 0, 0))])
+
+
+# idle: stands at attention, loses its nerve, ducks behind the lid, peeps over it, pretends nothing happened
+c = m.clip('idle', 4.0, loop=True)
+c.sway('body', 'y', .25, 1.0, channel='pos').sway('body', 'z', 1.2, 4.0)
+c.sway('fish', 'x', 1.5, 2.0, phase=.2).sway('fork', 'z', 1.5, 2.0, phase=.3)
+D = dict(rot=(6, 0, 0), pos=(0, -4.2, 0))
+c.key(0, {'fish': {'pos': (0, 0, 0), 'rot': (0, 0, 0)}, 'head': (0, 0, 0), 'arm_l': (0, 0, 0), 'hand_l': (0, 0, 0), 'eye_l': (0, 0, 0), 'eye_r': (0, 0, 0)})
+c.key(1.1, {'fish': {'pos': (0, 0, 0), 'rot': (0, 0, 0)}, 'head': (2, -18, 0), 'arm_l': (0, 0, 0), 'hand_l': (0, 0, 0)})
+c.key(1.6, {'fish': {'pos': (0, 0, 0), 'rot': (0, 0, 0)}, 'head': (0, -16, 0), 'arm_l': (0, 0, 0), 'hand_l': (0, 0, 0)})
+c.key(1.78, {'fish': D, 'head': (-8, 0, 0), 'arm_l': (6, 0, 0), 'hand_l': (8, 0, 0)}, 'out_cubic')
+c.key(2.25, {'fish': D, 'head': (-8, 0, 0), 'arm_l': (6, 0, 0), 'hand_l': (8, 0, 0)})
+c.key(2.7, {'fish': dict(rot=(3, 0, 0), pos=(0, -2.2, 0)), 'head': (4, 22, 4), 'arm_l': (4, 0, 0), 'hand_l': (4, 0, 0)}, 'out_back')
+c.key(3.1, {'fish': dict(rot=(3, 0, 0), pos=(0, -2.0, 0)), 'head': (4, 20, 4), 'arm_l': (4, 0, 0), 'hand_l': (4, 0, 0)})
+c.key(3.6, {'fish': {'pos': (0, 0, 0), 'rot': (0, 0, 0)}, 'head': (0, 0, 0), 'arm_l': (0, 0, 0), 'hand_l': (0, 0, 0)}, 'in_out_sine')
+gulp(c, .5)
+gulp(c, 1.62, 26)
+gulp(c, 3.2)
+blink(c, .85, 2.3, 2.62, 3.55)
+
+# run: tiny furious steps, the barrel rolls from boot to boot
+c = m.clip('run', .325, loop=True)
+c.sway('body', 'z', 8, .325, phase=.0).sway('body', 'y', .9, .1625, bias=.4, phase=.1, channel='pos').sway('body', 'y', 6, .325, phase=.25).sway('body', 'x', 2, .1625, bias=-9)
+c.sway('fish', 'z', -6, .325, phase=.12).sway('fish', 'y', .5, .1625, phase=.35, channel='pos').sway('head', 'z', -5, .325, phase=.2).sway('head', 'x', 4, .1625, bias=9, phase=.3)
+c.sway('jaw', 'x', 5, .1625, bias=-6).sway('arm_l', 'x', 4, .1625, bias=5).sway('hand_l', 'x', 4, .1625, phase=.2)
+c.sway('arm_r', 'x', 6, .1625, bias=6).sway('hand_r', 'x', 6, .1625, bias=-20, phase=.25).sway('fork', 'z', 5, .325, phase=.25)
+for s_, ph in (('l', 0), ('r', .5)):
+    c.step(['boot_' + s_], phase=ph, duty=.5, lift=3.2, toe=26, mode='slide')
+
+REST = {b: dict(rot=(0, 0, 0), pos=(0, 0, 0)) for b in ('body', 'fish', 'boot_l', 'boot_r')}
+REST.update({b: (0, 0, 0) for b in ('head', 'jaw', 'arm_l', 'hand_l', 'arm_r', 'hand_r', 'shield')})
+m.pose('home', REST)
+
+# attack: eyes shut, fork first
+m.pose('aim', {'body': dict(rot=(9, -24, 0), pos=(0, -1, 3.2)), 'fish': dict(rot=(4, 0, 0), pos=(0, -2.6, 0)), 'head': (-4, 16, 0), 'arm_r': (0, -42, 6), 'hand_r': (-84, 58, 0),
+               'arm_l': (8, 10, 0), 'hand_l': (4, 0, 0), 'boot_r': dict(pos=(0, 0, 2.5), rot=(0, 0, 0)), 'jaw': (4, 0, 0), 'boot_l': dict(pos=(0, 0, -1), rot=(0, 0, 0)), 'shield': (0, 0, 0)})
+m.pose('jab', {'body': dict(rot=(-17, 26, 3), pos=(0, .6, -6)), 'fish': dict(rot=(-14, 0, 0), pos=(0, 1.4, 0)), 'head': (14, -14, -6), 'arm_r': (0, 58, 4), 'hand_r': (-76, -82, 0),
+               'arm_l': (6, 14, 0), 'hand_l': (6, -44, 0), 'boot_r': dict(pos=(0, 1.4, -1), rot=(-34, 0, 0)), 'boot_l': dict(pos=(0, 0, -6.5), rot=(0, 0, 0)), 'jaw': (-30, 0, 0), 'shield': (0, 0, 0)})
+c = m.clip('attack', .95)
+c.key(0, 'home').key(.20, 'aim', 'out_cubic').key(.32, 'aim', 'linear', amount=1.10).key(.40, 'jab', 'in_quart').key(.52, 'jab', 'out_quad', amount=.9).key(.95, 'home', 'in_out_sine')
+c.shake('fork', (0, 0, 9), freq=16, start=.40, end=.8).mark('hit', .40)
+for b in ('lid_l', 'lid_r'):
+    c.scale(b, [(0, 1), (.24, 1, 'linear'), (.30, (1, 4.2, 1), 'out_quad'), (.55, (1, 4.2, 1), 'linear'), (.68, 1, 'in_out_sine')])
+
+# attack_2: the lid does the talking
+m.pose('tuck', {'body': dict(rot=(6, 30, 0), pos=(0, -1.8, 3.4)), 'fish': dict(rot=(8, 0, 0), pos=(0, -4.6, 0)), 'head': (-10, -20, 0), 'arm_l': (4, 26, 0), 'hand_l': (6, 14, 0),
+                'arm_r': (0, -20, -10), 'hand_r': (-14, 0, -8), 'boot_l': dict(pos=(0, 0, 3), rot=(0, 0, 0)), 'boot_r': dict(pos=(0, 0, 0), rot=(0, 0, 0)), 'jaw': (0, 0, 0), 'shield': (0, 0, 0)})
+m.pose('bash', {'body': dict(rot=(-14, -30, -4), pos=(0, 2.4, -7.5)), 'fish': dict(rot=(-8, 0, 0), pos=(0, 1.6, 0)), 'head': (10, 24, 6), 'arm_l': (16, -12, 0), 'hand_l': (10, 26, 0),
+                'arm_r': (0, -46, -16), 'hand_r': (-30, 0, -24), 'boot_l': dict(pos=(0, 2.6, -7), rot=(20, 0, 0)), 'boot_r': dict(pos=(0, 1.4, -3), rot=(-40, 0, 0)), 'jaw': (-34, 0, 0), 'shield': (6, 14, 6)})
+m.pose('thud', {'body': dict(rot=(-4, -14, 0), pos=(0, -1.2, -6)), 'boot_l': dict(pos=(0, 0, -6), rot=(0, 0, 0)), 'boot_r': dict(pos=(0, 0, -4), rot=(0, 0, 0))}, base='bash')
+c = m.clip('attack_2', .95)
+c.key(0, 'home').key(.22, 'tuck', 'out_cubic').key(.31, 'tuck', 'linear', amount=1.08).key(.40, 'bash', 'in_cubic').key(.52, 'thud', 'in_quad').key(.62, 'thud', 'out_quad', amount=.92).key(.95, 'home', 'in_out_sine')
+c.shake('shield', (7, 0, 9), freq=15, start=.40, end=.85).mark('hit', .40)
+
+# hit: everything that can hide, hides
+c = m.clip('hit', .38)
+c.key(0, 'home').key(.07, {'body': dict(rot=(12, 0, 7), pos=(0, .4, 2.2)), 'fish': dict(rot=(4, 0, 0), pos=(0, -4, 0)), 'head': (-12, 0, -10), 'jaw': (-26, 0, 0), 'arm_l': (10, 8, 0), 'arm_r': (-30, 0, 0), 'hand_r': (-10, 0, 0)}, 'out_quart')
+c.key(.38, 'home', 'out_back', only=['body', 'fish', 'head', 'jaw', 'arm_l', 'arm_r', 'hand_r'])
+
+# death: the barrel falls on its back, the herring spills out for one last gulp, the painted face looks at the moon
+c = m.clip('death', 1.15)
+c.key(0, 'home').key(.12, {'body': dict(rot=(-8, 0, -8), pos=(0, 2.5, 0)), 'fish': dict(rot=(-6, 0, 0), pos=(0, 3.5, 0)), 'head': (20, 0, 10), 'jaw': (-40, 0, 0), 'arm_l': (-10, -20, 0), 'hand_l': (0, 0, 0),
+                                   'arm_r': (0, 0, 40), 'hand_r': (0, 0, 0), 'boot_l': dict(pos=(0, 2, 0), rot=(-14, 0, 0)), 'boot_r': dict(pos=(0, 2.4, 0), rot=(16, 0, 0)), 'shield': (0, 0, 0)}, 'out_cubic')
+DOWN = {'body': dict(rot=(88, 0, 4), pos=(0, .6, 4)), 'fish': dict(rot=(0, 0, 0), pos=(0, .5, 1)), 'head': (66, 0, 12), 'jaw': (-34, 0, 0), 'arm_l': (-14, 20, 0), 'hand_l': (-34, 0, 0),
+        'arm_r': (14, -30, -38), 'hand_r': (12, 0, -42), 'boot_l': dict(pos=(-1, 2.2, 1), rot=(74, 14, 0)), 'boot_r': dict(pos=(1, .8, 1), rot=(84, -18, 0)), 'shield': (4, 0, 12)}
+m.pose('down', DOWN)
+c.key(.52, 'down', 'in_quad').key(.64, {'body': dict(rot=(80, 0, -3), pos=(0, 1.8, 4))}, 'out_quad').key(.76, {'body': DOWN['body']}, 'in_quad')
+c.rot('jaw', [(.60, (-34, 0, 0)), (.70, (0, 0, 0)), (.82, (-28, 0, 0), 'out_quad'), (.95, (0, 0, 0)), (1.03, (-10, 0, 0)), (1.12, (0, 0, 0))])
+for b in ('lid_l', 'lid_r'):
+    c.scale(b, [(0, 1), (.8, 1, 'linear'), (1.05, (1, 4.2, 1), 'in_out_sine')])
+c.shake('boot_l', (14, 0, 0), freq=5, start=.52, end=1.15).shake('boot_r', (-16, 0, 0), freq=6, start=.52, end=1.15).shake('hand_l', (9, 0, 8), freq=7, start=.52, end=1.1).mark('thud', .52)
+
+# spawn: the fork first, then two eyes, then a decision
+c = m.clip('spawn', 1.2)
+c.key(0, 'home').pos('root', [(0, (0, -27, 0)), (.18, (0, -13.5, 0), 'out_cubic'), (.55, (0, -12, 0)), (.64, (0, -13.2, 0), 'in_out_sine'), (.84, (0, 3.6, 0), 'out_cubic'), (.96, (0, 0, 0), 'in_quad'), (1.2, (0, 0, 0))])
+c.rot('root', [(0, (0, -30, 0)), (.18, (0, -10, 0)), (.55, (0, 0, 0)), (1.2, (0, 0, 0))]).shake('root', (0, 0, 5), freq=9, start=0, end=.4)
+c.rot('head', [(0, (10, 0, 0)), (.2, (6, 34, 0)), (.32, (6, 34, 0)), (.44, (6, -34, 0)), (.55, (6, -30, 0)), (.7, (0, 0, 0)), (1.2, (0, 0, 0))])
+c.squash('body', [(0, 1), (.84, 1.08), (.99, .78, 'out_quad'), (1.1, 1.07), (1.2, 1)]).shake('barrel', (0, 9, 0), freq=11, start=.9, end=1.2)
+c.rot('boot_l', [(0, (0, 0, 0)), (.7, (0, 0, 0)), (.82, (-30, 0, 0)), (.96, (0, 0, 0))]).rot('boot_r', [(0, (0, 0, 0)), (.7, (0, 0, 0)), (.82, (26, 0, 0)), (.96, (0, 0, 0))])
+c.mark('peek', .18).mark('land', .96)
+blink(c, .3, .5)
 m.save()

@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab_top",
+ "textures": {
+  "bottom": "niskowoda:block/crypt_tiles",
+  "top": "niskowoda:block/crypt_tiles",
+  "side": "niskowoda:block/crypt_tiles"
+ }
+}

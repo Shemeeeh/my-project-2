@@ -13,7 +13,7 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 OUT = os.path.join(ROOT, 'art', 'preview')
 ROOTS = {'niskowoda': os.path.join(ROOT, 'src/main/resources/assets/niskowoda'), 'minecraft': '/opt/mcdata/assets/minecraft'}
 FACES = {'down': (0, -1, 0), 'up': (0, 1, 0), 'north': (0, 0, -1), 'south': (0, 0, 1), 'west': (-1, 0, 0), 'east': (1, 0, 0)}
-SHADE = {'up': (1.04, 1.0, .95), 'down': (.50, .50, .58), 'south': (.93, .88, .82), 'north': (.80, .77, .76), 'east': (.66, .66, .74), 'west': (.70, .69, .75)}
+SHADE = {'up': (1.04, 1.0, .95), 'down': (.50, .50, .58), 'south': (.97, .94, .90), 'north': (.80, .77, .76), 'east': (.66, .66, .74), 'west': (.70, .69, .75)}
 try: FONT = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 11)
 except OSError: FONT = ImageFont.load_default()
 

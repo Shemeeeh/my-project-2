@@ -42,6 +42,8 @@ public final class Match {
 	private final List<Projectile> projectiles = new ArrayList<>(), freshProjectiles = new ArrayList<>();
 	private final List<Zone> zones = new ArrayList<>(), freshZones = new ArrayList<>();
 	public int tick;
+	/** Unit whose rules are running right now; temporary blocks remember it as their maker. */
+	public Unit acting;
 	/** People without a hero. */
 	public final List<ServerPlayer> watchers = new ArrayList<>();
 	private int ids = 1;
@@ -64,10 +66,10 @@ public final class Match {
 		flushNew();
 		view = new ArrayList<>(units);
 		director.tick();
-		for (Unit u : view) if (!u.removed) { u.baseTick(); if (!u.removed && (!u.dead || u instanceof Hero)) u.tick(); }
+		for (Unit u : view) if (!u.removed) { acting = u; u.baseTick(); if (!u.removed && (!u.dead || u instanceof Hero)) u.tick(); }
 		flushNew(); view = new ArrayList<>(units);
-		for (Projectile p : new ArrayList<>(projectiles)) if (!p.dead) p.tick();
-		for (Zone z : new ArrayList<>(zones)) z.tick();
+		for (Projectile p : new ArrayList<>(projectiles)) if (!p.dead) { acting = p.src; p.tick(); }
+		for (Zone z : new ArrayList<>(zones)) { acting = z.src; z.tick(); }
 		projectiles.removeIf(p -> p.dead); zones.removeIf(z -> z.dead);
 		blocks.tick();
 		separate();
@@ -230,7 +232,11 @@ public final class Match {
 
 	// ================================================================ damage and death
 
+	/** Called after every hit in the match. For kits that react to other people's damage; added once, in the kit's constructor. */
+	public final List<Consumer<Dmg>> hitWatchers = new ArrayList<>();
+
 	public void onDamage(Dmg d) {
+		for (Consumer<Dmg> w : hitWatchers) w.accept(d);
 		if (d.src instanceof Hero s) {
 			if (d.dst instanceof Hero v) hurtBy.computeIfAbsent(v, k -> new HashMap<>()).put(s, tick);
 			if (s.player != null && d.dealt >= 0.5f) mail(s, b -> { b.writeByte(Net.DAMAGE); b.writeByte(0); b.writeVarInt(d.dst.id); b.writeFloat(d.dealt); b.writeByte(d.type.ordinal() | (d.weak ? 16 : 0) | (d.dst.hp <= 0 ? 32 : 0)); Net.vec(b, d.at); b.writeUtf(d.tag); });

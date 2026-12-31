@@ -1,0 +1,49 @@
+{
+ "variants": {
+  "type=bottom": [
+   {
+    "model": "niskowoda:block/paving_slab"
+   },
+   {
+    "model": "niskowoda:block/paving_slab_1"
+   },
+   {
+    "model": "niskowoda:block/paving_slab_2"
+   },
+   {
+    "model": "niskowoda:block/paving_slab_3"
+   }
+  ],
+  "type=double": [
+   {
+    "model": "niskowoda:block/paving"
+   },
+   {
+    "model": "niskowoda:block/paving_1"
+   },
+   {
+    "model": "niskowoda:block/paving_2"
+   },
+   {
+    "model": "niskowoda:block/paving_3"
+   },
+   {
+    "model": "niskowoda:block/paving_4"
+   }
+  ],
+  "type=top": [
+   {
+    "model": "niskowoda:block/paving_slab_top"
+   },
+   {
+    "model": "niskowoda:block/paving_slab_top_1"
+   },
+   {
+    "model": "niskowoda:block/paving_slab_top_2"
+   },
+   {
+    "model": "niskowoda:block/paving_slab_top_3"
+   }
+  ]
+ }
+}

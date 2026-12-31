@@ -1,0 +1,17 @@
+{
+	"scale": 1,
+	"translucent_bones": [],
+	"look": [{"bone": "head", "yaw": 0.5, "pitch": 0.4}, {"bone": "neck", "yaw": 0.2, "pitch": 0.1}],
+	"springs": [
+		{"bone": "team_cloth_2", "stiffness": 46, "damping": 5, "gravity": 0.2, "drag": 1, "max": 50, "inertia": 1, "dir": [0.2062, -0.5233, 0.8269], "len": 6.6888},
+		{"bone": "team_cloth", "stiffness": 120, "damping": 9, "gravity": 0, "drag": 0.4, "max": 8, "inertia": 1, "dir": [0, -0.8108, -0.5854], "len": 1.5},
+		{"bone": "lina1", "stiffness": 70, "damping": 6, "gravity": 0.5, "drag": 0.5, "max": 50, "inertia": 1, "dir": [0, -0.2683, 0.9633], "len": 13.0302},
+		{"bone": "lina2", "stiffness": 57.75, "damping": 6, "gravity": 0.5, "drag": 0.5, "max": 50, "inertia": 1, "dir": [0, -0.1469, 0.9891], "len": 10.4802},
+		{"bone": "lina3", "stiffness": 45.5, "damping": 6, "gravity": 0.5, "drag": 0.5, "max": 50, "inertia": 1, "dir": [0, 0, 1], "len": 7.7042},
+		{"bone": "kotwica", "stiffness": 60, "damping": 6, "gravity": 0.6, "drag": 0.3, "max": 45, "inertia": 1, "dir": [0, 0, 1], "len": 4.8587}
+	],
+	"sockets": {"head": {"bone": "head", "pos": [0, 33, -18]}, "chest": {"bone": "hull", "pos": [0, 18, 0]}, "overhead": {"bone": "root", "pos": [0, 45, 0]}, "muzzle": {"bone": "head", "pos": [0, 36, -23]}, "feet": {"bone": "root", "pos": [0, 0, 0]}},
+	"aim_bones": [],
+	"hidden": [],
+	"stride": 3
+}

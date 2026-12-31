@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "niskowoda:block/prop/street_lamp_bent"
+  },
+  "facing=east": {
+   "model": "niskowoda:block/prop/street_lamp_bent",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "niskowoda:block/prop/street_lamp_bent",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "niskowoda:block/prop/street_lamp_bent",
+   "y": 270
+  }
+ }
+}

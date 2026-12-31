@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/wave_foam"
+   },
+   {
+    "model": "niskowoda:block/wave_foam_1"
+   },
+   {
+    "model": "niskowoda:block/wave_foam_2"
+   }
+  ]
+ }
+}

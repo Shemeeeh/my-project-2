@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "niskowoda:block/timber_planks"
+   },
+   {
+    "model": "niskowoda:block/timber_planks_1"
+   },
+   {
+    "model": "niskowoda:block/timber_planks_2"
+   },
+   {
+    "model": "niskowoda:block/timber_planks_3"
+   }
+  ]
+ }
+}

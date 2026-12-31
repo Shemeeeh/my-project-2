@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/inner_stairs",
+ "textures": {
+  "bottom": "niskowoda:block/hull_planks",
+  "top": "niskowoda:block/hull_planks",
+  "side": "niskowoda:block/hull_planks"
+ }
+}

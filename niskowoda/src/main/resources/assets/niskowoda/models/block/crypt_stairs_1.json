@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/stairs",
+ "textures": {
+  "bottom": "niskowoda:block/crypt_tiles_1",
+  "top": "niskowoda:block/crypt_tiles_1",
+  "side": "niskowoda:block/crypt_tiles_1"
+ }
+}

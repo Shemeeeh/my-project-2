@@ -1,0 +1,10 @@
+{
+	"scale": 1,
+	"translucent_bones": [],
+	"look": [],
+	"springs": [],
+	"sockets": {"ride": {"bone": "odlamek", "pos": [0, 26, -4]}, "chest": {"bone": "odlamek", "pos": [0, 14, 0]}, "overhead": {"bone": "root", "pos": [0, 44, 0]}},
+	"aim_bones": [],
+	"hidden": [],
+	"stride": 1.6
+}

@@ -33,7 +33,7 @@ import niskowoda.hero.Kit;
 public final class PomaluKit extends Kit {
 	public static final HeroDef DEF = HeroDef.of("pomalu").hp(900).speed(5.0f).body(1.2f, 2.6f)
 		.shapes(HitShape.body(0, 2.4, 0.78), HitShape.bar(0, 1.1, -0.9, 0, 1.3, 0, 0.6), HitShape.sphere(0, 1.5, 1.05, 0.42, true))
-		.muzzle(1.0, 2.9, 0.5).camera(1.35, 2.5, 5.0).range(22).lane(1).difficulty(1).roles("tank", "control").color(0x9A9858)
+		.muzzle(1.0, 2.9, 0.5).camera(2.55, 2.95, 6.0).range(22).lane(1).difficulty(1).roles("tank", "control").color(0x9A9858)
 		.gauges("out", "block", "block", "block", "block", "ride", "clod", "carry")
 		.ability("a1", 16, AbilityDef.Aim.GROUND, 6, 1.7f)
 		.ability("a2", 13, AbilityDef.Aim.PRESS, 20, 1)

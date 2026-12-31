@@ -34,7 +34,7 @@ public final class HopsaClient extends HeroClient {
 	/** Ticks of the ultimate: take-off, headbutt, end of the slide across the sky, landing. Same numbers as in the kit. */
 	private static final int LEAVE = 7, BONK = 14, DIVE = 24, CRASH = 34;
 
-	private static final class Spring { float x, v; void step(float want, float k, float damp, float dt) { v += ((want - x) * k - v * damp) * dt; x += v * dt; } }
+	private static final class Spring { float x, v; void step(float want, float k, float damp, float dt) { for (float left = Math.min(dt, 0.2f); left > 0; left -= 0.02f) { float d = Math.min(left, 0.02f); v += ((want - x) * k - v * damp) * d; x += v * d; } } }
 
 	private static final class State {
 		float cheeks = 5; final Spring foot = new Spring(), umbrella = new Spring();
@@ -42,7 +42,7 @@ public final class HopsaClient extends HeroClient {
 		final List<Vec3> trail = new ArrayList<>();
 		int ultAt = -99, bonkAt = -99;
 		/** Height that the camera of her own player follows, now and a tick ago. */
-		double eye, eyeBefore;
+		double eye, eyeBefore, ultFrom;
 	}
 	private static State state(UnitView u) { if (!(u.data instanceof State)) u.data = new State(); return (State) u.data; }
 
@@ -59,7 +59,7 @@ public final class HopsaClient extends HeroClient {
 		State s = state(u); s.cheeks += (u.aux[0] - s.cheeks) * Math.min(1, dt * 18); float k = 0.6f + Math.min(10, s.cheeks) * 0.09f;
 		p.scale("cheek_l", k, k, k); p.scale("cheek_r", k, k, k);
 		// the foot: flat after a landing, huge while it falls on somebody
-		float step = Math.min(dt, 0.04f); s.foot.step(u.flag(2) ? 0.7f : 0, 420, 15, step); s.umbrella.step(u.flag(0) ? 1 : 0, 260, 15, step);
+		s.foot.step(u.flag(2) ? 0.7f : 0, 420, 15, dt); s.umbrella.step(u.flag(0) ? 1 : 0, 260, 15, dt);
 		float f = Math.clamp(s.foot.x, -0.5f, 0.9f), wide = f > 0 ? 1 + f : 1 - f * 0.7f; p.scale("foot", wide, f > 0 ? 1 + f * 0.5f : 1 + f, wide);
 		String now = u.animator().current(); if (!now.equals("a3")) p.show("prop_kapsel", false); if (!now.equals("select")) p.show("prop_ksiezyc", false);
 		p.show("pupils_glow", now.startsWith("ult") && World.tick - s.ultAt < CRASH);
@@ -84,7 +84,8 @@ public final class HopsaClient extends HeroClient {
 
 	@Override public void draw(UnitView u, Draw d, float pt) {
 		State s = state(u); int chain = (int) u.aux[1]; float ult = World.tick - s.ultAt + pt; boolean fast = u.flag(2) || ult > LEAVE && ult < CRASH;
-		if (chain > 0 || fast) { int c = Draw.mix(MINT, GOLD, chain / 5f); d.ribbon(Mat.GLOW, "beam_soft", s.trail, fast ? 1.1f : 0.25f + chain * 0.09f, Draw.alpha(c, 0), Draw.alpha(c, fast ? 0.8f : 0.35f + chain * 0.1f)); }
+		if (chain > 0 || fast) { int c = ult > BONK && ult < CRASH ? MOON : Draw.mix(MINT, GOLD, chain / 5f); d.ribbon(Mat.GLOW, "beam_soft", s.trail, fast ? 1.1f : 0.25f + chain * 0.09f, Draw.alpha(c, 0), Draw.alpha(c, fast ? 0.8f : 0.35f + chain * 0.1f)); }
+		if (ult > DIVE && ult < CRASH + 1) { Vec3 at = u.at(pt); d.beam(Mat.LIGHT, "beam_soft", at.subtract(0, 1.5, 0), at.add(0, 14, 0), 3.4f, 0.5f, 1, 0, 0xE0FFF6DC, 0x00B9B6F0); d.sprite(Mat.LIGHT, "flash", at.add(0, -0.6, 0), 6, ult * 20, 0x90FFF6DC); } // a falling star
 		if (s.umbrella.x > 0.03f) umbrella(u, d, pt, s.umbrella.x);
 		if (u.animator() != null && u.animator().current().equals("ult_loop")) d.mesh("hopsa_odlamek", "fall", ult / 20, u.socket("odlamek"), u.bodyYaw(), 0, 0, 1, -1, 0);
 		if (u.mine() && !u.onGround() && !u.is(UnitView.S_FORCED)) trampolines(u, d, pt);
@@ -202,7 +203,7 @@ public final class HopsaClient extends HeroClient {
 	}
 
 	private static void takeOff(FxEvent e) {
-		UnitView u = e.on(); if (u == null) return; State s = state(u); s.ultAt = World.tick; Vec3 at = e.at(); Fx.ring("ring", at, 2.4f, 0.4f, LEAVE, 0xB0A8E6CC);
+		UnitView u = e.on(); if (u == null) return; State s = state(u); s.ultAt = World.tick; Vec3 at = e.at(); s.ultFrom = at.y; Fx.ring("ring", at, 2.4f, 0.4f, LEAVE, 0xB0A8E6CC);
 		Fx.later(LEAVE, () -> { dust(at, 24, 0.3f); Fx.ring("ring_double", at, 0.5f, 3.6f, 12, 0xE0E8ECFF); Fx.mark("crack_small", at, 1.5f, 0, 50, 0xA0202028); Fx.beam("beam_soft", at, at.add(0, e.a(), 0), 1.6f, 16, 0xD0A8E6CC); Fx.shake(at, 0.5f); });
 		BigMoon moon = new BigMoon(at.add(0, e.a() + 1.9, 0), u.yaw);
 		Fx.paint(46, (d, t) -> { float age = t * 46, broken = s.bonkAt >= s.ultAt ? World.tick - s.bonkAt + World.partial : -1; if (broken < 0 && age > BONK + 4) return; if (age > 2) moon.draw(d, age - 2, broken); });
@@ -253,7 +254,7 @@ public final class HopsaClient extends HeroClient {
 	/** A cap stuck to a wall: a step in the air for her alone. */
 	private static void step(UnitView u, Draw d, float pt) {
 		float t = World.tick - u.bornTick + pt; Vec3 at = u.at(pt).add(0, 0.08, 0); d.mesh("hopsa_kapsel", t < 8 ? "stick" : "idle", t / 20, at, u.yaw, 90, 0, 1.3f, -1, 0); if (!u.ally() || t > 130 && (int) (t / 3) % 2 == 1) return;
-		flat(d, "hopsa_batut", at.add(0, -0.12, 0), 1.5f, t * 3, Draw.alpha(GOLD, 0.75f)); float glint = t % 34 / 10; if (glint < 1) d.sprite(Mat.ADD, "glint", at.add(d.right.scale(0.25)).add(0, 0.15, 0), 0.8f * (float) Math.sin(glint * Math.PI), glint * 60, 0xE0FFF6DC);
+		flat(d, "hopsa_batut", at.add(0, -0.12, 0), 1.5f, t * 3, Draw.alpha(GOLD, 0.75f)); float glint = t % 34 / 10; if (glint < 1) d.sprite(Mat.LIGHT, "glint", at.add(d.right.scale(0.25)).add(0, 0.15, 0), 0.8f * (float) Math.sin(glint * Math.PI), glint * 60, 0xE0FFF6DC);
 	}
 
 	/** What the foe has left in the pockets: a = unit, b = four cooldowns of 6 bits. Only Hopsa's team can read it. */
@@ -275,7 +276,7 @@ public final class HopsaClient extends HeroClient {
 	private static final class Shadow implements ZoneLook {
 		@Override public void draw(ZoneView z, Draw d, float pt) {
 			float t = z.progress(pt), late = Math.max(0, (t - 0.7f) / 0.3f); Vec3 at = z.at(pt); int rim = z.enemy() ? 0xFFFF9478 : 0xFFE8ECFF;
-			d.ground(Mat.SOFT, "circle", at, z.radius * (0.2f + t * 0.8f), 45, Draw.alpha(0xD0101024, 0.35f + t * 0.65f)); d.ground(Mat.GLOW, "ring", at, z.radius, z.time(pt), Draw.alpha(rim, Math.min(1, t * 6) * (0.75f + 0.25f * (float) Math.sin(t * t * 60))));
+			d.ground(Mat.SOFT, "shadow", at, z.radius * (0.3f + t * 0.95f), 0, Draw.alpha(0xFF0C0C22, 0.45f + t * 0.55f)); d.ground(Mat.GLOW, "ring", at, z.radius, z.time(pt), Draw.alpha(rim, Math.min(1, t * 6) * (0.75f + 0.25f * (float) Math.sin(t * t * 60))));
 			d.ground(Mat.GLOW, "ring_dashed", at, z.radius * (1.9f - t * 0.9f), z.time(pt) * 5, Draw.alpha(rim, t * 0.7f)); if (late > 0) d.beam(Mat.GLOW, "beam_soft", at, at.add(0, 40, 0), 1 + late * 4, 1, 0, Draw.alpha(0x70F4F0DC, late));
 		}
 		@Override public void tick(ZoneView z) { if (z.age > 6) Fx.p("moon_dust").at(z.pos.add(Fx.flat(z.radius * Math.sqrt(Fx.random.nextDouble()))).add(0, 0.1, 0)).vel(0, 0.03 + z.age * 0.004, 0).size(0.14f, 0.05f).color(0xC0F4F0DC, 0x40B9B6C8).glow().life(12).spawn(); }
@@ -286,8 +287,10 @@ public final class HopsaClient extends HeroClient {
 		@Override public void tick(ZoneView z) { if (z.age % 2 == 0) Fx.p("moon_dust").at(z.pos.add(Fx.flat(z.radius * Math.sqrt(Fx.random.nextDouble())))).vel(0, 0.05, 0).size(0.18f, 0.05f).color(0xE0F4F0DC, 0x40B9B6C8).glow().fade(0.2f, 0.5f).life(34, 14).spawn(); }
 		@Override public void draw(ZoneView z, Draw d, float pt) {
 			float t = z.time(pt), in = Math.min(1, t / 8), out = Math.min(1, (z.ticks - t) / 12f), on = Math.min(in, out); Vec3 at = z.at(pt); double sink = (1 - out) * 1.8;
-			float left = z.ticks - t; String clip = t < 12 ? "land" : left < 16 ? "gone" : "idle"; d.mesh("hopsa_odlamek", clip, (left < 16 ? 16 - left : t) / 20, at.add(0, -0.1, 0), 30, 14, 9, 1.25f, -1, 0);
-			d.ground(Mat.GLOW, "circle", at, z.radius, 0, Draw.alpha(0x30C8D0FF, on)); d.ground(Mat.GLOW, "ring", at, z.radius, t * 0.5f, Draw.alpha(0xA0E8ECFF, on));
+			float left = z.ticks - t; String clip = t < 12 ? "land" : left < 16 ? "gone" : "idle"; d.mesh("hopsa_odlamek", clip, (left < 16 ? 16 - left : t) / 20, at.add(0, -0.1, 0), z.yaw, 11, 7, 1.25f, -1, 0);
+			// where it lies it is night
+			d.ground(Mat.SOFT, "shadow", at, z.radius * 1.25f, 0, Draw.alpha(0xD8101030, on)); d.ground(Mat.GLOW, "ring", at, z.radius, t * 0.5f, Draw.alpha(0x90C8D0FF, on));
+			for (int i = 0; i < 16; i++) { double a = i * 2.4, r = z.radius * Math.sqrt((i + 3) / 20.0); d.ground(Mat.GLOW, "star", at.add(Math.cos(a) * r, 0, Math.sin(a) * r), 0.13f + i % 3 * 0.05f, i * 40, Draw.alpha(i % 4 == 0 ? CREAM : 0xFFFFFFFF, on * (0.35f + 0.65f * Math.abs((float) Math.sin(t * 0.09 + i * 1.7))))); }
 			float wave = t % 40 / 40; d.ground(Mat.GLOW, "ring", at, z.radius * (1 - wave), 0, Draw.alpha(0x70E8ECFF, on * wave * (1 - wave) * 4));
 			for (int i = 0; i < 7; i++) { double a = i * 0.9 + t * 0.012, r = 1.7 + i % 4 * 0.95; d.mesh("hopsa_odlamek", at.add(Math.cos(a) * r, in * (0.7 + i % 3 * 0.55) + Math.sin(t * 0.07 + i * 2) * 0.22 - sink, Math.sin(a) * r), i * 70 + t * 1.3f, t * 0.9f + i * 40, 0, 0.13f + i % 3 * 0.05f); }
 		}
@@ -319,13 +322,13 @@ public final class HopsaClient extends HeroClient {
 
 	/** Up to the moon, over to the target, down with the piece. The rest of the time she hops in the picture instead of the picture hopping with her. */
 	@Override public float tilt(UnitView u) {
-		float t = World.tick - state(u).ultAt + World.partial; if (t < 0 || t > CRASH + 6) return 0;
-		return -34 * ramp(t, 3, LEAVE + 3) + 70 * ramp(t, BONK + 3, DIVE) - 36 * ramp(t, CRASH - 4, CRASH + 5);
+		float t = World.tick - state(u).ultAt + World.partial, look = u.pitchAt(World.partial); if (t < 0 || t > CRASH + 6) return 0;
+		float turn = ramp(t, BONK + 2, DIVE + 1); return (ramp(t, 1, LEAVE + 2) - turn) * (-52 - look) + (turn - ramp(t, CRASH - 3, CRASH + 6)) * (36 - look);
 	}
 
 	@Override public Vec3 camera(UnitView u) {
 		State s = state(u); float pt = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true), t = World.tick - s.ultAt + pt, far = t < 0 || t > CRASH + 6 ? 0 : ramp(t, 2, BONK) - ramp(t, CRASH - 6, CRASH + 5);
-		Vec3 feet = u.at(pt); double calm = Mth.lerp(pt, s.eyeBefore, s.eye) - feet.y; if (calm > 0.05) calm = Math.min(calm, room(feet.add(0, 1.9, 0), 1.6)); return new Vec3(0, calm * (1 - far) - 0.9 * far, 5.5 * far);
+		Vec3 feet = u.at(pt); double behind = Math.min(6, (feet.y - s.ultFrom) * 0.25) * (ramp(t, LEAVE, BONK) - ramp(t, BONK, DIVE)), calm = Mth.lerp(pt, s.eyeBefore, s.eye) - feet.y; if (calm > 0.05) calm = Math.min(calm, room(feet.add(0, 1.9, 0), 1.6)); return new Vec3(0, calm * (1 - far) - 0.75 * far - Math.max(0, behind), 5.5 * far);
 	}
 
 	/** Free height above a point, at most so much. */

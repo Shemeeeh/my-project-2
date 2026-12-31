@@ -29,7 +29,7 @@ import niskowoda.hero.Kit;
 public final class HopsaKit extends Kit {
 	public static final HeroDef DEF = HeroDef.of("hopsa").hp(560).speed(5.4f).body(0.8f, 1.9f).jump(1.75f).autoHop().step(1.05f)
 		.shapes(HitShape.body(0, 1.5, 0.36), HitShape.sphere(0, 1.62, 0.18, 0.3, true))
-		.muzzle(0.05, 1.55, 0.5).camera(0.95, 1.9, 3.8).range(18).lane(0).difficulty(2).roles("damage", "mobile").color(0x8FD3B6)
+		.muzzle(0.05, 1.55, 0.5).camera(1.1, 1.75, 4.3).range(18).lane(0).difficulty(2).roles("damage", "mobile").color(0x8FD3B6)
 		.duet("a1", 15, AbilityDef.Aim.PRESS, 2, 2)
 		.ability("a2", 13, AbilityDef.Aim.GROUND, 14, 3)
 		.charged("a3", 12, 2, AbilityDef.Aim.PRESS, 20, 1)
@@ -236,7 +236,7 @@ public final class HopsaKit extends Kit {
 		h.busy(t); h.play("a2", 20f / t); h.sound("hopsa.a2"); m.zone(h, "hopsa.leap", to, 3, t).spawn();
 		h.leap(to, t, 1.2 + len * 0.16, () -> {
 			seeds = Math.max(seeds, load(SEEDS)); m.fx("hopsa.land", h, h.pos, Vec3.ZERO, 3, 0); h.sound("hopsa.step", 1, 0.8f);
-			Hero foe = combat.nearestEnemyHero(h, h.center(), 3.6); if (foe != null) { h.play("a2_end"); peek(foe); }
+			Hero foe = h.pos.distanceTo(to) < 6 ? combat.nearestEnemyHero(h, to.add(0, 1, 0), 3.4) : null; // her own screen is a few ticks behind, so the place counts, not she if (foe != null) { h.play("a2_end"); peek(foe); }
 		});
 	}
 
@@ -302,7 +302,7 @@ public final class HopsaKit extends Kit {
 		h.play("ult_end"); h.sound("hopsa.ult_end", 2, 1); m.fx("hopsa.moon_land", h, at, Vec3.ZERO, 4, 0); seeds = load(CAP_SEEDS);
 		combat.blast(h, at.add(0, 0.6, 0), 4, 150, 0.6f, "hopsa.ksiezyc", u -> { if (u.kind != UnitKind.STRUCTURE) Hero.knock(u, at, 1.5, 0.45); });
 		if (moon != null) moon.end();
-		moon = m.zone(h, "hopsa.moon", at, 5.5f, 120).gravity(0.42f).spawn();
+		moon = m.zone(h, "hopsa.moon", at, 5.5f, 120).yaw(h.yaw).gravity(0.42f).spawn();
 		h.after(8, () -> { if (h.pos.distanceTo(at) > 9) h.teleport(at); }); // something solid was in her way
 	}
 

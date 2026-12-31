@@ -64,7 +64,7 @@ final class SkyMoon {
 		for (int i = 0; i < way.length; i++) { double a = Fx.random.nextDouble() * Math.PI * 2, v = 6 + Fx.random.nextDouble() * 20; way[i] = side.scale(Math.cos(a) * v).add(up.scale(Math.sin(a) * v)); }
 		Fx.paint(46, (d, t) -> {
 			Vec3 at = d.cam.add(dir.scale(far)); float out = 1 - (1 - t) * (1 - t), white = Math.max(0, 1 - t * 3.2f);
-			d.sprite(Mat.ADD, "flash", at, 22 + 70 * out, t * 40, Draw.alpha(0xFFFFFBE8, white)); d.sprite(Mat.ADD, "ring", at, 12 + 74 * out, 0, Draw.alpha(0xA0E8ECFF, (1 - t) * (1 - t)));
+			d.sprite(Mat.LIGHT, "flash", at, 22 + 70 * out, t * 40, Draw.alpha(0xFFFFFBE8, white)); d.sprite(Mat.LIGHT, "ring", at, 12 + 74 * out, 0, Draw.alpha(0xA0E8ECFF, (1 - t) * (1 - t)));
 			for (int i = 0; i < way.length; i++) d.sprite(Mat.GLOW, "moon_dust", at.add(way[i].scale(out)).add(0, -16 * t * t, 0), 4.6f * (1 - t * 0.6f), t * 400 + i * 50, Draw.alpha(i % 3 == 0 ? 0xFFB9B6C8 : 0xFFF4F0DC, Math.min(1, (1 - t) * 3)));
 		});
 	}

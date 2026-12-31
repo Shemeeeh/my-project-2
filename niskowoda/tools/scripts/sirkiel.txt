@@ -1,123 +1,148 @@
+# Falochron, x -16..17, z -48: free floor out of reach of both lamps
 lobby
 cmd sandbox sirkiel krynia
 joined
 wait 45
-cmd tp -40 77 -47.5
+cmd tp -16 77 -48
 wait 15
 look -90 5
-log exact: target at 20, radius 8 + ticks held. 12 = hit, 13 = hit, 15 = too far, 9 = too near
+log exact hits: target at 20, radius = 8 + ticks held. 12 and 13 hit (84), 15 and 9 do not (30)
 cmd bring 4 0 0 20
-wait 12
+wait 20
 face 4
+cmd slow 4
+wait 4
 hold p 12
 wait 7
 shot s01_near
 wait 4
 shot s02_hot
-wait 3
+wait 2
 shot s03_exact
+wait 1
+shot s03_exact2
+cmd slow 20
+wait 14
 units hero
-wait 10
+cmd heal
 hold p 13
-wait 28
+wait 34
 units hero
+cmd heal
 hold p 15
-wait 30
+wait 36
 units hero
+cmd heal
 hold p 9
-wait 14
-shot s04_miss
-wait 14
+wait 30
 units hero
 log target at 33: 25 = hit
 cmd bring 4 0 0 33
 wait 50
 face 4
+cmd slow 4
+wait 3
 hold p 25
-wait 23
+wait 24
 shot s05_far
-wait 14
+cmd slow 20
+wait 24
 units hero
-log fixed radius, walking around
+log fixed radius: 50 each
 cmd bring 4 0 0 14
-wait 12
+cmd heal
+wait 20
 face 4
 hold p 6
-wait 14
-hold s 60
-wait 12
-shot s06_fixed
-wait 14
+wait 24
 units hero
+cmd heal
+hold s 60
+wait 24
+shot s06_fixed
 wait 40
+units hero
+log walking while measuring
+cmd kill krynia
 cam around me 5 1 60
+cmd slow 4
 hold p 60
-move 0 1
-wait 8
+move 0 -1
+wait 6
 shot s07_walk1
-wait 5
+wait 3
 shot s08_walk2
-wait 5
+wait 3
 shot s09_walk3
-wait 5
+wait 3
 shot s10_walk4
 move off
-wait 40
+release p
 cam off
-log closed figure
-cmd tp -46 77 -49.5
-cmd put 4 -43 77 -46.5
+cmd slow 20
+wait 60
+log closed figure, 25 squares and more
+cmd tp -4 77 -45
+wait 30
 cmd hurt 5
-wait 6
-cam -43 86 -37 180 52
+wait 12
+cam -1 86 -36 180 45
 look -90 10
 move 1 0
 wait 22
-shot s11_line
-look 0 10
+look 180 10
 wait 22
 look 90 10
-wait 22
-look 180 10
-wait 12
+wait 20
+cmd put 4 -1.5 76.1 -47.5
+look 0 10
+wait 14
 shot s12_closing
-wait 7
+cmd slow 4
+wait 6
 shot s13_closed
-wait 5
+wait 3
 shot s14_figure
 move off
+cmd slow 20
+wait 8
 units hero
 self
 cam off
-look 210 20
+look 200 25
 wait 12
 shot s15_figure_own
-log stepping over
-cmd tp -40 77 -50.5
-wait 6
-cam -46 78.5 -51 -90 8
+wait 90
+log stepping over the wall
+cmd tp 4 77 -50.5
+wait 10
+cam -3 78.5 -51 -90 8
 look 180 5
+cmd slow 4
 move 1 0
-wait 5
+wait 3
 shot s16_step
-wait 3
+wait 2
 shot s17_step
-wait 3
+wait 2
 shot s18_step
 move off
 cam off
+cmd slow 20
 wait 10
-log half turns
+log half turns: 50 each
 cmd ready
-cmd tp -40 77 -47.5
+cmd tp -16 77 -48
 look -90 12
-cmd put 4 -34 77 -43
-wait 12
+cmd bring 4 0.5 0 5
+cmd heal
+wait 20
 hold 1 14
 wait 10
 shot s19_aim_turn
+cmd slow 4
 wait 5
-cam -34 84 -36 180 42
+cam -11 84 -37 180 38
 wait 2
 shot s20_turn
 wait 3
@@ -128,87 +153,134 @@ wait 5
 tap 1
 wait 5
 shot s23_turn2
-wait 10
+cmd slow 20
+wait 20
 shot s24_circle
 units hero
 self
 cam off
 wait 40
-log cord to an ally, then to a pin
+log cord to an ally, then to a pin: 40 and a root
 cmd ready
-cmd tp -40 77 -47.5
+cmd tp -16 77 -48
 look -90 8
 cmd bring 1 -2 0 12
-cmd put 4 -33 77 -40
-wait 12
+cmd put 4 -9 77 -41
+cmd heal
+wait 25
 face 1
 hold 2 14
 wait 12
 shot s25_aim_cord
-wait 16
-cam -34 80 -40 170 20
+wait 24
+cam -10 80 -40 170 20
+cmd slow 4
 wait 4
 shot s26_cord
-cmd put 4 -34 76.1 -48.4
+cmd put 4 -10 76.1 -48.9
 wait 3
 shot s27_trip
+wait 2
+shot s27_trip2
 units hero
+cmd slow 20
 cam off
 cmd put 1 -90 77 -45
-cmd put 4 -20 77 -40
-wait 70
+wait 80
 cmd ready
 look -90 12
 hold 2 4
-wait 18
+wait 30
 shot s28_pin
-wait 50
+wait 60
 log rubber on her water
 cmd ready
 cmd bring 4 0 0 12
-wait 10
+wait 20
 cmd press 4 0
-wait 24
+wait 25
 shot s29_water
 look -90 17
 hold 3 12
 wait 10
 shot s30_aim_rubber
+cmd slow 4
 wait 9
 shot s31_flying
 wait 7
 shot s32_rub
 wait 6
 shot s33_rub
+cmd slow 20
 units hero
 wait 40
 log ultimate
 cmd levels 6
 cmd ready
-cmd tp -40 77 -46.5
+cmd tp 0 77 -46.5
 cmd bring 4 2 0 4
 cmd bring 5 -3 0 5
-wait 12
+wait 20
 units hero
 look -90 14
 hold 4 10
 wait 7
 shot s34_aim_ult
+cmd slow 4
 wait 16
 shot s35_drawing
-cam -40 90 -32 180 45
-wait 6
+cam 0 88 -31 180 42
+wait 8
 shot s36_drawing
-wait 6
+wait 9
 shot s37_closed
-wait 7
+wait 6
 shot s38_rim
 units hero
+cmd slow 20
 cam off
 wait 6
 face 4
+wait 4
 shot s39_from_inside
 hold s 20
-wait 24
+wait 30
+shot s40_shot_at_rim
 units hero
 self
+log bots
+cmd end
+lobby
+cmd match sirkiel 2
+joined
+cmd brains all
+cam off
+wait 600
+shot b1
+self
+wait 200
+shot b2
+self
+wait 200
+shot b3
+self
+wait 200
+shot b4
+self
+wait 200
+shot b5
+self
+wait 200
+shot b6
+self
+cmd levels 6
+wait 200
+shot b7
+self
+wait 200
+shot b8
+self
+wait 200
+shot b9
+self
+score

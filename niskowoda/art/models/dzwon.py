@@ -613,8 +613,9 @@ chainlinks(hoist, (0, 164, 0), 5, step=4.4, size=4, th=1.6)
 
 # ================================================================ the bell
 bell = root.bone('bell', (0, PY, 0))
-bell.cube((-25, PY - 6, -6), (50, 12, 12), wood_big)
-bell.cube((-15, PY + 5.6, -5), (30, 5, 10), wood_big)
+head_w = mat.wood(TIMBER, plank=0, knots=0, detail=.8, level=.64, ao=.35)
+bell.cube((-25, PY - 6, -6), (50, 12, 12), head_w)
+bell.cube((-15, PY + 5.6, -5), (30, 5, 10), head_w)
 bell.cube((-31, PY - 2, -2), (62, 4, 4), iron)
 for x in (-18, -7, 7, 18):
     bell.cube((x - 1.5, PY - 6.8, -6.8), (3, 13.6, 13.6), iron)
@@ -683,6 +684,8 @@ def heartm(t):
     t.set(np.ones_like(r, bool), ramp=LIGHT, level=0)
     t.lvl = lv
     t.glow = np.clip(1.1 - r * .07, .25, 1)
+    spark = (np.abs(x + 4.6) < 1.1) & (np.abs(y - 5.4) < .6) | (np.abs(x + 5.2) < .6) & (np.abs(y - 4.4) < .6)
+    t.lvl = np.where(spark & (t.face == 'north'), 1.0, t.lvl)
     t.lock[:] = True
 
 
@@ -708,7 +711,7 @@ def landed(k, nm, x, z, rot, sink=1.2):
     rot = tuple(eulerb(R[None])[0])
     mid = np.array(MID[k][nm == 'b'])
     for (kk, j, t), c in SH.items():
-        if kk == k and (t in LOW) == (nm == 'a') and t not in ('rope', 'top'):
+        if kk == k and (t in LOW) == (nm == 'a'):
             for q in np.ndindex(2, 2, 2):
                 w = np.array(c.center()) + rot3(c.rot) @ ((np.array(q) - .5) * np.array(c.size))
                 low = min(low, (R @ (w - mid))[1])
@@ -728,13 +731,14 @@ for k, ns in ((1, ('fl', 'br')), (2, ('fr', 'bl')), (3, ('bl', 'fl', 'fr', 'br')
         for i in ((1, 4) if k < 3 else (2,)):
             src = m[('rib_' if i < 3 else 'ribu_') + n].cubes[2 + i if i < 3 else i - 3]
             sc.box(tuple(F @ np.array(src.center())), src.size, crack_salt(cracks=2, holes=1, core=DARK, reach=1, course=7, seedling=k * 5 + i), rot=(src.rot[0], NAMES[n], 0), inflate=.2, drop='up down')
-    for (to, ro), mid, parts, nm in zip(REST[k], MID[k], (LOW, ('panel', 'text', 'shoulder')), ('a', 'b')):
+    for (to, ro), mid, parts, nm in zip(REST[k], MID[k], (LOW, ('rope', 'panel', 'text', 'shoulder', 'top')), ('a', 'b')):
         b = c.bone('shard%d%s' % (k, nm), to, ro)
-        for j in ((0, 1, 2) if nm == 'a' else (0, 1)):
+        for j in (0, 1, 2):
             for t in parts:
                 stave(b, YAW[k] + (j - 1) * 30, T[t], off=np.array(to) - np.array(mid), like=SH[k, j, t], solid=False)
 rb = root.bone('rubble', (0, 0, 0))
 pile(rb, 8, 46, 14, 14, [rubble_m, rubble_low, rubble_m, rubble_verd], size=(9, 20))
+rb.cubes[:] = [c for c in rb.cubes if np.hypot(c.center()[0] - 6, c.center()[2] + 18) > 20]           # the heart lies here
 
 # ================================================================ rig
 m.socket('muzzle', 'bell', (0, 30 + BY, -36))

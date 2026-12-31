@@ -158,7 +158,7 @@ hook.cube((HX - 1, 87, HZ - 4.6), (2, 5, 2), iron)
 m.spring('hook', stiffness=26, damping=4.4, gravity=.6, max=24, inertia=.35)
 an = hook.bone('anchor', (HX, 88, HZ))
 anchor(an, HX, 55, HZ, barnacle=True)
-fallen = root.bone('anchor_fallen', (HX, 72, HZ))                                      # the same anchor for the death clip only
+fallen = root.bone('jib_fallen', (0, 20, 0)).bone('anchor_fallen', (HX, 72, HZ))                                      # the same anchor for the death clip only
 anchor(fallen, HX, 55, HZ, barnacle=True)
 for a, b_ in zip(an.cubes, fallen.cubes):
     b_.like = a

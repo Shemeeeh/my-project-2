@@ -191,7 +191,7 @@ public final class PomaluClient extends HeroClient {
 
 	/** The clump would hide the crosshair; the slab wants to be seen. */
 	@Override public Vec3 camera(UnitView u) {
-		State s = state(u); float in = u.flag(0) ? ramp((World.tick - s.clodAt + World.partial) / 8) : 0, up = World.tick < s.slabUntil ? ramp((s.slabUntil - World.tick - World.partial) / 10) * ramp((World.tick - (s.slabUntil - Ground.UP - Ground.HANG) + World.partial) / 10) : 0; return new Vec3(0.5 * in, 0.9 * in + 0.4 * up, 0.8 * in + 2.5 * up);
+		State s = state(u); float in = u.flag(0) ? ramp((World.tick - s.clodAt + World.partial) / 8) : 0, up = World.tick < s.slabUntil ? ramp((s.slabUntil - World.tick - World.partial) / 10) * ramp((World.tick - (s.slabUntil - Ground.UP - Ground.HANG) + World.partial) / 10) : 0; return new Vec3(0.35 * in, 0.75 * in + 0.4 * up, 0.6 * in + 2.5 * up);
 	}
 	@Override public float zoom(UnitView u) { return u.flag(1) ? 1.12f : 1; }
 	private static float ramp(float t) { return (float) Mth.smoothstep(Math.clamp(t, 0f, 1f)); }

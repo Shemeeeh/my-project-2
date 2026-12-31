@@ -142,7 +142,7 @@ public final class Structure extends Unit {
 	}
 
 	private void crack() {
-		cracks++; aux[2] = cracks; play("crack"); status.add(Status.Type.INVULNERABLE, "crack", 1, 80);
+		cracks++; aux[2] = cracks; play("crack_" + cracks); status.add(Status.Type.INVULNERABLE, "crack", 1, 80);
 		match.event("dzwon_peka", team, "" + cracks); match.fx("bell.crack", this, center(), Vec3.ZERO, cracks, 0);
 		for (Unit u : match.combat.enemiesIn(this, center(), 14)) { match.combat.deal(this, u, u.kind == UnitKind.MINION ? 400 : 40, Dmg.Type.STRUCTURE, "dzwon", u.center(), false); Hero.knock(u, pos, 7, 0.45); }
 	}

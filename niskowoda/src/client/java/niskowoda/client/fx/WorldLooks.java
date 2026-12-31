@@ -39,12 +39,12 @@ final class WorldLooks {
 		Looks.onZone("crane.mark", new ZoneLook() {
 			@Override public void draw(ZoneView z, Draw d, float pt) {
 				float t = z.progress(pt); Vec3 at = z.at(pt); d.ground(Mat.SOFT, "shadow", at, z.radius * (0.5f + 0.8f * t), 0, Draw.alpha(0xFF10141C, 0.2f + 0.6f * t)); d.ground(Mat.GLOW, "target", at, z.radius, z.time(pt) * 1.5f, z.enemy() ? 0xE0FF9A5A : 0xA0FFE0B0);
-				if (t < 0.55f) return; float f = (t - 0.55f) / 0.45f; Vec3 a = at.add(0, 16 * (1 - f * f), 0); d.mesh("kotwica", a, 0, 0, 0, 1); d.beam(Mat.CUTOUT, "chalk_line", a.add(0, 2, 0), a.add(0, 18, 0), 0.14f, 12, 0, 0xFF7A5A40);
+				if (t < 0.55f) return; float f = (t - 0.55f) / 0.45f; Vec3 a = at.add(0, 16 * (1 - f * f), 0); d.mesh("kotwica", "fall", z.time(pt) / 20, a, 0, 0, 0, 1, -1, 0); d.beam(Mat.CUTOUT, "chalk_line", a.add(0, 2, 0), a.add(0, 18, 0), 0.14f, 12, 0, 0xFF7A5A40);
 			}
 		});
 		Looks.onFx("crane.drop", e -> { Fx.shake(e.at(), 0.7f); dust(e.at(), 22, 0.3f, STONE); debris(e.at(), 14, 0.32f, STONE, 0xFF7A705E); Fx.ring("ring", e.at(), 0.5f, e.a() * 1.4f, 11, 0xE0FFE8C8); Fx.mark("crack", e.at(), e.a() * 1.1f, Fx.random.nextFloat() * 360, 160, 0xD0181410); });
 		Looks.onZone("crane.anchor", new ZoneLook() {
-			@Override public void draw(ZoneView z, Draw d, float pt) { float left = z.ticks - z.time(pt); Vec3 at = z.at(pt).add(0, Math.max(0, 8 - left) * 1.2, 0); d.mesh("kotwica", at, 0, 0, z.time(pt) < 8 ? (float) Math.sin(z.time(pt) * 1.6) * (8 - z.time(pt)) : 0, 1); }
+			@Override public void draw(ZoneView z, Draw d, float pt) { float left = z.ticks - z.time(pt); Vec3 at = z.at(pt).add(0, Math.max(0, 8 - left) * 1.2, 0); d.mesh("kotwica", z.time(pt) < 18 ? "land" : "idle", z.time(pt) / 20, at, 0, 0, 0, 1, -1, 0); }
 		});
 		Looks.onFx("structure.break", e -> {
 			Vec3 foot = e.at().add(0, -e.b() / 2, 0); Fx.shake(e.at(), 1.1f); Fx.ring("ring_double", foot, 1, 11, 22, 0xE0FFE8C8); dust(foot, 40, 0.42f, STONE);

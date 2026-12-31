@@ -33,6 +33,8 @@ public final class UnitView {
 	public Object data;
 	/** Smoothed turn of a lamp or a crane in degrees, or how far a gate is open. */
 	float turned;
+	/** Quarters missing from a great bell and the tick when the last one broke. */
+	int broken = -1, brokenAt;
 
 	public UnitView(int id) { this.id = id; }
 
@@ -89,7 +91,7 @@ public final class UnitView {
 		if (kind == UnitKind.STRUCTURE) bodyYaw = want; else { float d = Mth.wrapDegrees(want - bodyYaw); if (!hero() || sp > 0.5f || a.acting() || !ground) bodyYaw += d * (1 - (float) Math.exp(-dt * 18)); else if (Math.abs(d) > 38) bodyYaw += (d - Math.signum(d) * 38) * Math.min(1, dt * 14); bodyYaw = Mth.wrapDegrees(bodyYaw); }
 		boolean forced = is(S_FORCED); a.locomotion(forced ? 0 : speedF, forced ? 0 : speedR, ground || kind != UnitKind.HERO || forced, dt); if (ground && !wasGround && hero() && !a.acting()) a.play("land", 1); wasGround = ground;
 		a.loop("stun", has(Status.Type.STUN) || has(Status.Type.FROZEN) || has(Status.Type.SLEEP) ? 1 : 0); a.idleSpeed = has(Status.Type.FROZEN) ? 0.05f : 1; a.lookYaw = Math.clamp(Mth.wrapDegrees(want - bodyYaw), -70, 70); a.lookPitch = pitchAt(pt); if (dead()) a.lookYaw = a.lookPitch = 0;
-		HeroClient hc = client(); if (hc != null) hc.animate(this, a, dt); a.update(dt); if (hc != null) hc.pose(this, a.pose, dt); else Bodies.pose(this, a.pose, dt); a.pose.wide = wobble(Math.min(dt, 0.04f)); a.pose.build(at(pt), bodyYaw, 0, 0, scale, detailed ? dt : 0); return a;
+		HeroClient hc = client(); if (hc != null) hc.animate(this, a, dt); else Bodies.layers(this, a, dt); a.update(dt); if (hc != null) hc.pose(this, a.pose, dt); else Bodies.pose(this, a.pose, dt); a.pose.wide = wobble(Math.min(dt, 0.04f)); a.pose.build(at(pt), bodyYaw, 0, 0, scale, detailed ? dt : 0); return a;
 	}
 
 	private float wobble(float dt) { if (girth == 1 && Math.abs(wide - 1) < 0.002f && Math.abs(wideSpeed) < 0.01f) return wide = 1; wideSpeed += ((girth - wide) * 260 - wideSpeed * 11) * dt; return wide = Math.clamp(wide + wideSpeed * dt, 0.8f, 2f); }

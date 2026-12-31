@@ -1,294 +1,428 @@
 lobby
 pick hopsa
-wait 34
-shot h00_select
+wait 60
+shot h00_select_a
+wait 24
+shot h00_select_b
 cmd sandbox hopsa krynia
 joined
 wait 45
-cmd tp -20 77 -44
-wait 15
-look -90 5
-units hero
-cam around me 5 0.6 30
-wait 10
-shot h01_idle
-cam off
-wait 6
-shot h02_view
-wait 4
-shot h02_view_b
-log weapon: 5 seeds a landing, target at 8 blocks
-cmd bring 4 0 0 9
-wait 8
-face 4
-units hero
-hold p 60
-wait 9
-shot h03_spit
-wait 5
-shot h03_spit_b
-wait 48
+log chain: four heads in a row
+cmd tp -36 77 -47
+wait 16
+look -90 12
+cmd bring 4 0 0 4.4
+cmd bring 5 0 0 9.4
+cmd bring 6 0 0 14.8
+cmd bring 7 0 0 20.8
+wait 12
 units hero
 move 1 0
-wait 7
-shot h04_run
-wait 6
-shot h04_run_b
-move off
-cmd heal
-log stomp next to the enemy, 35 each
-cmd tp -20 77 -44
-cmd bring 4 0 0 1.6
-look -90 25
-wait 9
-cam around me 6 0.8 60
-units hero
-hold s 30
-wait 8
-shot h05_stomp
-wait 2
-shot h05_stomp_b
-wait 3
-shot h05_stomp_c
-wait 20
-units hero
-cam off
-cmd heal
-log bounce chain on one head
-cmd bring 4 0 0 0.8
-look -90 20
-wait 30
-self
-shot h06_chain
 wait 5
+self
+shot h06_chain_a
+wait 5
+self
 shot h06_chain_b
-wait 12
+wait 5
 self
-cam around me 7 1.2 60
-wait 6
-shot h07_bounce_side
-wait 2
-shot h07_bounce_side_b
-wait 2
-shot h07_bounce_side_c
-wait 2
-shot h07_bounce_side_d
-wait 20
+shot h06_chain_c
+wait 5
+self
+shot h06_chain_d
+wait 5
+self
+shot h06_chain_e
+wait 5
+self
+shot h06_chain_f
+wait 5
+self
+shot h06_chain_g
+wait 5
+self
+shot h06_chain_h
+wait 5
+self
+shot h06_chain_i
+wait 5
+self
+shot h06_chain_j
+wait 5
+self
+shot h06_chain_k
+wait 5
+self
+shot h06_chain_l
+move off
+units hero
+cmd heal
+log stomp from the side
+cmd put 5 60 77 -44
+cmd put 6 62 77 -44
+cmd put 7 64 77 -44
+cmd tp -20 77 -47
+look -90 20
+cmd bring 4 0 0 2
+wait 10
+cam around me 5.5 0.5 70
+hold s 40
+shot h05_stomp_a
+wait 1
+shot h05_stomp_b
+wait 1
+shot h05_stomp_c
+wait 1
+shot h05_stomp_d
+wait 1
+shot h05_stomp_e
+wait 1
+shot h05_stomp_f
+wait 1
+shot h05_stomp_g
+wait 1
 units hero
 cam off
-cmd put 4 40 77 -44
-wait 20
-self
-wait 14
-self
-log long leap
+log umbrella
+cmd tp -20 77 -47
 look -90 8
-hold j 15
-wait 10
-self
-shot h08_squat
-wait 9
-self
-shot h08_leap
-wait 4
-self
-wait 3
-self
-wait 3
-self
-cmd tp -20 77 -44
-look -90 8
-cam around me 7 1 70
-wait 6
-hold j 15
-wait 12
-shot h08_squat_side
-wait 6
-shot h08_leap_side
-wait 5
-shot h08_leap_side_b
-cam off
-wait 20
-log umbrella: enemy in front shoots, friend jumps on the foot
-cmd tp -20 77 -44
 cmd bring 4 0 0 9
 cmd ready
-look -90 8
+cmd heal
 wait 14
 tap 1
-wait 5
+wait 7
+shot h09_own_a
 cmd press 4 p
+wait 5
+shot h09_own_b
+cam around me 5 0.8 40
+wait 2
+shot h09_front_a
 wait 3
-shot h09_umbrella_own
-wait 4
-cam around me 5 1.2 40
-shot h09_umbrella_front
+shot h09_front_b
 wait 3
-shot h09_umbrella_front_b
-wait 6
-shot h09_umbrella_front_c
+shot h09_front_c
+wait 3
+shot h09_front_d
+wait 3
 units hero
-wait 26
 cam off
+wait 24
+log kick
 cmd ready
-cmd tp -20 77 -44
+cmd tp -20 77 -47
 cmd bring 4 0 0 14
 cmd bring 1 1.2 0 -1.6
 cmd brain 1 2
-wait 14
+wait 12
 tap 1
 wait 7
-cam around me 8 2 100
-wait 3
-shot h10_kick
-wait 3
+cam around me 9 2.5 100
+shot h10_kick_a
+wait 1
 shot h10_kick_b
-wait 3
+wait 1
 shot h10_kick_c
-wait 4
+wait 1
 shot h10_kick_d
-wait 6
+wait 1
 shot h10_kick_e
+wait 1
+shot h10_kick_f
+wait 1
 units hero
 cmd brain 1 off
-cmd put 1 -40 77 -44
+cmd put 1 -60 77 -44
 cam off
 wait 20
 log peek
 cmd heal
 cmd ready
-cmd tp -20 77 -44
-cmd bring 4 0 0 11
-wait 14
+cmd tp -20 77 -47
 look -90 14
-hold 2 16
-wait 11
-shot h11_aim_leap
-wait 9
-shot h11_leap
 wait 6
-shot h11_leap_b
-wait 7
-shot h12_land
-wait 3
-shot h12_peek
-wait 5
-face 4
-wait 14
-shot h12_pocket
-units hero
-log cap on the head
-cmd tp -20 77 -44
-cmd bring 4 0 0 7
-wait 14
-face 4
-wait 2
-tap 3
-wait 3
-shot h13_cap_flight
-wait 6
-shot h13_cap_worn
+cmd bring 4 0 0 11
 wait 10
-shot h13_cap_worn_b
-units hero
-self
-cmd bring 4 0 0 0.8
-wait 34
-units hero
-self
-shot h13_cap_used
-log cap on the floor: a step
-cmd put 4 40 77 -44
-cmd ready
-look -90 35
+hold 2 14
+wait 8
+shot h11_aim
+wait 10
+shot h12_peek_a
+wait 4
+shot h12_peek_b
+wait 4
+shot h12_peek_c
+wait 4
+shot h12_peek_d
+wait 4
+shot h12_peek_e
+wait 4
+move -1 0
 wait 12
+face 4
+wait 4
+face 4
+wait 2
+shot h12_pocket
+move off
+units hero
+log cap
+cmd heal
+cmd tp -20 77 -47
+cmd bring 4 0 0 6
+look -90 8
+wait 14
+face 4
+wait 2
+face 4
 tap 3
-wait 14
-shot h14_step
-units deployable
-wait 4
-log ultimate as she sees it
-cmd levels 6
-cmd heal
-cmd ready
-cmd tp -20 77 -44
-cmd bring 4 0 0 16
-look -90 10
-wait 14
-units hero
-hold 4 10
-wait 7
-shot h15_aim_ult
-wait 6
-shot h16_ult_t03
-wait 4
-shot h16_ult_t08
-wait 2
-shot h16_ult_t11
-wait 2
-shot h16_ult_t14
-wait 2
-shot h16_ult_t17
-wait 3
-shot h16_ult_t21
-wait 4
-shot h16_ult_t26
-wait 3
-shot h16_ult_t30
-wait 2
-shot h16_ult_t33
-wait 2
-shot h16_ult_t36
-wait 3
-shot h17_moon_a
-self
-units hero
-wait 14
-shot h17_moon_b
-log ultimate as the others see it
-wait 100
-cmd heal
-cmd ready
-cmd tp -20 77 -44
-cmd bring 4 0 0 16
-look -90 10
-cam 6 79.5 -50 50 2
-wait 14
-hold 4 10
-wait 24
-shot h18_shadow
-wait 6
-shot h18_fall_a
-wait 3
-shot h18_fall_b
-wait 2
-shot h18_crash_a
-wait 2
-shot h18_crash_b
-wait 3
-shot h18_crash_c
-wait 10
-shot h18_light
-wait 60
-shot h18_light_b
-units hero
-cam -20 80 -44 90 -30
 wait 5
-shot h19_sky_2
+shot h13_cap_a
+wait 3
+shot h13_cap_b
+wait 3
+shot h13_cap_c
+wait 3
+shot h13_cap_d
+wait 3
+units hero
+self
+cmd bring 4 0 0 1
+wait 7
+shot h13_used_a
+wait 7
+shot h13_used_b
+wait 7
+shot h13_used_c
+wait 7
+shot h13_used_d
+units hero
+self
+log long leap from the side
+cmd put 4 60 77 -44
+cmd tp -20 77 -47
+look -90 8
+wait 8
+cam around me 7 1 70
+move 1 0
+hold j 16
+wait 12
+shot h08_leap_a
+wait 1
+shot h08_leap_b
+wait 1
+shot h08_leap_c
+wait 1
+shot h08_leap_d
+wait 1
+shot h08_leap_e
+wait 1
+shot h08_leap_f
+wait 1
+move off
 cam off
+self
+cmd levels 6
+log ultimate 0
+cmd heal
 cmd ready
-cmd tp -20 77 -44
-look 90 -30
-wait 8
+cmd tp -20 77 -47
+look -90 10
+cmd bring 4 0 0 16
+wait 14
 hold 4 6
-wait 8
-cam -20 80 -40 90 -30
-wait 9
-shot h19_sky_flash_a
-wait 2
-shot h19_sky_flash_b
-wait 4
-shot h19_sky_flash_c
+wait 5
+shot h16_ult0_a
+wait 1
+shot h16_ult0_b
+wait 1
+shot h16_ult0_c
+wait 1
+shot h16_ult0_d
+wait 1
+shot h16_ult0_e
+wait 1
+shot h16_ult0_f
+wait 1
+shot h16_ult0_g
+wait 1
+shot h16_ult0_h
+wait 1
+shot h16_ult0_i
+wait 1
+shot h16_ult0_j
+wait 1
+shot h16_ult0_k
+wait 1
+shot h16_ult0_l
+wait 1
+shot h16_ult0_m
+wait 1
+shot h16_ult0_n
+wait 1
+shot h16_ult0_o
+wait 1
+shot h16_ult0_p
+wait 1
 wait 30
-shot h19_sky_3
+shot h17_night_0
+units hero
+wait 100
+log ultimate 1
+cmd heal
+cmd ready
+cmd tp -20 77 -47
+look -90 10
+cmd bring 4 0 0 16
+wait 14
+hold 4 6
+wait 6
+shot h16_ult1_a
+wait 1
+shot h16_ult1_b
+wait 1
+shot h16_ult1_c
+wait 1
+shot h16_ult1_d
+wait 1
+shot h16_ult1_e
+wait 1
+shot h16_ult1_f
+wait 1
+shot h16_ult1_g
+wait 1
+shot h16_ult1_h
+wait 1
+shot h16_ult1_i
+wait 1
+shot h16_ult1_j
+wait 1
+shot h16_ult1_k
+wait 1
+shot h16_ult1_l
+wait 1
+shot h16_ult1_m
+wait 1
+shot h16_ult1_n
+wait 1
+shot h16_ult1_o
+wait 1
+shot h16_ult1_p
+wait 1
+wait 30
+shot h17_night_1
+units hero
+wait 100
+log ultimate seen by others 0
+cmd heal
+cmd ready
+cmd tp -20 77 -47
+look -90 10
+cmd bring 4 0 0 16
+cam 8 80 -51 62 0
+wait 12
+hold 4 6
+wait 22
+shot h18_out0_a
+wait 1
+shot h18_out0_b
+wait 1
+shot h18_out0_c
+wait 1
+shot h18_out0_d
+wait 1
+shot h18_out0_e
+wait 1
+shot h18_out0_f
+wait 1
+shot h18_out0_g
+wait 1
+shot h18_out0_h
+wait 1
+shot h18_out0_i
+wait 1
+shot h18_out0_j
+wait 1
+shot h18_out0_k
+wait 1
+shot h18_out0_l
+wait 1
+wait 16
+shot h18_light_0
+units hero
+wait 90
+cam off
+log ultimate seen by others 1
+cmd heal
+cmd ready
+cmd tp -20 77 -47
+look -90 10
+cmd bring 4 0 0 16
+cam 8 80 -51 62 0
+wait 12
+hold 4 6
+wait 23
+shot h18_out1_a
+wait 1
+shot h18_out1_b
+wait 1
+shot h18_out1_c
+wait 1
+shot h18_out1_d
+wait 1
+shot h18_out1_e
+wait 1
+shot h18_out1_f
+wait 1
+shot h18_out1_g
+wait 1
+shot h18_out1_h
+wait 1
+shot h18_out1_i
+wait 1
+shot h18_out1_j
+wait 1
+shot h18_out1_k
+wait 1
+shot h18_out1_l
+wait 1
+wait 16
+shot h18_light_1
+units hero
+wait 90
+cam off
+log the moon from afar
+cmd ready
+cmd tp -20 77 -47
+look -90 10
+wait 4
+cam -20 80 -44 90 -30
+wait 4
+hold 4 6
+wait 12
+shot h19_sky_a
+wait 1
+shot h19_sky_b
+wait 1
+shot h19_sky_c
+wait 1
+shot h19_sky_d
+wait 1
+shot h19_sky_e
+wait 1
+shot h19_sky_f
+wait 1
+shot h19_sky_g
+wait 1
+shot h19_sky_h
+wait 1
+shot h19_sky_i
+wait 1
+shot h19_sky_j
+wait 1
+wait 30
+shot h19_sky_z
+wait 6
+score
 quit

@@ -221,7 +221,7 @@ class Wave:
 
 # skin and what is behind it, from the foot to the crest. The clear water blocks have no top and bottom face, so what is
 # behind shows raw on every ledge: keep it in the colour of water
-SKIN = [(N + 'wave_abyss', N + 'black_silt'), (N + 'wave_deep', 'cyan_terracotta'), (N + 'wave_mid', 'prismarine'), (N + 'wave_glass', 'prismarine'),
+SKIN = [(N + 'wave_abyss', N + 'black_silt'), (N + 'wave_deep', 'dark_prismarine'), (N + 'wave_mid', 'prismarine'), (N + 'wave_glass', 'prismarine'),
         (N + 'wave_pale', N + 'plaster_teal'), (N + 'wave_lace', N + 'plaster_teal'), (N + 'wave_foam', 'snow_block')]
 
 
@@ -633,14 +633,14 @@ def road(w, wave):
             d = np.minimum(d, np.hypot(X + .5 - x, Z + .5 - z))
         return d
     y = 40
-    w.put((-64, y + 1, -106, -27, y + 9, -79), lambda X, Y, Z: dist(X, Z) < 3.6 + 1.3 * (Y - y), 'air', where='!niskowoda:wave_*')
-    w.put((-64, y - 6, -106, -27, y - 1, -79), lambda X, Y, Z: dist(X, Z) < 3.6 + 1.3 * (y - Y), N + 'sea_sand', where='air')
-    w.put((-64, y - 3, -106, -27, y, -79), lambda X, Y, Z: dist(X, Z) < 2.9 + .8 * noise.fbm(X, 0, Z, 4, 1, 81), By(lambda X, Y, Z: (dist(X, Z) > 2.4).astype(int), [N + 'cobbles', N + 'paving']))
+    w.put((-64, y + 1, -106, -27, y + 9, -80), lambda X, Y, Z: dist(X, Z) < 3.6 + 1.3 * (Y - y), 'air', where='!niskowoda:wave_*')
+    w.put((-64, y - 6, -106, -27, y - 1, -80), lambda X, Y, Z: dist(X, Z) < 3.6 + 1.3 * (y - Y), N + 'sea_sand', where='air')
+    w.put((-64, y - 3, -106, -27, y, -80), lambda X, Y, Z: dist(X, Z) < 2.9 + .8 * noise.fbm(X, 0, Z, 4, 1, 81), By(lambda X, Y, Z: (dist(X, Z) > 2.4).astype(int), [N + 'cobbles', N + 'paving']))
     t = np.gradient(c, axis=0)
     t /= np.hypot(*t.T)[:, None]
     for o in (-1.3, 1.3):                                                       # tram rails
         for x, z in c + o * np.stack([t[:, 1], -t[:, 0]], 1):
-            w.fill(x, y, z, x, y, z, N + 'black_silt')
+            w.fill(x, y, min(z, -80.5), x, y, min(z, -80.5), N + 'black_silt')
     for i, side in ((8, 1), (20, -1), (32, 1), (44, -1), (58, 1)):
         x, z = c[i]
         dx, dz = c[i + 1] - c[i - 1]

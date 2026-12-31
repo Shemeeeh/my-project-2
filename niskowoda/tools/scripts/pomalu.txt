@@ -1,285 +1,356 @@
-# Pomalu: the whole kit in one go. 4 = an enemy (index), 1 = a friend.
+# Pomalu: the whole kit in one go, in slow motion where something moves. 4 = krynia (enemy), 5 = another enemy, 3 = a friend who stands still.
 lobby
-pick pomalu
-wait 34
-shot p00_select
-cmd sandbox pomalu
+wait 10
+cmd sandbox pomalu krynia
 joined
 wait 45
 cmd levels 6
-cmd tp -20 77 -44
-look -90 5
-wait 20
-units hero
-cam around me 6 0.8 30
+cmd tp -36 77 -45
+look -90 6
+wait 40
+hud off
+cam around me 6 0.8 35
 wait 6
 shot p01_front
 cam around me 7 1.5 205
-wait 2
+wait 6
 shot p01_back
-cam off
+move 1 0
+cam around me 7 1 100
+cmd slow 5
 wait 5
+cam around me 7 1 100
+wait 2
+shot p01_run1
+wait 3
+shot p01_run2
+move off
+hud on
+cam off
+cmd slow 20
+cmd tp -36 77 -45
+wait 10
 shot p02_own
 log == weapon: 55 (+10 stone) out, 35 back
-cmd bring 4 0 0 10
-wait 8
+cmd bring 4 0 0 11
+wait 12
 face 4
 units hero
+cmd slow 4
 hold p 3
 wait 4
 shot p03_throw
 wait 3
-shot p03_fly
-wait 3
-shot p03_hit
+shot p03_fly1
 wait 2
+shot p03_fly2
+wait 2
+shot p03_fly3
+wait 1
+shot p03_hit1
+wait 1
 shot p03_hit2
-wait 10
-units hero
-self
-shot p04_lies
-wait 14
-hold p 28
-wait 30
-shot p04_two_out
-wait 8
-shot p04_reload
-wait 14
-units hero
-self
-log == call home, the target stands 3 blocks closer
-cmd bring 4 0 0 6
-wait 14
-shot p05_hot
-cam around me 11 5 75
 wait 2
-tap s
-wait 4
-shot p05_wake
-wait 3
-shot p05_back1
-wait 2
-shot p05_back2
-wait 2
-shot p05_back3
-wait 3
-shot p05_home1
-wait 2
-shot p05_home2
+shot p03_hit3
 wait 6
+shot p04_lies
 units hero
-self
-cam off
-log == side view of the reload and a throw
-wait 40
-cmd bring 4 0 0 13
-cam around me 8 1.4 60
+cmd slow 20
+wait 10
+face 4
+hold p 26
+wait 34
+cmd slow 4
+shot p04_two
 hold r 3
 wait 9
-shot p06_reload1
+shot p04_reload1
+wait 3
+shot p04_reload2
+wait 3
+shot p04_reload3
+wait 3
+shot p04_reload4
+wait 6
+shot p04_loaded
+units hero
+self
+log == call home, the target stands on the way
+cmd bring 4 0 0 6
 wait 4
-shot p06_reload2
+shot p05_hot
+cam around me 10 4 60
+tap s
 wait 3
-shot p06_reload3
-wait 14
-shot p06_loaded
-face 4
-hold p 3
+shot p05_wake
+wait 2
+shot p05_back1
+wait 1
+shot p05_back2
+wait 1
+shot p05_back3
+wait 1
+shot p05_back4
+wait 1
+shot p05_back5
+wait 1
+shot p05_home1
+wait 1
+shot p05_home2
+wait 1
+shot p05_home3
+wait 1
+shot p05_home4
 wait 3
-shot p06_throw1
-wait 2
-shot p06_throw2
-wait 2
-shot p06_throw3
+shot p05_home5
+units hero
+self
 cam off
-wait 60
 log == ride home: jump next to a block
-cmd tp -20 77 -44
-look -90 20
-hold r 3
-wait 34
-look -90 8
+cmd slow 20
+cmd put 4 40 77 -44
+cmd tp -36 77 -45
+wait 60
+look -90 12
 hold p 3
-wait 24
+wait 26
 move 1 0
-wait 44
+wait 34
 self
-shot p07_ready
 move off
+wait 2
+shot p07_ready
+cam around me 12 3 80
+cmd slow 4
 tap j
-wait 4
+wait 3
 shot p07_ride1
-cam around me 9 2 70
-wait 4
+wait 3
 shot p07_ride2
-wait 4
+wait 3
 shot p07_ride3
+wait 3
+shot p07_ride4
+wait 3
+shot p07_ride5
+cam off
+cmd slow 20
 wait 14
 self
-shot p07_landed
-cam off
 log == a1
-cmd tp -20 77 -44
+cmd tp -36 77 -45
 cmd ready
 look -90 16
 cmd bring 4 0 0 4.5
 wait 14
-hold 1 8
-wait 6
+cmd slow 4
+hold 1 5
+wait 4
 shot p08_aim
-wait 6
-shot p08_warn
-wait 5
-cam around me 8 2.4 60
-wait 1
+cam around me 8 2.6 60
+wait 4
+shot p08_warn1
+wait 3
+shot p08_warn2
+wait 3
 shot p08_out1
-wait 2
+wait 1
 shot p08_out2
-wait 6
+wait 2
+shot p08_out3
+wait 2
+shot p08_out4
+wait 5
 shot p08_carry
+cam around me 7 1.5 0
+wait 1
+shot p08_carry_front
 units hero
 cam off
-wait 6
+wait 2
 shot p08_own
+cmd slow 20
+cmd bring 4 0 0 12
+wait 4
 cmd press 4 p
-wait 8
+cmd slow 5
+face 4
+wait 10
 shot p08_shield
 self
-cmd bring 4 0 0 12
-wait 8
-face 4
-units hero
-cam around me 9 2.4 70
 tap p
 wait 3
 shot p09_throw1
-wait 3
+wait 2
 shot p09_throw2
-wait 4
-cam off
-shot p09_boom0
+wait 2
+shot p09_throw3
+wait 2
+shot p09_throw4
 wait 1
 shot p09_boom1
-wait 2
+wait 1
 shot p09_boom2
-wait 8
+wait 2
+shot p09_boom3
+wait 3
+shot p09_boom4
 units hero
-wait 10
-cam -14 82 -36 200 40
+cmd slow 20
+cam around me 9 5 40
 wait 2
 shot p09_pit
-wait 44
-shot p09_pit_back
 cam off
+wait 60
 log == a2
 cmd ready
 cmd heal
-cmd tp -20 77 -44
+cmd tp -36 77 -45
 look -90 10
-cmd put 4 -8 77 -40 90
+cmd put 4 -24 77 -42 90
 wait 40
 look -90 12
-hold p 52
-wait 56
-face 4
+hold p 58
+wait 64
 units hero
+self
+face 4
+cmd slow 5
+wait 2
 tap 2
 wait 4
-shot p10_flick
-wait 4
-shot p10_mark
-cam around 4 9 3 150
+shot p10_flick1
+wait 3
+shot p10_flick2
+wait 3
+shot p10_mark1
 wait 3
 shot p10_mark2
-wait 4
+wait 2
 shot p10_mark3
-wait 4
+wait 2
 shot p10_mark4
+cam around 4 8 2.5 120
+wait 2
+shot p10_mark5
+wait 3
+shot p10_mark6
 wait 20
 cam off
 units hero
 self
-log == a3: 4 is an enemy at 8, 1 a friend at 6
+log == a3: 4 is an enemy at 9, 3 a friend at 6
+cmd slow 20
 cmd ready
 cmd heal
-cmd tp -20 77 -44
+cmd tp -36 77 -45
 look -90 8
-wait 30
-cmd bring 4 0.4 0 9
-cmd bring 1 -0.6 0 6
+wait 90
+cmd bring 4 0.6 0 9
+cmd bring 3 -0.6 0 6
 wait 14
 units hero
-hold 3 12
-wait 10
+cmd slow 5
+hold 3 8
+wait 6
 shot p11_aim
 wait 6
 shot p11_tell
 cam around me 12 6 60
 wait 4
+shot p11_tell2
+wait 3
 shot p11_pull1
-wait 2
+wait 1
 shot p11_pull2
-wait 2
+wait 1
 shot p11_pull3
-wait 6
+wait 1
+shot p11_pull4
+wait 2
+shot p11_pull5
+wait 5
 units hero
 shot p11_stay
 cam off
 wait 3
 shot p11_own
-wait 26
-shot p11_own_tell
-wait 9
+cam around me 12 6 60
+cmd slow 20
+wait 28
+cmd slow 5
+wait 4
+shot p11_back_tell
+wait 5
 shot p11_back1
-wait 3
+wait 2
 shot p11_back2
-wait 10
-units hero
+wait 2
+shot p11_back3
+wait 8
 shot p11_done
+units hero
+cmd put 3 -60 77 -45
 log == ult
+cam off
+cmd slow 20
 cmd ready
 cmd heal
-cmd tp -20 77 -44
+cmd tp -36 77 -45
 look -90 10
 cmd bring 4 0 0 11
 cmd bring 5 2 0 12
 wait 20
 face 4
-hold 4 12
-wait 10
-shot p12_aim
-wait 12
-shot p12_warn
-wait 10
-shot p12_rise1
-wait 3
-shot p12_rise2
-wait 4
-shot p12_rise3
-units hero
-wait 14
-shot p12_hang
-cam around me 20 9 50
-wait 2
-shot p12_wide
-cam around 4 3 4 20
-wait 2
-shot p12_from_pit
-cam around me 20 9 50
-wait 18
-shot p12_late
+cmd slow 5
+hold 4 6
 wait 5
-shot p12_fall
-wait 1
-shot p12_slam1
-wait 2
-shot p12_slam2
-wait 3
-shot p12_slam3
+shot p12_aim
+wait 9
+shot p12_warn1
+cam around me 19 7 50
 wait 8
+shot p12_warn2
+wait 6
+shot p12_rise1
+wait 2
+shot p12_rise2
+wait 2
+shot p12_rise3
+wait 2
+shot p12_rise4
 units hero
 cam off
-wait 3
+wait 4
+shot p12_hang
+cam around 4 6 -0.5 20
+wait 2
+shot p12_from_pit
+cam around me 19 7 50
+wait 2
+shot p12_wide
+wait 26
+shot p12_late
+wait 4
+shot p12_fall1
+wait 1
+shot p12_fall2
+wait 1
+shot p12_fall3
+wait 1
+shot p12_slam1
+wait 1
+shot p12_slam2
+wait 1
+shot p12_slam3
+wait 2
+shot p12_slam4
+wait 4
+shot p12_slam5
+units hero
+cam off
+cmd slow 20
+wait 20
 shot p12_after
-units
+self
 quit

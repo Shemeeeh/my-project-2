@@ -26,11 +26,11 @@ final class BigMoon {
 		float in = Math.min(1, age / 9), ease = 1 - (1 - in) * (1 - in) * (1 - in), alpha = Math.min(1, age / 4); double lift = 30 * (1 - ease);
 		if (broken >= 0) { lift = 2.6 * Math.exp(-broken * 0.12) * Math.sin(Math.min(broken * 0.55, Math.PI)) + Math.max(0, broken - 9) * Math.max(0, broken - 9) * 0.07; alpha = Math.clamp((30 - broken) / 14, 0, 1); }
 		Vec3 centre = hit.add(rotated(new Vector3f(STONE).mul(-EDGE / 4))).add(0, EDGE / 5 + lift, 0);
-		d.sprite(Mat.ADD, "flash", centre.add(centre.subtract(d.cam).normalize().scale(EDGE)), EDGE * 4.4f, age * 0.6f, Draw.alpha(0x50C8D0FF, alpha));
+		d.sprite(Mat.LIGHT, "flash", centre.add(centre.subtract(d.cam).normalize().scale(EDGE)), EDGE * 4.4f, age * 0.6f, Draw.alpha(0x50C8D0FF, alpha));
 		cube(d, broken >= 0 ? "hopsa_ksiezyc_pekniety" : "hopsa_ksiezyc", centre, turn, EDGE, broken >= 0, alpha);
 		if (broken < 0) return;
 		Vec3 hollow = centre.add(rotated(new Vector3f(STONE).mul(EDGE / 5)));
-		cube(d, "hopsa_ksiezyc", hollow, new Quaternionf(turn).rotateY(broken * 0.12f), 1.9f, false, alpha); d.sprite(Mat.ADD, "flash", hollow, 5.5f, broken * 3, Draw.alpha(0x70FFF6C8, alpha));
+		cube(d, "hopsa_ksiezyc", hollow, new Quaternionf(turn).rotateY(broken * 0.12f), 1.9f, false, alpha); d.sprite(Mat.LIGHT, "flash", hollow, 5.5f, broken * 3, Draw.alpha(0x70FFF6C8, alpha));
 	}
 
 	private Vec3 rotated(Vector3f v) { turn.transform(v); return new Vec3(v.x, v.y, v.z); }

@@ -133,7 +133,8 @@ final class GroundLooks {
 			if (s.broken < 0) s.turf.draw(d, p -> p.y() > 0 && y < 0.2 ? null : o.add(p.x(), p.y(), p.z()), Q, 1, -1);
 			else for (Turf.Piece p : s.turf.pieces) { long h = p.cell() * 0x9E3779B97F4A7C15L; float a = (h >>> 40 & 255) / 255f, b = (h >>> 48 & 255) / 255f; Vec3 q = o.add(p.x() * (1 + gone * 0.05 * a), p.y() + gone * 0.18 * b, p.z() * (1 + gone * 0.05 * b)); d.block(p.state(), q, Q.rotationXYZ(gone * (a - 0.5f) * 0.8f, gone * (b - 0.5f), gone * (a - b) * 0.6f), 0.92f, 63, d.light(q), -1); }
 			if (y > 1.2 && s.broken < 0) { // ragged underside
-				for (int i = 0; i < 9; i++) { double x = (i % 3 - 1) * 2.7, v = (i / 3 - 1) * 2.7; d.mesh("pomalu_bryla", o.add(x, i == 4 ? -4.5 : -4.2 + i % 2 * 0.25, v), i * 90, 0, 0, i == 4 ? 0.98f : 0.86f); }
+				int below = d.light(at.add(0, Math.max(0.5, y - 5), 0));
+				for (int i = 0; i < 9; i++) { double x = (i % 3 - 1) * 2.7, v = (i / 3 - 1) * 2.7; Clump.earth(d, o.add(x, i == 4 ? -4.5 : -4.2 + i % 2 * 0.25, v), Clump.turn(i * 90, 0, 0), i == 4 ? 0.98f : 0.86f, below); }
 				float w = (float) Math.min(1, y / 6); d.ground(Mat.SOFT, "circle", at, 4.4f, 45, Draw.alpha(0x90101018, w)); if (up) d.beam(Mat.GLOW, "beam_soft", at.add(0, -2.5, 0), o.add(0, -3, 0), 7, 8, 1, 0, Draw.alpha(c, 0.30f * (1 - t / Ground.UP)), c & 0xFFFFFF);
 			}
 		}

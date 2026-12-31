@@ -1125,6 +1125,9 @@ def barge(w, x0, x1, z0, z1, y0, y1, side, strake=True, bands=()):
         return (np.abs(X - cx) <= hb * np.sqrt(np.maximum(0, 1 - .42 * t ** 2)) - .5 * (Y < y0 + .5)) & (Z >= z0 + np.maximum(0, y1 - .6 - Y) * .62)
     fams = [side] + [f for _, f in bands]
     sculpt(w, (x0, y0, z0, x1, y1, z0 + 2), bow, fams, lambda X, Y, Z: np.select([Y == y0 + a for a, _ in bands], list(range(1, len(fams))), 0) if bands else np.zeros_like(Y))
+    w.fill(x0, y0, z0, x1, y0, z0, BX), w.fill(x0, y0 + 1, z0, x1, y0 + 1, z0, BZ)       # chocked up on timber when the tide did not come back
+    for x in range(x0 + 1, x1, 2):
+        w.set(x, y0 + 1, z0, CASK if (x - x0) % 4 == 1 else BALE)
     for x, f in ((x0, 'east'), (x1, 'west')):
         w.fill(x, y0, z0 + 3, x, y0, z1, f'{side.stairs}[half=top,facing={f}]')
         for z in range(z0 + 5, z1, 4):
@@ -1196,7 +1199,7 @@ def lane_walls(w):
     w.set(cx - 1, g + 4, 38, pr('gull_nest', 'west'))
     # -- mussel barge
     x0, x1, z0, z1 = B4
-    barge(w, x0, x1, z0, z1, g, GALLERY_LOW - 1, TARF)
+    barge(w, x0, x1, z0, z1, g, GALLERY_LOW - 1, TARF, bands=((2, HULLF), (3, TRIMF)))
     w.fill(x0, GALLERY_LOW - 1, z0, x1, GALLERY_LOW - 1, z1, PLANK)
     w.put((x0, g, z0, x1, g + 2, z1), lambda X, Y, Z: noise.fbm(X, Y, Z, 5, 2, 72) > .60 + .07 * (Y - g), MUSSEL, 'full')
     k = dict(post=RIB, fence=HULL, crown=HULLF.slab, top=HULLF.slab, every=5)
@@ -1333,8 +1336,8 @@ def gangway(w):
         w.fill(x, RYNEK, z, x, int(64 + (min(x, -10) + 34) / 2) - 2, z, BEAM, where='air')
     w.fill(-12, 58, 40, -12, 73, 40, BEAM)
     for z in range(27, 45, 3):
-        w.fill(-13, WRECK - 3, z, -7, WRECK - 3, z, BX, where='air')
-    w.fill(-12, WRECK - 3, 26, -12, WRECK - 3, 44, BZ, where='air'), w.fill(-8, WRECK - 3, 26, -8, WRECK - 3, 39, BZ, where='air')
+        w.fill(-13, WRECK - 3, z, -7 if z < 33 else -12, WRECK - 3, z, BX, where='air')      # the crab walks past here, 14 high
+    w.fill(-12, WRECK - 3, 26, -12, WRECK - 3, 44, BZ, where='air'), w.fill(-8, WRECK - 3, 26, -8, WRECK - 3, 32, BZ, where='air')
     for z, s in ((38, 1), (42, -1)):
         w.set(-12, 72, z + s, BEAM), w.set(-12, 71, 40 - (40 - z) // 2, BEAM)
     for z in range(32, 44):
@@ -1350,7 +1353,7 @@ def wreck(w):
     """The galleon 'Swieta Flądra'. The sea put her down across the canal, bow in the halted wave, stern to the cathedral;
     her crew went ashore for one evening. Keel 14 above the lane, stern rising so that the crab fits under it."""
     half = lambda Z: np.where(Z < 42, 5.6 + 1.6 * np.clip((Z - 33) / 9, 0, 1), np.where(Z < 63, 7.2, 7.2 * (1 - np.clip((Z - 63) / 20, 0, 1) ** 2)))
-    keel = lambda Z: 72.9 + .40 * np.clip(45 - Z, 0, 12) + .05 * np.clip(Z - 70, 0, 14) ** 2
+    keel = lambda Z: 72.9 + .60 * np.clip(45 - Z, 0, 12) + .05 * np.clip(Z - 70, 0, 14) ** 2
     ax = lambda X: -(X + 0.5)
     prof = {76: .93, 77: .98}
     k = lambda Y: np.select([Y == a for a in prof], list(prof.values()), 1.0)
@@ -1364,7 +1367,7 @@ def wreck(w):
     old = Mix({nk('verdigris_tiles'): 6, VERD: 2.4, HULL: 1.5, BRONZE: .8, MUSSEL: 1.3, nk('dead_coral_bone'): .7}, 3, 81, rough=.5)
     low = Fam(old, GREEN.slab, GREEN.stairs)
     sculpt(w, (-9, 72, 33, -1, 84, 84), hull, [low, HULLF, TARF, TRIMF], lambda X, Y, Z: np.where(Y < 76, 0, np.where(Y == 77, 2, np.where((Y == 80) | (Y == 81) | (Y >= 83), 3, 1))))
-    w.fill(-1, 72, 46, -1, 72, 71, RIB + '[axis=z]'), w.fill(-1, 73, 43, -1, 73, 45, RIB + '[axis=z]')
+    w.fill(-1, 72, 46, -1, 72, 71, RIB + '[axis=z]'), w.fill(-1, 73, 44, -1, 73, 45, RIB + '[axis=z]')
     for z in range(46, 63, 4):                                               # frames: they show inside and outside
         w.put((-9, 75, z, -1, 83, z), lambda X, Y, Z: ax(X) >= hw(Z) - 1, RIB, 'full')
     # wales, one block proud, half a block thick
@@ -1430,8 +1433,7 @@ def wreck_rooms(w):
     w.set(-6, 76, 68, pr('ship_lantern', 'north')), w.set(-5, 76, 68, pr('rope_coil', 'north'))
     # under the keel: lamps for the lane, cargo net in the hole
     for x, z, y in ((-5, 46, 71), (-5, 55, 70), (-3, 62, 71)):
-        t = int(w.top(x, z, x, z, 76, 72)[0, 0])
-        w.fill(x, y + 1, z, x, 76, z, 'iron_chain', where='air'), w.set(x, y, z, 'lantern[hanging=true]')
+        w.fill(x, y + 1, z, x, 75, z, 'iron_chain', where='air'), w.set(x, y, z, 'lantern[hanging=true]')
     w.fill(-1, 71, 57, -1, 71, 57, 'iron_chain', where='air'), w.fill(-2, 68, 56, -1, 70, 58, BALE), w.set(-2, 69, 57, nk('cask_herring')), w.set(-1, 68, 57, nk('rope_block'))
     for y in (68, 70):
         for z in (56, 58):
@@ -1444,7 +1446,7 @@ def wreck_stern(w):
     GOLD, IVO = nk('bronze_trim'), nk('plaster_ivory')
     w.fill(-6, 83, 33, -1, 89, 40, HULL)
     w.clear(-5, 83, 34, -1, 88, 40), w.fill(-5, 84, 40, -1, 88, 40, HULL), w.fill(-5, 89, 34, -1, 89, 40, PLANK)
-    W(77, 89, HULL), W(77, 77, TRIM), W(80, 80, GOLD), W(81, 81, VERD), W(82, 82, TRIM), W(87, 87, GOLD), W(88, 89, VERD)
+    W(78, 89, HULL), W(80, 80, GOLD), W(81, 81, VERD), W(82, 82, TRIM), W(87, 87, GOLD), W(88, 89, VERD)
     for y0, y1 in ((78, 79), (83, 86)):
         w.fill(-5, y0, 33, -1, y1, 33, IVO)
         for x in (-2, -4):

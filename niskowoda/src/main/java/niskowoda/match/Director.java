@@ -57,7 +57,7 @@ public final class Director {
 
 	void tick() {
 		for (Later l : new ArrayList<>(later)) if (m.tick >= l.at) { later.remove(l); l.run.run(); }
-		if (phase == Phase.COUNTDOWN) { if (countdown % 20 == 0 && countdown <= 60 && countdown > 0) m.event("odliczanie", Team.NEUTRAL, "" + countdown / 20); if (--countdown <= 0) { phase = Phase.PLAY; m.event("start", Team.NEUTRAL, ""); } return; }
+		if (phase == Phase.COUNTDOWN) { if (countdown % 20 == 0 && countdown <= 60 && countdown > 0) m.event("odliczanie", Team.NEUTRAL, "" + countdown / 20); if (--countdown <= 0) { phase = Phase.PLAY; m.event("start", Team.NEUTRAL, ""); for (Structure s : structures()) if (s.type == Structure.Type.BELL) s.play("attack"); } return; }
 		if (phase == Phase.OVER) return;
 		time++;
 		if (sandbox) { clean(); return; }

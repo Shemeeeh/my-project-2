@@ -13,6 +13,7 @@ import niskowoda.client.input.AimMarker;
 import niskowoda.client.model.Animator;
 import niskowoda.core.Status;
 import niskowoda.core.UnitKind;
+import niskowoda.client.fx.Faults;
 
 /** Draws every unit, projectile, zone and effect of the match. */
 public final class UnitRenderer {
@@ -22,8 +23,10 @@ public final class UnitRenderer {
 
 	public static void render(net.minecraft.client.renderer.SubmitNodeCollector out, com.mojang.blaze3d.vertex.PoseStack stack, float pt) {
 		if (!World.arena) return; long t0 = System.nanoTime(); Draw d = DRAW; d.begin(out, stack, pt); World.partial = pt; Frustum fr = Minecraft.getInstance().gameRenderer.mainCamera().getCullFrustum(); drawn = 0;
-		if (World.lobby) LobbyStage.draw(d, pt); else for (UnitView u : World.units.values()) unit(u, d, fr, pt);
-		for (ZoneView z : World.zones.values()) if (z.look != null) z.look.draw(z, d, pt); for (ProjectileView p : World.projectiles.values()) if (p.look != null) p.look.draw(p, d, pt); if (World.playing()) AimMarker.draw(d, pt); niskowoda.client.fx.Flood.draw(d, pt); Fx.draw(d, pt); d.end(); cost += (System.nanoTime() - t0) / 1e6; costs++;
+		if (World.lobby) LobbyStage.draw(d, pt); else for (UnitView u : World.units.values()) try { unit(u, d, fr, pt); } catch (RuntimeException e) { Faults.note("unit " + u.model, e); }
+		for (ZoneView z : World.zones.values()) if (z.look != null) try { z.look.draw(z, d, pt); } catch (RuntimeException e) { Faults.note("zone " + z.kind, e); }
+		for (ProjectileView p : World.projectiles.values()) if (p.look != null) try { p.look.draw(p, d, pt); } catch (RuntimeException e) { Faults.note("projectile " + p.kind, e); }
+		 if (World.playing()) AimMarker.draw(d, pt); niskowoda.client.fx.Flood.draw(d, pt); Fx.draw(d, pt); d.end(); cost += (System.nanoTime() - t0) / 1e6; costs++;
 	}
 
 	/** How long a fallen unit stays to be seen, in ticks. */

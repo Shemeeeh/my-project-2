@@ -65,11 +65,11 @@ public final class Match {
 		tick++; nav.budget = 2;
 		flushNew();
 		view = new ArrayList<>(units);
-		director.tick();
-		for (Unit u : view) if (!u.removed) { acting = u; u.baseTick(); if (!u.removed && (!u.dead || u instanceof Hero)) u.tick(); }
+		guard(null, director::tick);
+		for (Unit u : view) if (!u.removed) { acting = u; guard(u, () -> { u.baseTick(); if (!u.removed && (!u.dead || u instanceof Hero)) u.tick(); }); }
 		flushNew(); view = new ArrayList<>(units);
-		for (Projectile p : new ArrayList<>(projectiles)) if (!p.dead) { acting = p.src; p.tick(); }
-		for (Zone z : new ArrayList<>(zones)) { acting = z.src; z.tick(); }
+		for (Projectile p : new ArrayList<>(projectiles)) if (!p.dead) { acting = p.src; if (!guard(p.src, p::tick)) p.dead = true; }
+		for (Zone z : new ArrayList<>(zones)) { acting = z.src; if (!guard(z.src, z::tick)) z.dead = true; }
 		projectiles.removeIf(p -> p.dead); zones.removeIf(z -> z.dead);
 		blocks.tick();
 		separate();
@@ -79,6 +79,13 @@ public final class Match {
 		for (Unit u : units) u.recordHistory();
 		if (tick % 4 == 0) vision();
 		send();
+	}
+
+	private int faults;
+	/** One broken ability must not end the match for eight people: the error goes to the log and the game goes on. */
+	private boolean guard(Unit who, Runnable r) {
+		try { r.run(); return true; }
+		catch (RuntimeException e) { if (faults++ < 40) niskowoda.Niskowoda.LOG.error("Exception in the match, tick {}, caused by {}", tick, who == null ? "-" : who instanceof Hero h ? h.def.id : who.getClass().getSimpleName(), e); return false; }
 	}
 
 	private void flushNew() {

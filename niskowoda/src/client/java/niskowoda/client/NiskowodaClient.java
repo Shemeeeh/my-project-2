@@ -49,6 +49,6 @@ public final class NiskowodaClient implements ClientModInitializer {
 
 	private static void tick(Minecraft mc) {
 		Soundscape.tick(mc);
-		if (mc.level == null || mc.isPaused()) return; if (World.arena) { World.clientTick(); for (UnitView u : World.units.values()) { StatusFx.tick(u); HeroClient h = u.client(); if (h != null && !u.dead()) h.tick(u); } CommonLooks.tick(); Fx.tick(); } Screens.tick(mc);
+		if (mc.level == null || mc.isPaused()) return; if (World.arena) { World.clientTick(); for (UnitView u : World.units.values()) niskowoda.client.fx.Faults.run("hero " + u.model, () -> { StatusFx.tick(u); HeroClient h = u.client(); if (h != null && !u.dead()) h.tick(u); }); CommonLooks.tick(); Fx.tick(); } Screens.tick(mc);
 	}
 }

@@ -6,7 +6,7 @@ Strzelanka MOBA do Minecrafta, 4 na 4, z widokiem zza pleców bohatera. Dwie lin
 
 ## Pobieranie
 
-**[Pobierz niskowoda-0.2.0.jar](https://github.com/Shemeeeh/my-project-2/raw/claude/determined-meitner-01on91/do-pobrania/niskowoda-0.2.0.jar)** (plik leży też w folderze [do-pobrania](do-pobrania))
+**[Pobierz niskowoda-0.2.1.jar](https://github.com/Shemeeeh/my-project-2/raw/claude/determined-meitner-01on91/do-pobrania/niskowoda-0.2.1.jar)** (plik leży też w folderze [do-pobrania](do-pobrania))
 
 1. Minecraft Java **26.4.1** i [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 lub nowszy.
 2. Plik wrzuć do folderu `mods`. Fabric API jest już w środku. Starszą wersję Niskowody usuń.

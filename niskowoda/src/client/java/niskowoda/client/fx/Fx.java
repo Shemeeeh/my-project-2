@@ -125,10 +125,12 @@ public final class Fx {
 	public static float shakeNow() { return shake * shake; }
 
 	public static void tick() {
-		shake = Math.max(0, shake - 0.07f); for (Later l : new ArrayList<>(LATER)) if (--l.ticks[0] <= 0) { LATER.remove(l); l.r.run(); } for (int i = LIVE.size() - 1; i >= 0; i--) if (LIVE.get(i).tick()) { LIVE.set(i, LIVE.get(LIVE.size() - 1)); LIVE.remove(LIVE.size() - 1); } PAINTS.removeIf(p -> ++p.age >= p.life);
+		shake = Math.max(0, shake - 0.07f); for (Later l : new ArrayList<>(LATER)) if (--l.ticks[0] <= 0) { LATER.remove(l); Faults.run("a late effect", l.r); } for (int i = LIVE.size() - 1; i >= 0; i--) if (over(LIVE.get(i))) { LIVE.set(i, LIVE.get(LIVE.size() - 1)); LIVE.remove(LIVE.size() - 1); } PAINTS.removeIf(p -> ++p.age >= p.life);
 	}
 
-	public static void draw(Draw d, float pt) { for (int i = 0; i < PAINTS.size(); i++) { Paint p = PAINTS.get(i); p.p.draw(d, Math.min(1, (p.age + pt) / p.life)); } for (P p : LIVE) p.draw(d, pt); }
+	private static boolean over(P p) { try { return p.tick(); } catch (RuntimeException e) { Faults.note("a particle", e); return true; } }
+
+	public static void draw(Draw d, float pt) { for (int i = 0; i < PAINTS.size(); i++) { Paint p = PAINTS.get(i); try { p.p.draw(d, Math.min(1, (p.age + pt) / p.life)); } catch (RuntimeException e) { Faults.note("a painted effect", e); } } for (P p : LIVE) p.draw(d, pt); }
 	public static void clear() { LIVE.clear(); LATER.clear(); PAINTS.clear(); shake = 0; }
 	public static int count() { return LIVE.size(); }
 }

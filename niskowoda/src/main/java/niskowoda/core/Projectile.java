@@ -35,7 +35,7 @@ public final class Projectile {
 	/** Other units can use it as a target of area effects (gusts) when true. */
 	public boolean pushable = true;
 	public Object userData;
-	private Predicate<Unit> filter;
+	private Predicate<Unit> filter; private boolean picky;
 	private BiConsumer<Projectile, Combat.Hit> onUnit;
 	private BiConsumer<Projectile, BlockHitResult> onBlock;
 	private Consumer<Projectile> onExpire, onTick;
@@ -58,7 +58,7 @@ public final class Projectile {
 	public Projectile data(int d) { data = d; return this; }
 	public Projectile hp(float h) { hp = h; return this; }
 	public Projectile home(Unit u, double turn) { homing = u; homingTurn = turn; return this; }
-	public Projectile filter(Predicate<Unit> f) { filter = f; return this; }
+	public Projectile filter(Predicate<Unit> f) { filter = f; picky = true; return this; }
 	/** Called for each unit it touches (once per unit). */
 	public Projectile onUnit(BiConsumer<Projectile, Combat.Hit> c) { onUnit = c; return this; }
 	/** Called when it hits a block and has no bounces left. Without it the projectile just ends. */
@@ -113,7 +113,7 @@ public final class Projectile {
 			if (dead) return;
 			if (glass != null) {
 				pos = glass.at(); Unit w = glass.zone().barrier;
-				if (onUnit != null && src != null && src.team.enemyOf(w.team)) onUnit.accept(this, new Combat.Hit(w, pos, max, false));
+				if (onUnit != null && src != null && src.team.enemyOf(w.team) && (!picky || filter.test(w))) onUnit.accept(this, new Combat.Hit(w, pos, max, false));
 				end(pos, 2); return;
 			}
 			if (b != null) {

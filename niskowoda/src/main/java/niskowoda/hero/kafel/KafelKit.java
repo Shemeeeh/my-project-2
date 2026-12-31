@@ -117,7 +117,7 @@ public final class KafelKit extends Kit {
 			Vec3 from = h.offset(0.75, 2.3, 0.8);
 			m.projectile(h, "kafel.bochenek", from, lob(from, to, 1.2 * h.stats.projectile, 0.05)).radius(0.45).gravity(0.05).life(50).filter(this::hungry)
 				.onTick(p -> { for (Hero a : h.allies()) if (!p.dead && hungry(a) && a.center().distanceToSqr(p.pos) < 3.2) { eat(a, p.pos); p.end(p.pos, 1); } })
-				.onUnit((p, hit) -> eat((Hero) hit.unit(), hit.at()))
+				.onUnit((p, hit) -> { if (hit.unit() instanceof Hero o) eat(o, hit.at()); })
 				.onBlock((p, b) -> lay(b.getLocation().add(new Vec3(b.getDirection().getStepX(), 0, b.getDirection().getStepZ()).scale(0.5)))).onExpire(p -> lay(p.pos)).spawn();
 		});
 	}

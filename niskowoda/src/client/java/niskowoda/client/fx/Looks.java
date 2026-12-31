@@ -27,7 +27,7 @@ public final class Looks {
 	private static void missing(String what) { if (TOLD.add(what)) Niskowoda.LOG.warn("[nk-script] no look for {}", what); }
 
 	/** Also callable by client code to start an effect locally. */
-	public static void fx(FxEvent e) { Consumer<FxEvent> c = FX.get(e.kind()); if (c != null) c.accept(e); else missing("fx " + e.kind()); }
+	public static void fx(FxEvent e) { Consumer<FxEvent> c = FX.get(e.kind()); if (c != null) try { c.accept(e); } catch (RuntimeException x) { Faults.note("fx " + e.kind(), x); } else missing("fx " + e.kind()); }
 	public static void event(World.Event e) { Soundscape.event(e); Consumer<World.Event> c = EVENTS.get(e.id()); if (c != null) c.accept(e); }
 	public static ProjectileLook projectile(String k) { ProjectileLook l = PROJECTILES.get(k); if (l == null) { missing("projectile " + k); return PLAIN; } return l; }
 	public static ZoneLook zone(String k) { ZoneLook l = ZONES.get(k); if (l == null) { missing("zone " + k); return CIRCLE; } return l; }

@@ -74,7 +74,8 @@ public final class World {
 	public static void disconnect() { resetMatch(); arena = lobby = spectator = false; seat = -1; }
 
 	public static void clientTick() {
-		tick++; for (UnitView u : units.values()) u.tick(); projectiles.values().removeIf(ProjectileView::tick); zones.values().removeIf(ZoneView::tick);
+		tick++; for (UnitView u : units.values()) u.tick(); projectiles.values().removeIf(p -> { try { return p.tick(); } catch (RuntimeException e) { niskowoda.client.fx.Faults.note("projectile " + p.kind, e); return true; } });
+		zones.values().removeIf(z -> { try { return z.tick(); } catch (RuntimeException e) { niskowoda.client.fx.Faults.note("zone " + z.kind, e); return true; } });
 		kills.removeIf(k -> tick - k.tick > 140); events.removeIf(k -> tick - k.tick > 110); numbers.removeIf(k -> tick - k.tick > 26); hurts.removeIf(k -> tick - k.tick > 30); pings.removeIf(k -> tick - k.tick > 100);
 	}
 }
